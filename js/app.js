@@ -54,6 +54,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 
 
 
+        const CURRENT_USER_STORAGE_KEY = "hellfest-2027-current-user";
+
         // État des filtres et données multi-utilisateurs
         const state = {
             selectedDay: "Tous",
@@ -64,13 +66,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             showTrashInline: false,
             searchQuery: "",
             viewMode: "condensed", // "condensed" | "timeline"
-            currentUser: (() => {
-                try {
-                    return localStorage.getItem("hellfest-2027-current-user");
-                } catch (e) {
-                    return null;
-                }
-            })(),
+            currentUser: localStorage.getItem(CURRENT_USER_STORAGE_KEY) || null,
             firebaseReady: false,
             allUsersData: {}
         };
@@ -110,6 +106,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
         const scrollTopBtn = document.getElementById("scroll-top-btn");
         const profileBtn = document.getElementById("profile-btn");
         const currentUserLabelEl = document.getElementById("current-user-label");
+        if (state.currentUser) {
+            currentUserLabelEl.textContent = state.currentUser;
+        }
         const syncDotEl = document.getElementById("sync-dot");
         const syncStatusLabelEl = document.getElementById("sync-status-label");
         const userModalEl = document.getElementById("user-modal");
@@ -417,11 +416,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             const cleanName = rawNickname.trim();
             if (!cleanName) return;
             state.currentUser = cleanName;
-            try {
-                localStorage.setItem("hellfest-2027-current-user", cleanName);
-            } catch (e) {
-                console.warn("Impossible de mémoriser le pseudo :", e);
-            }
+            localStorage.setItem(CURRENT_USER_STORAGE_KEY, cleanName);
             currentUserLabelEl.textContent = cleanName;
             const docId = getUserDocId(cleanName);
             if (!state.allUsersData[docId]) {
@@ -1599,7 +1594,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     <button 
                         type="button" 
                         data-jump-stage="${escapeHtml(stageName)}"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition cursor-pointer"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition cursor-pointer"
                     >
                         <span class="w-1.5 h-1.5 rounded-full ${cfg.dot}"></span>
                         <span>${escapeHtml(stageName)}</span>
