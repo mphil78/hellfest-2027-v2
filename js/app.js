@@ -1911,7 +1911,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     const timeStr = item.start && item.end ? `${item.start}–${item.end}` : "";
                     const compactMode = heightPx < 28;
                     const showCrewLine = printState.showCrew && roFans.length > 0 && heightPx >= 33;
-                    const showStyleLine = printState.showStyles && heightPx >= 46 && !isDenseCols;
+                    const showStyleLine = printState.showStyles && heightPx >= 28;
 
                     const blockPad = isDenseCols ? "1.5px 2px" : "2px 3px";
                     const titleSize = isDenseCols ? "8px" : heightPx >= 32 ? "9.5px" : "8.5px";
@@ -1926,7 +1926,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                             ${!compactMode && timeStr ? `<div style="position:relative;z-index:2;font-size:${isDenseCols ? "7px" : "8px"};font-weight:600;color:#3f3f46;font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(timeStr)}${printState.showCrew && roFans.length > 0 && !showCrewLine ? ` • ${escapeHtml(roFans.join(", "))}` : ""}</div>` : ""}
                             ${compactMode && timeStr ? `<div style="position:relative;z-index:2;font-size:7px;font-weight:600;color:#52525b;font-variant-numeric:tabular-nums;white-space:nowrap;">${escapeHtml(timeStr)}</div>` : ""}
                             ${showCrewLine ? `<div style="position:relative;z-index:2;font-size:${isDenseCols ? "6.8px" : "7.5px"};font-weight:600;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">👥 ${escapeHtml(roFans.join(", "))}</div>` : ""}
-                            ${showStyleLine ? `<div style="position:relative;z-index:2;font-size:7.5px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.style)}</div>` : ""}
+                            ${showStyleLine ? `<div style="position:relative;z-index:2;font-size:6.5px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.style)}</div>` : ""}
                         </div>
                     `;
                 }).join("");
