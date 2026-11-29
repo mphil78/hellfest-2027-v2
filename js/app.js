@@ -285,7 +285,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
         function buildDeezerSearchUrl(band) {
             const query = encodeURIComponent(band);
             if (IS_ANDROID) {
-                return `intent://www.deezer.com/search/${query}#Intent;scheme=https;package=deezer.android.app;end`;
+                return `deezer://www.deezer.com/search/${query}#Intent;scheme=https;package=deezer.android.app;end`;
             }
             return `https://www.deezer.com/search/${query}`;
         }
@@ -304,7 +304,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/^-+|-+$/g, "");
             if (IS_ANDROID) {
-                return `intent://hellfest.fr/artiste/${slug}#Intent;scheme=https;package=com.greencopper.android.hellfest;end`;
+                return `hellfest://hellfest.fr/artiste/${slug}#Intent;scheme=https;package=com.greencopper.android.hellfest;end`;
             }
             return `https://hellfest.fr/artiste/${slug}`;
         }
