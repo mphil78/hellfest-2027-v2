@@ -1002,6 +1002,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
         // Rendu principal du line-up filtré
         
         function renderLineup() {
+            const previousScrollLeft = lineupContainerEl.querySelector(".stages-track")?.scrollLeft ?? 0;
             const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
             const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
             const allUsersList = Object.values(state.allUsersData);
@@ -1456,7 +1457,24 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             });
 
             lineupContainerEl.innerHTML = htmlOutput;
+
+            // Restaurer la position horizontale sur toutes les journées
+            const newTracks = lineupContainerEl.querySelectorAll(".stages-track");
+
+            newTracks.forEach(track => {
+                track.scrollLeft = previousScrollLeft;
+            });
+
             initStageNavigation();
+
+            // Nouvelle restauration après le calcul de la mise en page
+            requestAnimationFrame(() => {
+                newTracks.forEach(track => {
+                    track.scrollLeft = previousScrollLeft;
+                });
+
+                updateJumpBarState();
+            });
 
             document.querySelectorAll(".rate-star-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
