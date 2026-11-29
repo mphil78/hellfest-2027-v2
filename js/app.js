@@ -1125,9 +1125,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                         const ratingsValues = allUsersList
                             .map(u => u.ratings?.[bKey])
                             .filter(val => typeof val === "number" && val > 0);
-                        const avgRating = ratingsValues.length > 0
-                            ? (ratingsValues.reduce((a, b) => a + b, 0) / ratingsValues.length).toFixed(1)
-                            : null;
+                        const avgRating = null                        
+                        // const avgRating = ratingsValues.length > 0
+                        //     ? (ratingsValues.reduce((a, b) => a + b, 0) / ratingsValues.length).toFixed(1)
+                        //     : null;
 
                         const starsHtml = [1, 2, 3, 4, 5].map(star => {
                             const active = star <= myRating;
@@ -1137,7 +1138,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                     data-rate-key="${bKey}" 
                                     data-rate-val="${star}"
                                     title="${active && star === myRating ? "Cliquer pour retirer ma note" : `Noter ${star}/5`}"
-                                    class="rate-star-btn p-0.5 transition transform hover:scale-110 cursor-pointer ${active ? "text-amber-400" : "text-zinc-700 hover:text-amber-300/70"}"
+                                    class="rate-star-btn p-0.5 transition transform hover:scale-110 cursor-pointer ${active ? "text-blue-500" : "text-zinc-700 hover:text-amber-300/70"}"
                                 >
                                     <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 01.951-.69l1.07-3.292z"/></svg>
                                 </button>
@@ -1150,7 +1151,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                 class="clear-rate-btn ml-0.5 px-1 rounded text-[11px] font-bold text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition cursor-pointer"
                             >×</button>
                         ` : "");
-
+                        
                         const fansInlineHtml = roFans.length > 0
                             ? `<div class="relative group/fans inline-flex items-center">
                                 <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-zinc-800/90 border border-zinc-700/80 text-[10px] font-bold text-zinc-200" title="Dans le RO de : ${escapeHtml(roFans.join(', '))}">
@@ -1248,9 +1249,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                         rel="noopener noreferrer"
                                         title="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
                                         aria-label="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-lime-500/15 hover:bg-lime-500/30 border border-lime-400/35 hover:border-lime-300 transition"
+                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent border border-transparent transition"
                                     >
-                                        <img src="hellfest-h.png" alt="Hellfest" class="w-3.5 h-3.5 object-contain shrink-0">
+                                        <img src="hellfest-h-32.png" alt="Hellfest" class="w-3.5 h-3.5 object-contain shrink-0">
                                     </a>
                                     <a 
                                         href="${wikiUrl}" 
@@ -1258,7 +1259,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                         rel="noopener noreferrer"
                                         title="Rechercher ${escapeHtml(item.band)} sur Wikipédia"
                                         aria-label="Rechercher ${escapeHtml(item.band)} sur Wikipédia"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-zinc-700/30 hover:bg-zinc-200 text-zinc-300 hover:text-zinc-950 border border-zinc-600/40 hover:border-white transition"
+                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-zinc-300 hover:text-white border border-transparent transition"
                                     >
                                         <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                                             <circle cx="12" cy="12" r="9.5"/>
@@ -1273,7 +1274,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                         rel="noopener noreferrer"
                                         title="Rechercher ${escapeHtml(item.band)} sur Deezer"
                                         aria-label="Rechercher ${escapeHtml(item.band)} sur Deezer"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-purple-600/15 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/30 hover:border-purple-500 transition"
+                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-purple-300 hover:text-purple-200 border border-transparent transition"
                                     >
                                         <svg class="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
                                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -1285,7 +1286,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                         rel="noopener noreferrer"
                                         title="Rechercher ${escapeHtml(item.band)} live sur YouTube (Titre phare : ${escapeHtml(item.song)})"
                                         aria-label="Rechercher ${escapeHtml(item.band)} live sur YouTube"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 hover:border-red-500 transition"
+                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-red-400 hover:text-red-300 border border-transparent transition"
                                     >
                                         <svg class="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
                                             <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 23.498 6.186zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
