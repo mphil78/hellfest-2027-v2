@@ -64,7 +64,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             showTrashInline: false,
             searchQuery: "",
             viewMode: "condensed", // "condensed" | "timeline"
-            currentUser: null,
+            currentUser: (() => {
+                try {
+                    return localStorage.getItem("hellfest-2027-current-user");
+                } catch (e) {
+                    return null;
+                }
+            })(),
             firebaseReady: false,
             allUsersData: {}
         };
@@ -411,6 +417,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             const cleanName = rawNickname.trim();
             if (!cleanName) return;
             state.currentUser = cleanName;
+            try {
+                localStorage.setItem("hellfest-2027-current-user", cleanName);
+            } catch (e) {
+                console.warn("Impossible de mémoriser le pseudo :", e);
+            }
             currentUserLabelEl.textContent = cleanName;
             const docId = getUserDocId(cleanName);
             if (!state.allUsersData[docId]) {
