@@ -1213,7 +1213,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                         // Invitation discrète à tamponner : seulement si le groupe est en clash dans mon RO et pas encore tamponné
                         const clashList = myRoClashes.get(bKey) || [];
                         const clashHintHtml = !stampRank && clashList.length > 0
-                            ? `<button type="button" data-stamp-toggle="${bKey}" title="Clash avec ${escapeHtml(clashList.join(", "))} : tamponner pour choisir (1 Rouge / 2 Rose / 3 Gris)" class="stamp-trigger-btn shrink-0 px-0.5 text-[11px] leading-none text-red-400/70 hover:text-red-300 cursor-pointer">♡</button>`
+                            ? `<button type="button" data-stamp-toggle="${bKey}" title="Clash avec ${escapeHtml(clashList.join(", "))} : tamponner pour choisir (1 Rouge / 2 Rose / 3 Gris)" class="stamp-trigger-btn shrink-0 px-0.5 text-[11px] leading-none text-red-400/70 hover:text-red-300 cursor-pointer">⚡</button>`
                             : "";
 
                         const stampPopoverHtml = `
