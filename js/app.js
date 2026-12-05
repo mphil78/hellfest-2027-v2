@@ -653,10 +653,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             if (syncStatusLabelEl) {
                 syncStatusLabelEl.textContent = status === "live" ? "Live" : status === "error" ? "Local" : "Sync";
                 syncStatusLabelEl.className = status === "live"
-                    ? "text-[10px] font-bold uppercase tracking-wider text-emerald-400 shrink-0"
+                    ? "hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-emerald-400 shrink-0"
                     : status === "error"
-                        ? "text-[10px] font-bold uppercase tracking-wider text-red-400 shrink-0"
-                        : "text-[10px] font-bold uppercase tracking-wider text-amber-400 shrink-0";
+                        ? "hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-red-400 shrink-0"
+                        : "hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-amber-400 shrink-0";
             }
         }
 
@@ -1138,9 +1138,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                     data-rate-key="${bKey}" 
                                     data-rate-val="${star}"
                                     title="${active && star === myRating ? "Cliquer pour retirer ma note" : `Noter ${star}/5`}"
-                                    class="rate-star-btn p-0.5 transition transform hover:scale-110 cursor-pointer ${active ? "text-blue-500" : "text-zinc-700 hover:text-amber-300/70"}"
+                                    class="rate-star-btn p-0 sm:p-0.5 transition transform hover:scale-110 cursor-pointer ${active ? "text-blue-500" : "text-zinc-700 hover:text-amber-300/70"}"
                                 >
-                                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 01.951-.69l1.07-3.292z"/></svg>
+                                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 01.951-.69l1.07-3.292z"/></svg>
                                 </button>
                             `;
                         }).join("") + (myRating > 0 ? `
@@ -1148,14 +1148,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                 type="button"
                                 data-clear-rate-key="${bKey}"
                                 title="Dé-noter ce groupe (revenir à 0 étoile)"
-                                class="clear-rate-btn ml-0.5 px-1 rounded text-[11px] font-bold text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition cursor-pointer"
+                                class="clear-rate-btn ml-0.5 px-0.5 sm:px-1 rounded text-[10px] sm:text-[11px] font-bold text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition cursor-pointer"
                             >×</button>
                         ` : "");
                         
                         const fansInlineHtml = roFans.length > 0
                             ? `<div class="relative group/fans inline-flex items-center">
-                                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-zinc-800/90 border border-zinc-700/80 text-[10px] font-bold text-zinc-200" title="Dans le RO de : ${escapeHtml(roFans.join(', '))}">
-                                    <svg class="w-3 h-3 text-red-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+                                <span class="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded bg-zinc-800/90 border border-zinc-700/80 text-[9px] sm:text-[10px] font-bold text-zinc-200" title="Dans le RO de : ${escapeHtml(roFans.join(', '))}">
+                                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-red-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
                                     <span>${roFans.length}</span>
                                 </span>
                                 <div class="hidden group-hover/fans:flex flex-wrap gap-1 absolute bottom-full right-0 mb-1.5 w-max max-w-[190px] p-1.5 rounded-lg bg-zinc-950 border border-zinc-700 shadow-xl z-40 pointer-events-none">
@@ -1354,23 +1354,23 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                         }
 
                         return `
-                            <article class="group relative h-[118px] rounded-lg border ${headlinerRing} border-l-[3px] ${cfg.borderAccent} px-3 py-2 flex flex-col justify-between transition-colors hover:border-zinc-600">
+                            <article class="group relative h-[118px] rounded-lg border ${headlinerRing} border-l-[3px] ${cfg.borderAccent} px-2 sm:px-3 py-2 flex flex-col justify-between transition-colors hover:border-zinc-600">
                                 ${cornerStampHtml}
                                 ${stampPopoverHtml}
                                 <div class="min-w-0">
-                                    <div class="flex items-center justify-between gap-1.5">
-                                        <h4 class="font-bold text-sm text-white leading-tight truncate group-hover:text-red-400 transition" title="${escapeHtml(item.band)}">
+                                    <div class="flex items-center justify-between gap-1 sm:gap-1.5">
+                                        <h4 class="font-bold text-xs sm:text-sm text-white leading-tight truncate group-hover:text-red-400 transition" title="${escapeHtml(item.band)}">
                                             ${escapeHtml(item.band)}
                                         </h4>
-                                        <div class="flex items-center gap-1.5 shrink-0">
+                                        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                                             ${getBandFlagHtml(item.band)}
                                             ${trashActionHtml}
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-1.5 mt-0.5 min-w-0 ${stampRank ? "pr-11" : ""}">
-                                        ${item.start && item.end ? `<button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn shrink-0 text-[10px] font-bold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/70 hover:border-red-500/60 px-1.5 rounded tabular-nums cursor-pointer transition" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>` : ""}
+                                    <div class="flex items-center gap-1 sm:gap-1.5 mt-0.5 min-w-0 ${stampRank ? "pr-11" : ""}">
+                                        ${item.start && item.end ? `<button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn shrink-0 text-[9px] sm:text-[10px] font-bold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/70 hover:border-red-500/60 px-1 sm:px-1.5 rounded tabular-nums cursor-pointer transition" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>` : ""}
                                         ${clashHintHtml}
-                                        <p class="text-[11px] text-zinc-400 truncate min-w-0" title="${escapeHtml(item.style)} • ♪ ${escapeHtml(item.song)}">
+                                        <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate min-w-0" title="${escapeHtml(item.style)} • ♪ ${escapeHtml(item.song)}">
                                             ${escapeHtml(item.style)}
                                         </p>
                                     </div>
@@ -1378,7 +1378,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 
                                 <div class="pt-1.5 border-t border-zinc-800/70">
                                     <div class="flex items-center justify-between gap-1 h-5">
-                                        <div class="flex items-center gap-0.5 min-w-0" title="Ta note (clique pour noter)">
+                                        <div class="flex items-center gap-0 sm:gap-0.5 min-w-0" title="Ta note (clique pour noter)">
                                             ${starsHtml}
                                             ${avgRating ? `<span class="ml-1 text-[10px] font-bold text-amber-400/90 tabular-nums" title="Moyenne de la bande (${ratingsValues.length} vote${ratingsValues.length > 1 ? "s" : ""})">${avgRating}★</span>` : ""}
                                         </div>
@@ -1389,7 +1389,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                                 type="button"
                                                 data-ro-key="${bKey}"
                                                 title="${isInMyRo ? "Retirer du Running Order" : "Ajouter au Running Order"}"
-                                                class="toggle-ro-btn inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border transition cursor-pointer ${isInMyRo ? "bg-red-600 text-white border-red-500 shadow-sm" : "bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700"}"
+                                                class="toggle-ro-btn inline-flex items-center gap-1 px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold border transition cursor-pointer ${isInMyRo ? "bg-red-600 text-white border-red-500 shadow-sm" : "bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700"}"
                                             >
                                                 <span>${isInMyRo ? "✓ RO" : "+ RO"}</span>
                                             </button>` : ""}
@@ -1408,17 +1408,19 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     const columnBodyHtml = isTimeline
                         ? `<div class="timeline-stage-body relative" style="height:${timelineHeight}px;background-image:repeating-linear-gradient(to bottom, rgba(63,63,70,0.55) 0, rgba(63,63,70,0.55) 1px, transparent 1px, transparent ${60 * TIMELINE_PX_PER_MIN}px)">${cardsHtml}</div>`
                         : `<div class="flex flex-col gap-1.5">${cardsHtml}</div>`;
-                    // Vue horaires : colonnes plus étroites pour voir 2 scènes côte à côte sur mobile
-                    const columnWidthClass = isTimeline ? "w-[40vw] sm:w-52" : "w-[82vw] sm:w-64";
+                    // Sur mobile : exactement 2 colonnes visibles côte à côte (gap-2 = 0.5rem, ruler = 2.25rem)
+                    const columnWidthClass = isTimeline
+                        ? "w-[calc((100%-3.25rem)/2)] sm:w-52"
+                        : "w-[calc((100%-0.5rem)/2)] sm:w-64";
 
                     stagesHtml += `
-                        <div data-stage-col="${escapeHtml(stageName)}" class="stage-column snap-start ${columnWidthClass} shrink-0 flex flex-col rounded-xl bg-zinc-950/60 border border-zinc-800/80 p-2 space-y-2">
-                            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-zinc-800/80">
-                                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-extrabold uppercase tracking-wider ${cfg.badge}">
-                                    <span class="w-1.5 h-1.5 rounded-full ${cfg.dot}"></span>
-                                    <span>${escapeHtml(stageName)}</span>
+                        <div data-stage-col="${escapeHtml(stageName)}" class="stage-column snap-start ${columnWidthClass} shrink-0 flex flex-col rounded-xl bg-zinc-950/60 border border-zinc-800/80 p-1.5 sm:p-2 space-y-2">
+                            <div class="flex items-center justify-between gap-1.5 sm:gap-2 pb-1.5 border-b border-zinc-800/80">
+                                <div class="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider min-w-0 ${cfg.badge}">
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}"></span>
+                                    <span class="truncate">${escapeHtml(stageName)}</span>
                                 </div>
-                                <span class="text-[11px] text-zinc-500 font-medium">${stageBands.length} gr.</span>
+                                <span class="text-[10px] sm:text-[11px] text-zinc-500 font-medium shrink-0">${stageBands.length} gr.</span>
                             </div>
                             ${columnBodyHtml}
                         </div>
@@ -1449,7 +1451,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                             </span>
                         </div>
 
-                        <div class="stages-track snap-x snap-mandatory sm:snap-none flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1 ${isTimeline ? "scroll-pl-11" : ""}">
+                        <div class="stages-track snap-x snap-mandatory sm:snap-none flex items-stretch gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-1 ${isTimeline ? "scroll-pl-11 sm:scroll-pl-[2.875rem]" : ""}">
                             ${rulerHtml}
                             ${stagesHtml}
                         </div>
