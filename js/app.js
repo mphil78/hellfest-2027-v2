@@ -1645,8 +1645,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             stageJumpPillsEl.querySelectorAll("[data-jump-stage]").forEach(pill => {
                 const stg = pill.getAttribute("data-jump-stage");
                 const isVis = visibleStages.has(stg);
-                pill.classList.toggle("ring-1", isVis);
-                pill.classList.toggle("ring-white/60", isVis);
+                pill.classList.toggle("sm:ring-1", isVis);
+                pill.classList.toggle("sm:ring-white/60", isVis);
                 pill.classList.toggle("bg-zinc-800", isVis);
                 pill.classList.toggle("text-white", isVis);
                 pill.classList.toggle("opacity-60", !isVis);
