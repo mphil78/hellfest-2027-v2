@@ -282,21 +282,18 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 
         const IS_ANDROID = /Android/i.test(navigator.userAgent);
 
-        function buildAndroidIntentUrl(webUrl, packageName) {
-            const cleanTarget = webUrl.replace(/^https?:\/\//, "");
-            return `intent://${cleanTarget}#Intent;scheme=https;package=${packageName};S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
-        }
-
         function buildYoutubeSearchUrl(band) {
             const query = encodeURIComponent(`${band} live 2026`);
-            const webUrl = `https://www.youtube.com/results?search_query=${query}`;
-            return IS_ANDROID ? buildAndroidIntentUrl(webUrl, "com.google.android.youtube") : webUrl;
+            return `https://www.youtube.com/results?search_query=${query}`;
         }
 
         function buildDeezerSearchUrl(band) {
             const query = encodeURIComponent(band);
             const webUrl = `https://www.deezer.com/search/${query}`;
-            return IS_ANDROID ? buildAndroidIntentUrl(webUrl, "deezer.android.app") : webUrl;
+            if (IS_ANDROID) {
+                return `intent://www.deezer.com/search/${query}#Intent;scheme=https;package=deezer.android.app;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+            }
+            return webUrl;
         }
 
         function buildWikipediaSearchUrl(band) {
@@ -1243,7 +1240,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                 : "Ajouter un commentaire / souvenir après le concert";
 
                         // Rangée d'actions (liens externes, vu, commentaire) partagée entre vue condensée et vue horaires
-                        const appLinkAttrs = IS_ANDROID ? "" : `target="_blank" rel="noopener noreferrer"`;
+                        const deezerLinkAttrs = IS_ANDROID ? "" : `target="_blank" rel="noopener noreferrer"`;
                         const actionsRowHtml = `
                                     <a 
                                         href="${hfUrl}" 
@@ -1272,7 +1269,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                     </a>
                                     <a 
                                         href="${dzUrl}" 
-                                        ${appLinkAttrs}
+                                        ${deezerLinkAttrs}
                                         title="Rechercher ${escapeHtml(item.band)} sur Deezer"
                                         aria-label="Rechercher ${escapeHtml(item.band)} sur Deezer"
                                         class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-purple-300 hover:text-purple-200 border border-transparent transition"
@@ -1283,7 +1280,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                                     </a>
                                     <a 
                                         href="${ytUrl}" 
-                                        ${appLinkAttrs}
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
                                         title="Rechercher ${escapeHtml(item.band)} live sur YouTube (Titre phare : ${escapeHtml(item.song)})"
                                         aria-label="Rechercher ${escapeHtml(item.band)} live sur YouTube"
                                         class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-red-400 hover:text-red-300 border border-transparent transition"
