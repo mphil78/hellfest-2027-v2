@@ -718,7 +718,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                 btn.addEventListener("click", () => {
                     state.selectedDay = btn.getAttribute("data-day");
                     updateUI();
-                    if (window.innerWidth < 1024) closeMobileFilters();
                 });
             });
         }
@@ -859,7 +858,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                         state.heartFilters.clear();
                     }
                     updateUI();
-                    if (window.innerWidth < 1024) closeMobileFilters();
                 });
             });
 
