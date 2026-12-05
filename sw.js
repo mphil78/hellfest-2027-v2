@@ -1,0 +1,112 @@
+const CACHE_NAME = "hellfest-2027-pwa-v1";
+
+const PRECACHE_PATHS = [
+    "./",
+    "./index.html",
+    "./manifest.webmanifest",
+    "./css/styles.css",
+    "./js/main.js",
+    "./js/app.js",
+    "./js/config/firebase.js",
+    "./js/data/festival.js",
+    "./js/data/lineup.js",
+    "./hellfest-h.png",
+    "./hellfest-h-32.png",
+    "./icons/icon-192.png",
+    "./icons/icon-512.png",
+    "./icons/icon-maskable-512.png",
+    "./icons/apple-touch-icon.png"
+];
+
+const EXTERNAL_CACHE_HOSTS = new Set([
+    "cdn.tailwindcss.com",
+    "www.gstatic.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "flagcdn.com"
+]);
+
+self.addEventListener("install", (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => {
+            const urls = PRECACHE_PATHS.map((p) => new URL(p, self.registration.scope).toString());
+            return cache.addAll(urls);
+        }).then(() => self.skipWaiting())
+    );
+});
+
+self.addEventListener("activate", (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(
+                keys
+                    .filter((key) => key !== CACHE_NAME)
+                    .map((key) => caches.delete(key))
+            )
+        ).then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener("fetch", (event) => {
+    const { request } = event;
+    if (request.method !== "GET") return;
+
+    let url;
+    try {
+        url = new URL(request.url);
+    } catch {
+        return;
+    }
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
+    // Ne jamais intercepter les appels temps réel / Auth Firebase
+    if (
+        url.hostname.endsWith("googleapis.com") &&
+        url.hostname !== "fonts.googleapis.com"
+    ) {
+        return;
+    }
+
+    // Fichiers locaux de l'application : réseau d'abord (mise à jour immédiate), repli sur le cache hors-ligne
+    if (url.origin === self.location.origin) {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    if (response && response.ok) {
+                        const clone = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+                    }
+                    return response;
+                })
+                .catch(async () => {
+                    const cached = await caches.match(request);
+                    if (cached) return cached;
+                    if (request.mode === "navigate") {
+                        return caches.match(new URL("./index.html", self.registration.scope).toString());
+                    }
+                    throw new Error("Offline");
+                })
+        );
+        return;
+    }
+
+    // Dépendances statiques externes (Tailwind CDN, SDK Firebase JS, polices, drapeaux) : cache avec mise à jour en arrière-plan
+    if (EXTERNAL_CACHE_HOSTS.has(url.hostname)) {
+        event.respondWith(
+            caches.open(CACHE_NAME).then(async (cache) => {
+                const cached = await cache.match(request);
+                const networkPromise = fetch(request)
+                    .then((response) => {
+                        if (response && (response.ok || response.type === "opaque")) {
+                            cache.put(request, response.clone());
+                        }
+                        return response;
+                    })
+                    .catch(() => cached);
+
+                return cached || networkPromise;
+            })
+        );
+    }
+});

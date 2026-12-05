@@ -55,6 +55,22 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 
 
         const CURRENT_USER_STORAGE_KEY = "hellfest-2027-current-user";
+        const USERS_CACHE_STORAGE_KEY = "hellfest-2027-users-cache";
+
+        function loadCachedUsersData() {
+            try {
+                const raw = localStorage.getItem(USERS_CACHE_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function persistUsersCache() {
+            try {
+                localStorage.setItem(USERS_CACHE_STORAGE_KEY, JSON.stringify(state.allUsersData));
+            } catch { /* stockage plein ou indisponible */ }
+        }
 
         // État des filtres et données multi-utilisateurs
         const state = {
@@ -68,7 +84,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             viewMode: "condensed", // "condensed" | "timeline"
             currentUser: localStorage.getItem(CURRENT_USER_STORAGE_KEY) || null,
             firebaseReady: false,
-            allUsersData: {}
+            allUsersData: loadCachedUsersData()
         };
 
         // Références DOM
@@ -437,7 +453,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
         }
 
         async function saveCurrentUserData() {
-            if (!state.currentUser || !state.firebaseReady || !auth.currentUser) return;
+            if (!state.currentUser) return;
+            persistUsersCache();
+            if (!state.firebaseReady || !auth.currentUser) return;
             const docId = getUserDocId(state.currentUser);
             const userPayload = state.allUsersData[docId] || {
                 nickname: state.currentUser,
@@ -685,6 +703,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                         updatedMap[docSnap.id] = docSnap.data();
                     });
                     state.allUsersData = updatedMap;
+                    persistUsersCache();
                     if (!userModalEl.classList.contains("hidden")) {
                         renderExistingUsersInModal();
                     }
