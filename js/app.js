@@ -117,6 +117,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
         const nicknameInputEl = document.getElementById("nickname-input");
         const existingUsersSectionEl = document.getElementById("existing-users-section");
         const existingUsersListEl = document.getElementById("existing-users-list");
+        const tileZoomModalEl = document.getElementById("tile-zoom-modal");
+        const tileZoomContentEl = document.getElementById("tile-zoom-content");
+        const closeTileZoomBtn = document.getElementById("close-tile-zoom-btn");
+        let zoomedBandKey = null;
 
         // Références & État Impression / PDF
         const openPrintBtn = document.getElementById("open-print-btn");
@@ -995,6 +999,487 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             });
         }
 
+        // Rendu d'une carte groupe (vue condensée, vue horaires ou modale zoom mobile)
+        function renderBandCardHtml(item, { myDocId, myUserObj, allUsersList, myRoClashes, isTimeline = false, dayStartMin = 0, zoomed = false }) {
+            const cfg = STAGES_CONFIG[item.stage];
+            const bKey = getBandKey(item);
+            const hfUrl = buildHellfestArtistUrl(item.band);
+            const ytUrl = buildYoutubeSearchUrl(item.band);
+            const dzUrl = buildDeezerSearchUrl(item.band);
+            const wikiUrl = buildWikipediaSearchUrl(item.band);
+
+            const myRating = myUserObj?.ratings?.[bKey] || 0;
+            const myHeart = myUserObj?.hearts?.[bKey] || "";
+            const isSeenByMe = Boolean(myUserObj?.seen?.[bKey]);
+            const myComment = (myUserObj?.comments?.[bKey] || "").trim();
+            const crewCommentCount = allUsersList.filter(u => (u.comments?.[bKey] || "").trim() !== "").length;
+            const crewSeenCount = allUsersList.filter(u => Boolean(u.seen?.[bKey])).length;
+            const isInMyRo = Boolean(myUserObj?.runningOrder?.[bKey]);
+            const isHiddenByMe = Boolean(myUserObj?.hiddenBands?.[bKey]);
+            const roFans = allUsersList
+                .filter(u => Boolean(u.runningOrder?.[bKey]))
+                .map(u => u.nickname);
+            const ratingsValues = allUsersList
+                .map(u => u.ratings?.[bKey])
+                .filter(val => typeof val === "number" && val > 0);
+            const avgRating = null;
+            // const avgRating = ratingsValues.length > 0
+            //     ? (ratingsValues.reduce((a, b) => a + b, 0) / ratingsValues.length).toFixed(1)
+            //     : null;
+
+            const starSizeClass = zoomed ? "w-5 h-5" : "w-3 h-3 sm:w-3.5 sm:h-3.5";
+            const starPadClass = zoomed ? "p-1" : "p-0 sm:p-0.5";
+            const starsHtml = [1, 2, 3, 4, 5].map(star => {
+                const active = star <= myRating;
+                return `
+                    <button 
+                        type="button" 
+                        data-rate-key="${bKey}" 
+                        data-rate-val="${star}"
+                        title="${active && star === myRating ? "Cliquer pour retirer ma note" : `Noter ${star}/5`}"
+                        class="rate-star-btn ${starPadClass} transition transform hover:scale-110 cursor-pointer ${active ? "text-blue-500" : "text-zinc-700 hover:text-amber-300/70"}"
+                    >
+                        <svg class="${starSizeClass} fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 01.951-.69l1.07-3.292z"/></svg>
+                    </button>
+                `;
+            }).join("") + (myRating > 0 ? `
+                <button 
+                    type="button" 
+                    data-clear-rate-key="${bKey}"
+                    title="Dé-noter ce groupe (revenir à 0 étoile)"
+                    class="clear-rate-btn ml-0.5 ${zoomed ? "px-1.5 text-sm" : "px-0.5 sm:px-1 text-[10px] sm:text-[11px]"} rounded font-bold text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition cursor-pointer"
+                >×</button>
+            ` : "");
+
+            const fansInlineHtml = roFans.length > 0
+                ? `<div class="relative group/fans inline-flex items-center">
+                    <span class="inline-flex items-center gap-0.5 ${zoomed ? "px-2 py-1 text-xs" : "px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px]"} rounded bg-zinc-800/90 border border-zinc-700/80 font-bold text-zinc-200" title="Dans le RO de : ${escapeHtml(roFans.join(', '))}">
+                        <svg class="${zoomed ? "w-3.5 h-3.5" : "w-2.5 h-2.5 sm:w-3 sm:h-3"} text-red-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+                        <span>${roFans.length}</span>
+                    </span>
+                    <div class="hidden group-hover/fans:flex flex-wrap gap-1 absolute bottom-full right-0 mb-1.5 w-max max-w-[190px] p-1.5 rounded-lg bg-zinc-950 border border-zinc-700 shadow-xl z-40 pointer-events-none">
+                        ${roFans.map(nick => {
+                            const isMe = state.currentUser && getUserDocId(nick) === myDocId;
+                            return `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${isMe ? "bg-red-600/25 text-red-300 border border-red-500/40" : "bg-zinc-800 text-zinc-300 border border-zinc-700"}">${escapeHtml(nick)}</span>`;
+                        }).join("")}
+                    </div>
+                </div>`
+                : "";
+
+            const headlinerRing = isHiddenByMe
+                ? "border-zinc-800/90 bg-zinc-950/60 opacity-45 grayscale hover:opacity-80 hover:grayscale-0 transition-all"
+                : item.headliner
+                    ? `${cfg.headlinerHighlight}${isInMyRo ? " ring-1 ring-red-500" : ""}`
+                    : isInMyRo
+                        ? "border-red-500/80 bg-gradient-to-br from-red-950/40 via-zinc-900 to-zinc-900 shadow-sm shadow-red-950/30"
+                        : "border-zinc-800/80 bg-zinc-900/50 hover:bg-zinc-900";
+
+            const trashActionHtml = isHiddenByMe
+                ? `<button 
+                    type="button"
+                    data-trash-key="${bKey}"
+                    title="Restaurer ce groupe dans le line-up"
+                    class="toggle-trash-btn inline-flex items-center gap-1 ${zoomed ? "px-2 py-1 text-xs" : "px-1.5 py-0.5 text-[10px]"} rounded font-bold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 transition cursor-pointer"
+                >
+                    <svg class="${zoomed ? "w-3.5 h-3.5" : "w-2.5 h-2.5"}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
+                    <span>Restaurer</span>
+                </button>`
+                : `<button 
+                    type="button"
+                    data-trash-key="${bKey}"
+                    title="Masquer ce groupe (envoyer à la poubelle)"
+                    class="toggle-trash-btn ${zoomed ? "p-1.5" : "p-1"} rounded text-zinc-500 hover:text-red-400 hover:bg-zinc-800 border border-transparent hover:border-zinc-700 transition cursor-pointer"
+                >
+                    <svg class="${zoomed ? "w-4 h-4" : "w-3 h-3"}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>`;
+
+            const stampRank = myHeart === "red" ? "1" : myHeart === "pink" ? "2" : myHeart === "gray" ? "3" : "";
+            const stampCornerClasses = myHeart === "red"
+                ? "border-red-500 bg-red-950/85 text-red-400"
+                : myHeart === "pink"
+                    ? "border-pink-500 bg-pink-950/85 text-pink-400"
+                    : "border-zinc-400 bg-zinc-900/90 text-zinc-300";
+
+            const cornerStampHtml = stampRank
+                ? `<button
+                    type="button"
+                    data-stamp-toggle="${bKey}"
+                    title="${escapeHtml(HEART_STAMPS[myHeart].label)} (cliquer pour changer)"
+                    class="stamp-trigger-btn absolute ${zoomed ? "right-3 top-14 text-xs px-2 py-0.5" : "right-2 top-[26px] text-[10px] px-1.5 py-0.2"} -rotate-12 z-10 rounded border-2 ${stampCornerClasses} font-black tracking-wider shadow-md cursor-pointer hover:scale-105 transition"
+                >♥ ${stampRank}</button>`
+                : "";
+
+            // Invitation discrète à tamponner : seulement si le groupe est en clash dans mon RO et pas encore tamponné
+            const clashList = myRoClashes.get(bKey) || [];
+            const clashHintHtml = !stampRank && clashList.length > 0
+                ? `<button type="button" data-stamp-toggle="${bKey}" title="Clash avec ${escapeHtml(clashList.join(", "))} : tamponner pour choisir (1 Rouge / 2 Rose / 3 Gris)" class="stamp-trigger-btn shrink-0 px-0.5 ${zoomed ? "text-sm" : "text-[11px]"} leading-none text-red-400/70 hover:text-red-300 cursor-pointer">⚡</button>`
+                : "";
+
+            const stampPopoverTop = zoomed ? "top-24" : (isTimeline ? "top-[20px]" : "top-[44px]");
+            const stampPopoverHtml = `
+                <div data-stamp-menu="${bKey}" class="stamp-popover hidden absolute ${zoomed ? "left-3" : "left-2"} ${stampPopoverTop} z-40 flex items-center gap-1 p-1 rounded-lg bg-zinc-950 border border-zinc-700 shadow-2xl">
+                    ${HEART_COLORS.map((color, idx) => {
+                        const cfgH = HEART_STAMPS[color];
+                        const isLit = myHeart === color;
+                        return `
+                            <button
+                                type="button"
+                                data-heart-key="${bKey}"
+                                data-heart-color="${color}"
+                                title="${cfgH.label}"
+                                class="toggle-heart-btn ${zoomed ? "px-2 py-1 text-xs" : "px-1.5 py-0.5 text-[10px]"} rounded border font-black transition cursor-pointer ${isLit ? cfgH.btnActive : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"}"
+                            >♥ ${idx + 1}</button>
+                        `;
+                    }).join("")}
+                    ${myHeart ? `<button type="button" data-heart-key="${bKey}" data-heart-color="${myHeart}" title="Retirer le tampon" class="toggle-heart-btn ${zoomed ? "px-2 py-1 text-xs" : "px-1.5 py-0.5 text-[10px]"} rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-zinc-800 font-bold cursor-pointer">✕</button>` : ""}
+                </div>
+            `;
+
+            const commentTitle = myComment
+                ? `Ton commentaire : "${myComment}" (cliquer pour éditer / voir la bande)`
+                : crewCommentCount > 0
+                    ? `${crewCommentCount} commentaire${crewCommentCount > 1 ? "s" : ""} de la bande`
+                    : "Ajouter un commentaire / souvenir après le concert";
+
+            const deezerLinkAttrs = IS_ANDROID ? "" : `target="_blank" rel="noopener noreferrer"`;
+            const actionIconClass = zoomed ? "w-4 h-4" : "w-3 h-3";
+            const actionHfIconClass = zoomed ? "w-4 h-4" : "w-3.5 h-3.5";
+            const actionPadClass = zoomed ? "py-2" : "py-1";
+            const actionsRowHtml = `
+                        <a 
+                            href="${hfUrl}" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            title="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
+                            aria-label="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
+                            class="flex-1 min-w-0 inline-flex items-center justify-center ${actionPadClass} rounded-md bg-transparent hover:bg-transparent border border-transparent transition"
+                        >
+                            <img src="hellfest-h-32.png" alt="Hellfest" class="${actionHfIconClass} object-contain shrink-0">
+                        </a>
+                        <a 
+                            href="${wikiUrl}" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            title="Rechercher ${escapeHtml(item.band)} sur Wikipédia"
+                            aria-label="Rechercher ${escapeHtml(item.band)} sur Wikipédia"
+                            class="flex-1 min-w-0 inline-flex items-center justify-center ${actionPadClass} rounded-md bg-transparent hover:bg-transparent text-zinc-300 hover:text-white border border-transparent transition"
+                        >
+                            <svg class="${actionIconClass} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                <circle cx="12" cy="12" r="9.5"/>
+                                <ellipse cx="12" cy="12" rx="4.2" ry="9.5"/>
+                                <path d="M3 9h18M3 15h18"/>
+                                <path d="M16.5 4.2l2.2-1.2 1.8 2.2-1.5 2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                        <a 
+                            href="${dzUrl}" 
+                            ${deezerLinkAttrs}
+                            title="Rechercher ${escapeHtml(item.band)} sur Deezer"
+                            aria-label="Rechercher ${escapeHtml(item.band)} sur Deezer"
+                            class="flex-1 min-w-0 inline-flex items-center justify-center ${actionPadClass} rounded-md bg-transparent hover:bg-transparent text-purple-300 hover:text-purple-200 border border-transparent transition"
+                        >
+                            <svg class="${actionIconClass} fill-current shrink-0" viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </a>
+                        <a 
+                            href="${ytUrl}" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            title="Rechercher ${escapeHtml(item.band)} live sur YouTube (Titre phare : ${escapeHtml(item.song)})"
+                            aria-label="Rechercher ${escapeHtml(item.band)} live sur YouTube"
+                            class="flex-1 min-w-0 inline-flex items-center justify-center ${actionPadClass} rounded-md bg-transparent hover:bg-transparent text-red-400 hover:text-red-300 border border-transparent transition"
+                        >
+                            <svg class="${actionIconClass} fill-current shrink-0" viewBox="0 0 24 24">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 23.498 6.186zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                            </svg>
+                        </a>
+                        <span class="w-px ${zoomed ? "h-5" : "h-4"} bg-zinc-800 shrink-0"></span>
+                        <button
+                            type="button"
+                            data-seen-key="${bKey}"
+                            title="${isSeenByMe ? "Concert vu (cliquer pour annuler)" : "Marquer comme vu après le concert"}${crewSeenCount > 0 ? ` • Vu par ${crewSeenCount}` : ""}"
+                            aria-label="Concert vu"
+                            class="toggle-seen-btn flex-1 min-w-0 inline-flex items-center justify-center ${actionPadClass} rounded-md border ${zoomed ? "text-xs" : "text-[10px]"} font-bold transition cursor-pointer ${isSeenByMe ? "bg-emerald-600/25 text-emerald-300 border-emerald-500/60" : "bg-zinc-900/70 hover:bg-zinc-800 text-zinc-500 hover:text-zinc-200 border-zinc-800"}"
+                        >
+                            <svg class="${actionIconClass} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        </button>
+                        <button
+                            type="button"
+                            data-comment-key="${bKey}"
+                            title="${escapeHtml(commentTitle)}"
+                            aria-label="Commentaire concert"
+                            class="open-comment-btn flex-1 min-w-0 inline-flex items-center justify-center gap-0.5 ${actionPadClass} rounded-md border ${zoomed ? "text-xs" : "text-[10px]"} font-bold transition cursor-pointer ${myComment ? "bg-sky-500/20 text-sky-300 border-sky-500/50" : crewCommentCount > 0 ? "bg-zinc-800 text-zinc-200 border-zinc-600" : "bg-zinc-900/70 hover:bg-zinc-800 text-zinc-500 hover:text-zinc-200 border-zinc-800"}"
+                        >
+                            <svg class="${actionIconClass} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            ${crewCommentCount > 0 ? `<span class="leading-none">${crewCommentCount}</span>` : ""}
+                        </button>
+            `;
+
+            if (zoomed) {
+                const crewChipsHtml = roFans.length > 0
+                    ? `<div class="flex flex-wrap gap-1 pt-1">
+                        ${roFans.map(nick => {
+                            const isMe = state.currentUser && getUserDocId(nick) === myDocId;
+                            return `<span class="px-2 py-0.5 rounded text-[11px] font-bold ${isMe ? "bg-red-600/25 text-red-300 border border-red-500/40" : "bg-zinc-800 text-zinc-300 border border-zinc-700"}">${escapeHtml(nick)}</span>`;
+                        }).join("")}
+                    </div>`
+                    : "";
+
+                return `
+                    <article class="relative rounded-xl border ${headlinerRing} border-l-4 ${cfg.borderAccent} p-4 flex flex-col gap-3">
+                        ${cornerStampHtml}
+                        ${stampPopoverHtml}
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-extrabold uppercase tracking-wider shrink-0 ${cfg.badge}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${cfg.dot}"></span>
+                                    <span>${escapeHtml(item.stage)}</span>
+                                </span>
+                                <span class="text-xs font-semibold text-zinc-400 truncate">${escapeHtml(item.day)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${getBandFlagHtml(item.band)}
+                                ${trashActionHtml}
+                            </div>
+                        </div>
+
+                        <div class="min-w-0 space-y-1.5 ${stampRank ? "pr-14" : ""}">
+                            <h4 class="font-bold text-lg text-white leading-snug">${escapeHtml(item.band)}</h4>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${item.start && item.end ? `<button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn shrink-0 text-xs font-bold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/70 hover:border-red-500/60 px-2 py-0.5 rounded tabular-nums cursor-pointer transition" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>` : ""}
+                                ${clashHintHtml}
+                                <span class="text-xs text-zinc-300">${escapeHtml(item.style)}</span>
+                            </div>
+                            ${item.song ? `<p class="text-xs text-zinc-400">♪ ${escapeHtml(item.song)}</p>` : ""}
+                        </div>
+
+                        <div class="pt-2.5 border-t border-zinc-800/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-0.5 min-w-0" title="Ta note (clique pour noter)">
+                                    ${starsHtml}
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${fansInlineHtml}
+                                    ${!isHiddenByMe ? `
+                                    <button 
+                                        type="button" 
+                                        data-ro-key="${bKey}"
+                                        title="${isInMyRo ? "Retirer du Running Order" : "Ajouter au Running Order"}"
+                                        class="toggle-ro-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer ${isInMyRo ? "bg-red-600 text-white border-red-500 shadow-sm" : "bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 border-zinc-700"}"
+                                    >
+                                        <span>${isInMyRo ? "✓ RO" : "+ RO"}</span>
+                                    </button>` : ""}
+                                </div>
+                            </div>
+                            ${crewChipsHtml}
+                        </div>
+
+                        <div class="flex items-center gap-1.5 pt-2 border-t border-zinc-800/70">
+                            ${actionsRowHtml}
+                        </div>
+                    </article>
+                `;
+            }
+
+            if (isTimeline) {
+                // Carte placée selon l'horaire : hauteur proportionnelle à la durée du set
+                const sMin = parseFestivalTimeToMinutes(item.start);
+                const eMin = parseFestivalTimeToMinutes(item.end);
+                const top = (sMin - dayStartMin) * TIMELINE_PX_PER_MIN;
+                const height = Math.max(36, (eMin - sMin) * TIMELINE_PX_PER_MIN - 2);
+                // Tampon : badge en ligne (le tampon en coin ne tient pas dans une carte courte)
+                const inlineStampHtml = stampRank
+                    ? `<button type="button" data-stamp-toggle="${bKey}" title="${escapeHtml(HEART_STAMPS[myHeart].label)} (cliquer pour changer)" class="stamp-trigger-btn shrink-0 px-1 rounded border ${stampCornerClasses} text-[9px] font-black cursor-pointer">♥${stampRank}</button>`
+                    : "";
+                const roBtnHtml = !isHiddenByMe
+                    ? `<button type="button" data-ro-key="${bKey}" title="${isInMyRo ? "Retirer du Running Order" : "Ajouter au Running Order"}" class="toggle-ro-btn shrink-0 ml-auto px-1 rounded text-[9px] font-bold border transition cursor-pointer ${isInMyRo ? "bg-red-600 text-white border-red-500" : "bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700"}">${isInMyRo ? "✓ RO" : "+ RO"}</button>`
+                    : "";
+                return `
+                    <article data-zoom-band="${bKey}" class="timeline-band-card group absolute inset-x-0 rounded-md border ${headlinerRing} border-l-[3px] ${cfg.borderAccent} transition-colors hover:border-zinc-600 cursor-pointer sm:cursor-default" style="top:${top}px;height:${height}px">
+                        ${stampPopoverHtml}
+                        <div class="h-full overflow-hidden px-1.5 py-1 flex flex-col gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
+                                <h4 class="font-bold text-xs text-white leading-tight truncate min-w-0" title="${escapeHtml(item.band)}">${escapeHtml(item.band)}</h4>
+                                <span class="ml-auto shrink-0 flex items-center gap-1">${getBandFlagHtml(item.band)}${trashActionHtml}</span>
+                            </div>
+                            <div class="flex items-center gap-1 min-w-0">
+                                <button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn shrink-0 text-[9px] font-bold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/70 hover:border-red-500/60 px-1 rounded tabular-nums cursor-pointer transition" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>
+                                ${clashHintHtml}
+                                ${inlineStampHtml}
+                                ${roBtnHtml}
+                            </div>
+                            <div class="flex items-center gap-0 min-w-0">
+                                ${starsHtml}
+                                ${avgRating ? `<span class="ml-0.5 text-[9px] font-bold text-amber-400/90 tabular-nums">${avgRating}★</span>` : ""}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                ${actionsRowHtml}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }
+
+            return `
+                <article class="group relative h-[118px] rounded-lg border ${headlinerRing} border-l-[3px] ${cfg.borderAccent} px-2 sm:px-3 py-2 flex flex-col justify-between transition-colors hover:border-zinc-600">
+                    ${cornerStampHtml}
+                    ${stampPopoverHtml}
+                    <div class="min-w-0">
+                        <div class="flex items-center justify-between gap-1 sm:gap-1.5">
+                            <h4 class="font-bold text-xs sm:text-sm text-white leading-tight truncate group-hover:text-red-400 transition" title="${escapeHtml(item.band)}">
+                                ${escapeHtml(item.band)}
+                            </h4>
+                            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                                ${getBandFlagHtml(item.band)}
+                                ${trashActionHtml}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 sm:gap-1.5 mt-0.5 min-w-0 ${stampRank ? "pr-11" : ""}">
+                            ${item.start && item.end ? `<button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn shrink-0 text-[9px] sm:text-[10px] font-bold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/70 hover:border-red-500/60 px-1 sm:px-1.5 rounded tabular-nums cursor-pointer transition" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>` : ""}
+                            ${clashHintHtml}
+                            <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate min-w-0" title="${escapeHtml(item.style)} • ♪ ${escapeHtml(item.song)}">
+                                ${escapeHtml(item.style)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pt-1.5 border-t border-zinc-800/70">
+                        <div class="flex items-center justify-between gap-1 h-5">
+                            <div class="flex items-center gap-0 sm:gap-0.5 min-w-0" title="Ta note (clique pour noter)">
+                                ${starsHtml}
+                                ${avgRating ? `<span class="ml-1 text-[10px] font-bold text-amber-400/90 tabular-nums" title="Moyenne de la bande (${ratingsValues.length} vote${ratingsValues.length > 1 ? "s" : ""})">${avgRating}★</span>` : ""}
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${fansInlineHtml}
+                                ${!isHiddenByMe ? `
+                                <button 
+                                    type="button" 
+                                    data-ro-key="${bKey}"
+                                    title="${isInMyRo ? "Retirer du Running Order" : "Ajouter au Running Order"}"
+                                    class="toggle-ro-btn inline-flex items-center gap-1 px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold border transition cursor-pointer ${isInMyRo ? "bg-red-600 text-white border-red-500 shadow-sm" : "bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700"}"
+                                >
+                                    <span>${isInMyRo ? "✓ RO" : "+ RO"}</span>
+                                </button>` : ""}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1 pt-1.5 border-t border-zinc-800/70">
+                        ${actionsRowHtml}
+                    </div>
+                </article>
+            `;
+        }
+
+        function bindCardActionListeners(rootEl) {
+            if (!rootEl) return;
+
+            rootEl.querySelectorAll(".rate-star-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    handleRateBand(btn.getAttribute("data-rate-key"), Number(btn.getAttribute("data-rate-val")));
+                });
+            });
+
+            rootEl.querySelectorAll(".clear-rate-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    handleClearBandRating(btn.getAttribute("data-clear-rate-key"));
+                });
+            });
+
+            rootEl.querySelectorAll(".toggle-ro-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    handleToggleRunningOrder(btn.getAttribute("data-ro-key"));
+                });
+            });
+
+            rootEl.querySelectorAll(".toggle-trash-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    handleToggleTrash(btn.getAttribute("data-trash-key"));
+                });
+            });
+
+            rootEl.querySelectorAll(".stamp-trigger-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const bKey = btn.getAttribute("data-stamp-toggle");
+                    const targetMenu = rootEl.querySelector(`.stamp-popover[data-stamp-menu="${bKey}"]`);
+                    const wasHidden = targetMenu?.classList.contains("hidden");
+                    document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
+                    if (targetMenu && wasHidden) {
+                        targetMenu.classList.remove("hidden");
+                    }
+                });
+            });
+
+            rootEl.querySelectorAll(".toggle-heart-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
+                    handleToggleHeart(btn.getAttribute("data-heart-key"), btn.getAttribute("data-heart-color"));
+                });
+            });
+
+            rootEl.querySelectorAll(".toggle-seen-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    handleToggleSeen(btn.getAttribute("data-seen-key"));
+                });
+            });
+
+            rootEl.querySelectorAll(".open-comment-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    openCommentModal(btn.getAttribute("data-comment-key"));
+                });
+            });
+
+            if (rootEl === lineupContainerEl) {
+                rootEl.querySelectorAll(".timeline-band-card[data-zoom-band]").forEach(card => {
+                    card.addEventListener("click", (e) => {
+                        if (window.innerWidth >= 640 || state.viewMode !== "timeline") return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openTileZoomModal(card.getAttribute("data-zoom-band"));
+                    }, true);
+                });
+            }
+        }
+
+        function renderTileZoomModal() {
+            if (!tileZoomModalEl || !tileZoomContentEl || !zoomedBandKey) return;
+            const item = LINEUP_DATA.find(b => getBandKey(b) === zoomedBandKey);
+            if (!item) {
+                closeTileZoomModal();
+                return;
+            }
+            const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
+            const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
+            const allUsersList = Object.values(state.allUsersData);
+            const myRoClashes = getDayConflicts(
+                LINEUP_DATA.filter(b => b.day === item.day && myUserObj?.runningOrder?.[getBandKey(b)])
+            );
+            tileZoomContentEl.innerHTML = renderBandCardHtml(item, {
+                myDocId,
+                myUserObj,
+                allUsersList,
+                myRoClashes,
+                zoomed: true
+            });
+            bindCardActionListeners(tileZoomContentEl);
+        }
+
+        function openTileZoomModal(bKey) {
+            if (!tileZoomModalEl || !tileZoomContentEl) return;
+            zoomedBandKey = bKey;
+            renderTileZoomModal();
+            tileZoomModalEl.classList.remove("hidden");
+        }
+
+        function closeTileZoomModal() {
+            zoomedBandKey = null;
+            if (tileZoomModalEl) tileZoomModalEl.classList.add("hidden");
+            if (tileZoomContentEl) tileZoomContentEl.innerHTML = "";
+        }
+
         // Rendu principal du line-up filtré
         
         function renderLineup() {
@@ -1050,6 +1535,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     emptyTitleEl.textContent = "Aucun groupe ne correspond à ta recherche";
                     emptyDescEl.textContent = "Essaie un autre mot-clé, un autre style musical ou réinitialise les filtres actifs.";
                 }
+                if (zoomedBandKey) {
+                    if (state.viewMode !== "timeline" || window.innerWidth >= 640) {
+                        closeTileZoomModal();
+                    } else {
+                        renderTileZoomModal();
+                    }
+                }
                 return;
             }
 
@@ -1100,306 +1592,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 
                     const cfg = STAGES_CONFIG[stageName];
 
-                    const cardsHtml = stageBands.map(item => {
-                        const bKey = getBandKey(item);
-                        const hfUrl = buildHellfestArtistUrl(item.band);
-                        const ytUrl = buildYoutubeSearchUrl(item.band);
-                        const dzUrl = buildDeezerSearchUrl(item.band);
-                        const wikiUrl = buildWikipediaSearchUrl(item.band);
-
-                        const myRating = myUserObj?.ratings?.[bKey] || 0;
-                        const myHeart = myUserObj?.hearts?.[bKey] || "";
-                        const isSeenByMe = Boolean(myUserObj?.seen?.[bKey]);
-                        const myComment = (myUserObj?.comments?.[bKey] || "").trim();
-                        const crewCommentCount = allUsersList.filter(u => (u.comments?.[bKey] || "").trim() !== "").length;
-                        const crewSeenCount = allUsersList.filter(u => Boolean(u.seen?.[bKey])).length;
-                        const isInMyRo = Boolean(myUserObj?.runningOrder?.[bKey]);
-                        const isHiddenByMe = Boolean(myUserObj?.hiddenBands?.[bKey]);
-                        const roFans = allUsersList
-                            .filter(u => Boolean(u.runningOrder?.[bKey]))
-                            .map(u => u.nickname);
-                        const ratingsValues = allUsersList
-                            .map(u => u.ratings?.[bKey])
-                            .filter(val => typeof val === "number" && val > 0);
-                        const avgRating = null                        
-                        // const avgRating = ratingsValues.length > 0
-                        //     ? (ratingsValues.reduce((a, b) => a + b, 0) / ratingsValues.length).toFixed(1)
-                        //     : null;
-
-                        const starsHtml = [1, 2, 3, 4, 5].map(star => {
-                            const active = star <= myRating;
-                            return `
-                                <button 
-                                    type="button" 
-                                    data-rate-key="${bKey}" 
-                                    data-rate-val="${star}"
-                                    title="${active && star === myRating ? "Cliquer pour retirer ma note" : `Noter ${star}/5`}"
-                                    class="rate-star-btn p-0 sm:p-0.5 transition transform hover:scale-110 cursor-pointer ${active ? "text-blue-500" : "text-zinc-700 hover:text-amber-300/70"}"
-                                >
-                                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 01.951-.69l1.07-3.292z"/></svg>
-                                </button>
-                            `;
-                        }).join("") + (myRating > 0 ? `
-                            <button 
-                                type="button"
-                                data-clear-rate-key="${bKey}"
-                                title="Dé-noter ce groupe (revenir à 0 étoile)"
-                                class="clear-rate-btn ml-0.5 px-0.5 sm:px-1 rounded text-[10px] sm:text-[11px] font-bold text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition cursor-pointer"
-                            >×</button>
-                        ` : "");
-                        
-                        const fansInlineHtml = roFans.length > 0
-                            ? `<div class="relative group/fans inline-flex items-center">
-                                <span class="inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded bg-zinc-800/90 border border-zinc-700/80 text-[9px] sm:text-[10px] font-bold text-zinc-200" title="Dans le RO de : ${escapeHtml(roFans.join(', '))}">
-                                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-red-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
-                                    <span>${roFans.length}</span>
-                                </span>
-                                <div class="hidden group-hover/fans:flex flex-wrap gap-1 absolute bottom-full right-0 mb-1.5 w-max max-w-[190px] p-1.5 rounded-lg bg-zinc-950 border border-zinc-700 shadow-xl z-40 pointer-events-none">
-                                    ${roFans.map(nick => {
-                                        const isMe = state.currentUser && getUserDocId(nick) === myDocId;
-                                        return `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${isMe ? "bg-red-600/25 text-red-300 border border-red-500/40" : "bg-zinc-800 text-zinc-300 border border-zinc-700"}">${escapeHtml(nick)}</span>`;
-                                    }).join("")}
-                                </div>
-                            </div>`
-                            : "";
-
-                        const headlinerRing = isHiddenByMe
-                            ? "border-zinc-800/90 bg-zinc-950/60 opacity-45 grayscale hover:opacity-80 hover:grayscale-0 transition-all"
-                            : item.headliner
-                                ? `${cfg.headlinerHighlight}${isInMyRo ? " ring-1 ring-red-500" : ""}`
-                                : isInMyRo
-                                    ? "border-red-500/80 bg-gradient-to-br from-red-950/40 via-zinc-900 to-zinc-900 shadow-sm shadow-red-950/30"
-                                    : "border-zinc-800/80 bg-zinc-900/50 hover:bg-zinc-900";
-
-                        const trashActionHtml = isHiddenByMe
-                            ? `<button 
-                                type="button"
-                                data-trash-key="${bKey}"
-                                title="Restaurer ce groupe dans le line-up"
-                                class="toggle-trash-btn inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 transition cursor-pointer"
-                            >
-                                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
-                                <span>Restaurer</span>
-                            </button>`
-                            : `<button 
-                                type="button"
-                                data-trash-key="${bKey}"
-                                title="Masquer ce groupe (envoyer à la poubelle)"
-                                class="toggle-trash-btn p-1 rounded text-zinc-500 hover:text-red-400 hover:bg-zinc-800 border border-transparent hover:border-zinc-700 transition cursor-pointer"
-                            >
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            </button>`;
-
-                        const stampRank = myHeart === "red" ? "1" : myHeart === "pink" ? "2" : myHeart === "gray" ? "3" : "";
-                        const stampCornerClasses = myHeart === "red"
-                            ? "border-red-500 bg-red-950/85 text-red-400"
-                            : myHeart === "pink"
-                                ? "border-pink-500 bg-pink-950/85 text-pink-400"
-                                : "border-zinc-400 bg-zinc-900/90 text-zinc-300";
-
-                        const cornerStampHtml = stampRank
-                            ? `<button
-                                type="button"
-                                data-stamp-toggle="${bKey}"
-                                title="${escapeHtml(HEART_STAMPS[myHeart].label)} (cliquer pour changer)"
-                                class="stamp-trigger-btn absolute right-2 top-[26px] -rotate-12 z-10 px-1.5 py-0.2 rounded border-2 ${stampCornerClasses} text-[10px] font-black tracking-wider shadow-md cursor-pointer hover:scale-105 transition"
-                            >♥ ${stampRank}</button>`
-                            : "";
-
-                        // Invitation discrète à tamponner : seulement si le groupe est en clash dans mon RO et pas encore tamponné
-                        const clashList = myRoClashes.get(bKey) || [];
-                        const clashHintHtml = !stampRank && clashList.length > 0
-                            ? `<button type="button" data-stamp-toggle="${bKey}" title="Clash avec ${escapeHtml(clashList.join(", "))} : tamponner pour choisir (1 Rouge / 2 Rose / 3 Gris)" class="stamp-trigger-btn shrink-0 px-0.5 text-[11px] leading-none text-red-400/70 hover:text-red-300 cursor-pointer">⚡</button>`
-                            : "";
-
-                        const stampPopoverHtml = `
-                            <div data-stamp-menu="${bKey}" class="stamp-popover hidden absolute left-2 top-[44px] z-40 flex items-center gap-1 p-1 rounded-lg bg-zinc-950 border border-zinc-700 shadow-2xl">
-                                ${HEART_COLORS.map((color, idx) => {
-                                    const cfgH = HEART_STAMPS[color];
-                                    const isLit = myHeart === color;
-                                    return `
-                                        <button
-                                            type="button"
-                                            data-heart-key="${bKey}"
-                                            data-heart-color="${color}"
-                                            title="${cfgH.label}"
-                                            class="toggle-heart-btn px-1.5 py-0.5 rounded border text-[10px] font-black transition cursor-pointer ${isLit ? cfgH.btnActive : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"}"
-                                        >♥ ${idx + 1}</button>
-                                    `;
-                                }).join("")}
-                                ${myHeart ? `<button type="button" data-heart-key="${bKey}" data-heart-color="${myHeart}" title="Retirer le tampon" class="toggle-heart-btn px-1.5 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-zinc-800 text-[10px] font-bold cursor-pointer">✕</button>` : ""}
-                            </div>
-                        `;
-
-                        const commentTitle = myComment
-                            ? `Ton commentaire : "${myComment}" (cliquer pour éditer / voir la bande)`
-                            : crewCommentCount > 0
-                                ? `${crewCommentCount} commentaire${crewCommentCount > 1 ? "s" : ""} de la bande`
-                                : "Ajouter un commentaire / souvenir après le concert";
-
-                        // Rangée d'actions (liens externes, vu, commentaire) partagée entre vue condensée et vue horaires
-                        const deezerLinkAttrs = IS_ANDROID ? "" : `target="_blank" rel="noopener noreferrer"`;
-                        const actionsRowHtml = `
-                                    <a 
-                                        href="${hfUrl}" 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        title="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
-                                        aria-label="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent border border-transparent transition"
-                                    >
-                                        <img src="hellfest-h-32.png" alt="Hellfest" class="w-3.5 h-3.5 object-contain shrink-0">
-                                    </a>
-                                    <a 
-                                        href="${wikiUrl}" 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        title="Rechercher ${escapeHtml(item.band)} sur Wikipédia"
-                                        aria-label="Rechercher ${escapeHtml(item.band)} sur Wikipédia"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-zinc-300 hover:text-white border border-transparent transition"
-                                    >
-                                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                                            <circle cx="12" cy="12" r="9.5"/>
-                                            <ellipse cx="12" cy="12" rx="4.2" ry="9.5"/>
-                                            <path d="M3 9h18M3 15h18"/>
-                                            <path d="M16.5 4.2l2.2-1.2 1.8 2.2-1.5 2" stroke-linecap="round" stroke-linejoin="round"/>
-                                        </svg>
-                                    </a>
-                                    <a 
-                                        href="${dzUrl}" 
-                                        ${deezerLinkAttrs}
-                                        title="Rechercher ${escapeHtml(item.band)} sur Deezer"
-                                        aria-label="Rechercher ${escapeHtml(item.band)} sur Deezer"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-purple-300 hover:text-purple-200 border border-transparent transition"
-                                    >
-                                        <svg class="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
-                                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                        </svg>
-                                    </a>
-                                    <a 
-                                        href="${ytUrl}" 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        title="Rechercher ${escapeHtml(item.band)} live sur YouTube (Titre phare : ${escapeHtml(item.song)})"
-                                        aria-label="Rechercher ${escapeHtml(item.band)} live sur YouTube"
-                                        class="flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md bg-transparent hover:bg-transparent text-red-400 hover:text-red-300 border border-transparent transition"
-                                    >
-                                        <svg class="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
-                                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 23.498 6.186zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                                        </svg>
-                                    </a>
-                                    <span class="w-px h-4 bg-zinc-800 shrink-0"></span>
-                                    <button
-                                        type="button"
-                                        data-seen-key="${bKey}"
-                                        title="${isSeenByMe ? "Concert vu (cliquer pour annuler)" : "Marquer comme vu après le concert"}${crewSeenCount > 0 ? ` • Vu par ${crewSeenCount}` : ""}"
-                                        aria-label="Concert vu"
-                                        class="toggle-seen-btn flex-1 min-w-0 inline-flex items-center justify-center py-1 rounded-md border text-[10px] font-bold transition cursor-pointer ${isSeenByMe ? "bg-emerald-600/25 text-emerald-300 border-emerald-500/60" : "bg-zinc-900/70 hover:bg-zinc-800 text-zinc-500 hover:text-zinc-200 border-zinc-800"}"
-                                    >
-                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        data-comment-key="${bKey}"
-                                        title="${escapeHtml(commentTitle)}"
-                                        aria-label="Commentaire concert"
-                                        class="open-comment-btn flex-1 min-w-0 inline-flex items-center justify-center gap-0.5 py-1 rounded-md border text-[10px] font-bold transition cursor-pointer ${myComment ? "bg-sky-500/20 text-sky-300 border-sky-500/50" : crewCommentCount > 0 ? "bg-zinc-800 text-zinc-200 border-zinc-600" : "bg-zinc-900/70 hover:bg-zinc-800 text-zinc-500 hover:text-zinc-200 border-zinc-800"}"
-                                    >
-                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                                        ${crewCommentCount > 0 ? `<span class="leading-none">${crewCommentCount}</span>` : ""}
-                                    </button>
-                        `;
-
-                        if (isTimeline) {
-                            // Carte placée selon l'horaire : hauteur proportionnelle à la durée du set
-                            const sMin = parseFestivalTimeToMinutes(item.start);
-                            const eMin = parseFestivalTimeToMinutes(item.end);
-                            const top = (sMin - dayStartMin) * TIMELINE_PX_PER_MIN;
-                            const height = Math.max(36, (eMin - sMin) * TIMELINE_PX_PER_MIN - 2);
-                            // Tampon : badge en ligne (le tampon en coin ne tient pas dans une carte courte)
-                            const inlineStampHtml = stampRank
-                                ? `<button type="button" data-stamp-toggle="${bKey}" title="${escapeHtml(HEART_STAMPS[myHeart].label)} (cliquer pour changer)" class="stamp-trigger-btn shrink-0 px-1 rounded border ${stampCornerClasses} text-[9px] font-black cursor-pointer">♥${stampRank}</button>`
-                                : "";
-                            const roBtnHtml = !isHiddenByMe
-                                ? `<button type="button" data-ro-key="${bKey}" title="${isInMyRo ? "Retirer du Running Order" : "Ajouter au Running Order"}" class="toggle-ro-btn shrink-0 ml-auto px-1 rounded text-[9px] font-bold border transition cursor-pointer ${isInMyRo ? "bg-red-600 text-white border-red-500" : "bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700"}">${isInMyRo ? "✓ RO" : "+ RO"}</button>`
-                                : "";
-                            return `
-                                <article class="group absolute inset-x-0 rounded-md border ${headlinerRing} border-l-[3px] ${cfg.borderAccent} transition-colors hover:border-zinc-600" style="top:${top}px;height:${height}px">
-                                    ${stampPopoverHtml.replace("top-[44px]", "top-[20px]")}
-                                    <div class="h-full overflow-hidden px-1.5 py-1 flex flex-col gap-1">
-                                        <div class="flex items-center gap-1 min-w-0">
-                                            <h4 class="font-bold text-xs text-white leading-tight truncate min-w-0" title="${escapeHtml(item.band)}">${escapeHtml(item.band)}</h4>
-                                            <span class="ml-auto shrink-0 flex items-center gap-1">${getBandFlagHtml(item.band)}${trashActionHtml}</span>
-                                        </div>
-                                        <div class="flex items-center gap-1 min-w-0">
-                                            <button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn shrink-0 text-[9px] font-bold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/70 hover:border-red-500/60 px-1 rounded tabular-nums cursor-pointer transition" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>
-                                            ${clashHintHtml}
-                                            ${inlineStampHtml}
-                                            ${roBtnHtml}
-                                        </div>
-                                        <div class="flex items-center gap-0 min-w-0">
-                                            ${starsHtml}
-                                            ${avgRating ? `<span class="ml-0.5 text-[9px] font-bold text-amber-400/90 tabular-nums">${avgRating}★</span>` : ""}
-                                        </div>
-                                        <div class="flex items-center gap-1">
-                                            ${actionsRowHtml}
-                                        </div>
-                                    </div>
-                                </article>
-                            `;
-                        }
-
-                        return `
-                            <article class="group relative h-[118px] rounded-lg border ${headlinerRing} border-l-[3px] ${cfg.borderAccent} px-2 sm:px-3 py-2 flex flex-col justify-between transition-colors hover:border-zinc-600">
-                                ${cornerStampHtml}
-                                ${stampPopoverHtml}
-                                <div class="min-w-0">
-                                    <div class="flex items-center justify-between gap-1 sm:gap-1.5">
-                                        <h4 class="font-bold text-xs sm:text-sm text-white leading-tight truncate group-hover:text-red-400 transition" title="${escapeHtml(item.band)}">
-                                            ${escapeHtml(item.band)}
-                                        </h4>
-                                        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                                            ${getBandFlagHtml(item.band)}
-                                            ${trashActionHtml}
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1 sm:gap-1.5 mt-0.5 min-w-0 ${stampRank ? "pr-11" : ""}">
-                                        ${item.start && item.end ? `<button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn shrink-0 text-[9px] sm:text-[10px] font-bold text-zinc-200 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/70 hover:border-red-500/60 px-1 sm:px-1.5 rounded tabular-nums cursor-pointer transition" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>` : ""}
-                                        ${clashHintHtml}
-                                        <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate min-w-0" title="${escapeHtml(item.style)} • ♪ ${escapeHtml(item.song)}">
-                                            ${escapeHtml(item.style)}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="pt-1.5 border-t border-zinc-800/70">
-                                    <div class="flex items-center justify-between gap-1 h-5">
-                                        <div class="flex items-center gap-0 sm:gap-0.5 min-w-0" title="Ta note (clique pour noter)">
-                                            ${starsHtml}
-                                            ${avgRating ? `<span class="ml-1 text-[10px] font-bold text-amber-400/90 tabular-nums" title="Moyenne de la bande (${ratingsValues.length} vote${ratingsValues.length > 1 ? "s" : ""})">${avgRating}★</span>` : ""}
-                                        </div>
-                                        <div class="flex items-center gap-1 shrink-0">
-                                            ${fansInlineHtml}
-                                            ${!isHiddenByMe ? `
-                                            <button 
-                                                type="button"
-                                                data-ro-key="${bKey}"
-                                                title="${isInMyRo ? "Retirer du Running Order" : "Ajouter au Running Order"}"
-                                                class="toggle-ro-btn inline-flex items-center gap-1 px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold border transition cursor-pointer ${isInMyRo ? "bg-red-600 text-white border-red-500 shadow-sm" : "bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700"}"
-                                            >
-                                                <span>${isInMyRo ? "✓ RO" : "+ RO"}</span>
-                                            </button>` : ""}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center gap-1 pt-1.5 border-t border-zinc-800/70">
-                                    ${actionsRowHtml}
-                                </div>
-                            </article>
-                        `;
-                    }).join("");
-
+                    const cardsHtml = stageBands.map(item => renderBandCardHtml(item, {
+                        myDocId,
+                        myUserObj,
+                        allUsersList,
+                        myRoClashes,
+                        isTimeline,
+                        dayStartMin
+                    })).join("");
                     // Corps de colonne : liste en vue condensée, axe horaire (lignes toutes les heures) en vue horaires
                     const columnBodyHtml = isTimeline
                         ? `<div class="timeline-stage-body relative" style="height:${timelineHeight}px;background-image:repeating-linear-gradient(to bottom, rgba(63,63,70,0.55) 0, rgba(63,63,70,0.55) 1px, transparent 1px, transparent ${60 * TIMELINE_PX_PER_MIN}px)">${cardsHtml}</div>`
@@ -1475,62 +1675,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                 updateJumpBarState();
             });
 
-            document.querySelectorAll(".rate-star-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    handleRateBand(btn.getAttribute("data-rate-key"), Number(btn.getAttribute("data-rate-val")));
-                });
-            });
+            bindCardActionListeners(lineupContainerEl);
 
-            document.querySelectorAll(".clear-rate-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    handleClearBandRating(btn.getAttribute("data-clear-rate-key"));
-                });
-            });
-
-            document.querySelectorAll(".toggle-ro-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    handleToggleRunningOrder(btn.getAttribute("data-ro-key"));
-                });
-            });
-
-            document.querySelectorAll(".toggle-trash-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    handleToggleTrash(btn.getAttribute("data-trash-key"));
-                });
-            });
-
-            document.querySelectorAll(".stamp-trigger-btn").forEach(btn => {
-                btn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    const bKey = btn.getAttribute("data-stamp-toggle");
-                    const targetMenu = document.querySelector(`.stamp-popover[data-stamp-menu="${bKey}"]`);
-                    const wasHidden = targetMenu?.classList.contains("hidden");
-                    document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
-                    if (targetMenu && wasHidden) {
-                        targetMenu.classList.remove("hidden");
-                    }
-                });
-            });
-
-            document.querySelectorAll(".toggle-heart-btn").forEach(btn => {
-                btn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
-                    handleToggleHeart(btn.getAttribute("data-heart-key"), btn.getAttribute("data-heart-color"));
-                });
-            });
-
-            document.querySelectorAll(".toggle-seen-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    handleToggleSeen(btn.getAttribute("data-seen-key"));
-                });
-            });
-
-            document.querySelectorAll(".open-comment-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    openCommentModal(btn.getAttribute("data-comment-key"));
-                });
-            });
+            if (zoomedBandKey) {
+                if (state.viewMode !== "timeline" || window.innerWidth >= 640) {
+                    closeTileZoomModal();
+                } else {
+                    renderTileZoomModal();
+                }
+            }
         }
 
 
@@ -1790,7 +1943,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             });
         }
 
-        window.addEventListener("resize", () => updateJumpBarState(true), { passive: true });
+        window.addEventListener("resize", () => {
+            updateJumpBarState(true);
+            if (zoomedBandKey && window.innerWidth >= 640) closeTileZoomModal();
+        }, { passive: true });
 
         function updateUI() {
             renderDayFilters();
@@ -2321,9 +2477,17 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     closeCommentModal();
                 } else if (printModalEl && !printModalEl.classList.contains("hidden")) {
                     closePrintModal();
+                } else if (tileZoomModalEl && !tileZoomModalEl.classList.contains("hidden")) {
+                    closeTileZoomModal();
                 }
             }
         });
+        if (closeTileZoomBtn) closeTileZoomBtn.addEventListener("click", closeTileZoomModal);
+        if (tileZoomModalEl) {
+            tileZoomModalEl.addEventListener("click", (e) => {
+                if (e.target === tileZoomModalEl) closeTileZoomModal();
+            });
+        }
         restoreAllBtn.addEventListener("click", handleRestoreAllTrash);
         if (showTrashInlineWrapperEl) {
             showTrashInlineWrapperEl.addEventListener("click", () => {

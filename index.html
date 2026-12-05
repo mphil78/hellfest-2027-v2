@@ -273,6 +273,18 @@
         <div id="print-preview-area" class="flex-1 overflow-auto p-4 sm:p-6 bg-zinc-900/90"></div>
     </div>
 
+    <!-- MODALE ZOOM TUILE MOBILE (MODE TIMELINE / RUNNING ORDER) -->
+    <div id="tile-zoom-modal" class="hidden fixed inset-0 z-[45] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:hidden">
+        <div class="w-full max-w-md flex flex-col">
+            <div class="flex justify-end mb-2">
+                <button id="close-tile-zoom-btn" type="button" title="Fermer le zoom" aria-label="Fermer le zoom" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border border-zinc-700 flex items-center justify-center shadow-lg cursor-pointer transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="tile-zoom-content" class="rounded-xl bg-zinc-950 shadow-2xl"></div>
+        </div>
+    </div>
+
     <!-- MODALE APRÈS-COUP : CONCERT VU & COMMENTAIRE / SOUVENIR -->
     <div id="comment-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-lg rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl p-5 space-y-4 max-h-[90vh] flex flex-col">
