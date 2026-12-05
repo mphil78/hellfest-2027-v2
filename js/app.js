@@ -1556,20 +1556,66 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                 }
             });
 
+            if (smooth) {
+                syncJumpPillsScroll(targetLeft, true);
+            }
+
             syncUnlockTimer = setTimeout(() => {
                 isSyncingTracks = false;
-                updateJumpBarState();
+                updateJumpBarState(!smooth);
             }, smooth ? 360 : 40);
         }
 
         // Position de défilement qui amène une colonne en tête, en laissant la place à la règle des heures (vue horaires)
         function getColumnScrollLeft(track, col) {
             const ruler = track.querySelector(".timeline-ruler");
-            const rulerSpace = ruler ? ruler.offsetWidth + 4 : 0;
+            const gap = ruler ? (parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 8) : 0;
+            const rulerSpace = ruler ? ruler.offsetWidth + gap : 0;
             return Math.max(0, col.offsetLeft - track.offsetLeft - rulerSpace);
         }
 
-        function updateJumpBarState() {
+        function syncJumpPillsScroll(trackScrollLeft, smooth = false) {
+            if (!stageJumpPillsEl) return;
+            const maxPillsScroll = stageJumpPillsEl.scrollWidth - stageJumpPillsEl.clientWidth;
+            if (maxPillsScroll <= 2) return;
+
+            const tracks = Array.from(document.querySelectorAll(".stages-track"));
+            if (tracks.length === 0) return;
+            const refTrack = activeTouchTrack && tracks.includes(activeTouchTrack) ? activeTouchTrack : tracks[0];
+            const cols = Array.from(refTrack.querySelectorAll(".stage-column"));
+            const pills = Array.from(stageJumpPillsEl.querySelectorAll("[data-jump-stage]"));
+            if (cols.length === 0 || pills.length !== cols.length) return;
+
+            const pillBaseLeft = pills[0].offsetLeft;
+            const colOffsets = cols.map(col => getColumnScrollLeft(refTrack, col));
+            const pillOffsets = pills.map(pill => pill.offsetLeft - pillBaseLeft);
+
+            let targetPillsLeft = 0;
+            if (trackScrollLeft <= colOffsets[0]) {
+                targetPillsLeft = pillOffsets[0];
+            } else if (trackScrollLeft >= colOffsets[colOffsets.length - 1]) {
+                targetPillsLeft = pillOffsets[pillOffsets.length - 1];
+            } else {
+                for (let i = 0; i < colOffsets.length - 1; i++) {
+                    const start = colOffsets[i];
+                    const end = colOffsets[i + 1];
+                    if (trackScrollLeft >= start && trackScrollLeft <= end) {
+                        const t = end > start ? (trackScrollLeft - start) / (end - start) : 0;
+                        targetPillsLeft = pillOffsets[i] + t * (pillOffsets[i + 1] - pillOffsets[i]);
+                        break;
+                    }
+                }
+            }
+
+            targetPillsLeft = Math.max(0, Math.min(maxPillsScroll, targetPillsLeft));
+            if (smooth) {
+                stageJumpPillsEl.scrollTo({ left: targetPillsLeft, behavior: "smooth" });
+            } else {
+                stageJumpPillsEl.scrollLeft = targetPillsLeft;
+            }
+        }
+
+        function updateJumpBarState(syncPills = true) {
             const tracks = Array.from(document.querySelectorAll(".stages-track"));
             if (tracks.length === 0 || !stageJumpBarEl) return;
 
@@ -1580,11 +1626,17 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             if (jumpLeftBtn) jumpLeftBtn.disabled = !hasOverflow || refTrack.scrollLeft <= 4;
             if (jumpRightBtn) jumpRightBtn.disabled = !hasOverflow || refTrack.scrollLeft >= maxScroll - 4;
 
+            if (syncPills) {
+                syncJumpPillsScroll(refTrack.scrollLeft, false);
+            }
+
             const trackRect = refTrack.getBoundingClientRect();
+            const ruler = refTrack.querySelector(".timeline-ruler");
+            const visibleLeft = trackRect.left + (ruler ? ruler.getBoundingClientRect().width : 0);
             const visibleStages = new Set();
             refTrack.querySelectorAll(".stage-column").forEach(col => {
                 const colRect = col.getBoundingClientRect();
-                const overlap = Math.min(colRect.right, trackRect.right) - Math.max(colRect.left, trackRect.left);
+                const overlap = Math.min(colRect.right, trackRect.right) - Math.max(colRect.left, visibleLeft);
                 if (overlap > colRect.width * 0.35) {
                     visibleStages.add(col.getAttribute("data-stage-col"));
                 }
@@ -1613,10 +1665,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     <button 
                         type="button" 
                         data-jump-stage="${escapeHtml(stageName)}"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition cursor-pointer"
+                        class="shrink-0 w-[calc((100%-0.375rem)/2)] sm:w-auto inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-zinc-300 hover:text-white transition cursor-pointer"
                     >
-                        <span class="w-1.5 h-1.5 rounded-full ${cfg.dot}"></span>
-                        <span>${escapeHtml(stageName)}</span>
+                        <span class="w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}"></span>
+                        <span class="truncate">${escapeHtml(stageName)}</span>
                     </button>
                 `;
             }).join("");
@@ -1651,7 +1703,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     if (isSyncingTracks) return;
                     if (activeTouchTrack && activeTouchTrack !== track) return;
                     syncAllTracksScroll(track.scrollLeft, false, track);
-                    updateJumpBarState();
+                    updateJumpBarState(true);
+                }, { passive: true });
+
+                track.addEventListener("scrollend", () => {
+                    if (isSyncingTracks) return;
+                    if (activeTouchTrack && activeTouchTrack !== track) return;
+                    updateJumpBarState(true);
                 }, { passive: true });
 
                 let isDown = false;
@@ -1690,7 +1748,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                 });
             });
 
-            requestAnimationFrame(updateJumpBarState);
+            requestAnimationFrame(() => updateJumpBarState(true));
         }
 
         if (jumpLeftBtn) {
@@ -1734,7 +1792,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             });
         }
 
-        window.addEventListener("resize", updateJumpBarState, { passive: true });
+        window.addEventListener("resize", () => updateJumpBarState(true), { passive: true });
 
         function updateUI() {
             renderDayFilters();
