@@ -2,6 +2,7 @@
 
 /* En-tête principal */
 .site-header {
+    --header-control-h: 34px;
     border-bottom: 1px solid rgba(39, 39, 42, 0.85);
     background-color: rgba(9, 9, 11, 0.95);
     backdrop-filter: blur(12px);
@@ -23,7 +24,8 @@
     align-items: center;
     justify-content: flex-start;
     gap: 8px;
-    flex-shrink: 0;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .header-logo-slot {
@@ -31,6 +33,12 @@
     align-items: center;
     justify-content: flex-start;
     flex-shrink: 0;
+}
+
+.header-logo-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
 }
 
 .header-logo-link {
@@ -63,30 +71,31 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    flex: 1 1 0%;
-    min-width: 0;
+    flex: 0 0 auto;
     gap: 6px;
 }
 
 @media (min-width: 640px) {
+    .site-header {
+        --header-control-h: 40px;
+    }
+
     .header-inner {
         padding: 8px 12px;
-        gap: 12px;
+        gap: 10px;
     }
 
     .header-brand-group {
-        gap: 16px;
+        flex: 0 1 auto;
+        gap: 10px;
     }
 
     .header-logo-link {
-        width: 144px;
+        width: 128px;
     }
 
     .header-actions-group {
-        flex: 0 0 auto;
-        width: auto;
-        gap: 10px;
-        flex-shrink: 0;
+        gap: 8px;
     }
 }
 
@@ -95,6 +104,7 @@
         padding-left: 0;
         padding-right: 12px;
         flex-wrap: nowrap;
+        gap: 10px;
     }
 
     .header-logo-slot {
@@ -104,13 +114,14 @@
     }
 
     .header-logo-link {
-        width: 160px;
+        width: 156px;
     }
 
     .header-search-row {
         order: 0;
         width: auto;
         flex: 1 1 0%;
+        min-width: 140px;
         max-width: 28rem;
     }
 }

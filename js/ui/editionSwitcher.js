@@ -38,9 +38,10 @@ export function applyEditionBranding() {
         }
     }
 
-    // Header : logo
+    // Header : logo + pastille d'année en bas à droite
     const logoLinkEl = document.getElementById("header-logo-link");
     const logoImgEl = document.getElementById("header-logo-img");
+    const headerYearBadgeEl = document.getElementById("header-year-badge");
 
     if (logoLinkEl) {
         logoLinkEl.href = cfg.links?.official || "#";
@@ -59,6 +60,9 @@ export function applyEditionBranding() {
             }
         };
         logoImgEl.src = cfg.assets.logo;
+    }
+    if (headerYearBadgeEl) {
+        headerYearBadgeEl.textContent = cfg.year ? String(cfg.year) : "";
     }
 
     // Compteur total & modale profil
@@ -98,9 +102,7 @@ async function activateEdition(nextEditionId) {
     isSwitching = true;
 
     const festivalSelectEl = document.getElementById("festival-select");
-    const headerYearSelectEl = document.getElementById("header-year-select");
     if (festivalSelectEl) festivalSelectEl.disabled = true;
-    if (headerYearSelectEl) headerYearSelectEl.disabled = true;
 
     try {
         state.selectedDay = "Tous";
@@ -115,14 +117,12 @@ async function activateEdition(nextEditionId) {
     } finally {
         isSwitching = false;
         if (festivalSelectEl) festivalSelectEl.disabled = false;
-        if (headerYearSelectEl) headerYearSelectEl.disabled = false;
     }
 }
 
 export function renderEditionSelector() {
     const festivalSelectEl = document.getElementById("festival-select");
     const yearPillsEl = document.getElementById("edition-year-pills");
-    const headerYearSelectEl = document.getElementById("header-year-select");
 
     const currentId = getEditionId();
     const currentEntry = findEdition(currentId);
@@ -157,22 +157,12 @@ export function renderEditionSelector() {
             });
         });
     }
-
-    if (headerYearSelectEl) {
-        headerYearSelectEl.innerHTML = editionsOfFestival.map(ed =>
-            `<option value="${escapeHtml(ed.id)}">${escapeHtml(String(ed.year))}</option>`
-        ).join("");
-        headerYearSelectEl.value = currentId;
-        headerYearSelectEl.title = `Changer l'année de ${currentEntry.festival}`;
-    }
 }
 
 export function initEditionSelectorEvents({ onEditionChanged }) {
     editionChangedCallback = onEditionChanged || null;
 
     const festivalSelectEl = document.getElementById("festival-select");
-    const headerYearSelectEl = document.getElementById("header-year-select");
-
     if (festivalSelectEl) {
         festivalSelectEl.addEventListener("change", (e) => {
             const nextFestivalId = e.target.value;
@@ -180,18 +170,11 @@ export function initEditionSelectorEvents({ onEditionChanged }) {
             const available = getEditionsForFestival(nextFestivalId);
             if (available.length === 0) return;
 
-            // Conserve la même année si le nouveau festival la possède, sinon prend la plus récente.
             const matchingYear = currentEntry
                 ? available.find(ed => ed.year === currentEntry.year)
                 : null;
             const target = matchingYear || available[0];
             activateEdition(target.id);
-        });
-    }
-
-    if (headerYearSelectEl) {
-        headerYearSelectEl.addEventListener("change", (e) => {
-            activateEdition(e.target.value);
         });
     }
 }

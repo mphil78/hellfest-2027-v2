@@ -101,24 +101,21 @@
     color: #ffffff;
 }
 
-/* Boutons spécifiques de l'en-tête */
+/* Boutons spécifiques de l'en-tête (hauteur uniforme alignée sur le décompte) */
 .header-pdf-btn {
-    padding: 4px 6px;
-    gap: 4px;
-    font-size: 11px;
-}
-
-.header-pdf-label-desktop {
-    display: none;
+    width: var(--header-control-h);
+    height: var(--header-control-h);
+    padding: 0;
 }
 
 .view-mode-btn {
-    width: 32px;
-    height: 30px;
+    width: var(--header-control-h);
+    height: var(--header-control-h);
 }
 
 .mobile-filters-btn {
-    padding: 6px 12px;
+    height: var(--header-control-h);
+    padding: 0 12px;
 }
 
 .mobile-filters-icon {
@@ -137,12 +134,13 @@
 /* Compte à rebours (tablette & bureau) */
 .countdown-box {
     display: none;
+    height: var(--header-control-h);
     align-items: center;
     gap: 8px;
     background-color: rgba(24, 24, 27, 0.9);
     border: 1px solid var(--zinc-800);
     border-radius: 8px;
-    padding: 6px 12px;
+    padding: 0 12px;
     text-align: center;
     flex-shrink: 0;
 }
@@ -159,7 +157,7 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--amber-300);
-    padding: 3px 2px;
+    padding: 0 2px;
     white-space: nowrap;
 }
 
@@ -167,6 +165,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     min-width: 26px;
 }
 
@@ -196,13 +195,15 @@
     letter-spacing: 0.05em;
     color: var(--zinc-500);
     font-weight: 700;
-    margin-top: 2px;
+    line-height: 1;
+    margin-top: 3px;
 }
 
 .countdown-sep {
     color: var(--zinc-600);
     font-weight: 700;
     font-size: 12px;
+    line-height: 1;
     padding-bottom: 8px;
 }
 
@@ -224,10 +225,11 @@
 
 .search-input {
     width: 100%;
+    height: var(--header-control-h);
     background-color: rgba(24, 24, 27, 0.95);
     border: 1px solid rgba(63, 63, 70, 0.85);
     border-radius: 8px;
-    padding: 6px 32px 6px 36px;
+    padding: 0 32px 0 36px;
     font-size: 12px;
     color: #ffffff;
     outline: none;
@@ -258,13 +260,15 @@
 
 /* Bouton profil & compteur de groupes */
 .profile-btn {
-    flex: 1 1 0%;
+    height: var(--header-control-h);
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 9rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 4px 6px;
+    padding: 0 8px;
     border-radius: 8px;
     background-color: var(--zinc-900);
     border: 1px solid rgba(63, 63, 70, 0.85);
@@ -311,11 +315,6 @@
 .sync-status-label.is-live { color: var(--emerald-400); }
 .sync-status-label.is-error { color: var(--red-400); }
 
-.profile-prefix {
-    display: none;
-    color: var(--zinc-400);
-}
-
 .profile-username {
     font-weight: 700;
     color: #ffffff;
@@ -327,13 +326,15 @@
 
 .profile-edit-icon {
     color: var(--zinc-400);
+    flex-shrink: 0;
 }
 
 .group-counter-box {
+    height: var(--header-control-h);
     background-color: rgba(24, 24, 27, 0.9);
     border: 1px solid var(--zinc-800);
     border-radius: 8px;
-    padding: 6px;
+    padding: 0 8px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -347,6 +348,7 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .group-counter-numbers {
@@ -355,6 +357,7 @@
     color: #ffffff;
     line-height: 1;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .group-counter-visible {
@@ -372,47 +375,27 @@
         display: flex;
     }
 
-    .header-pdf-btn {
-        padding: 6px 10px;
-        gap: 6px;
-        font-size: 12px;
-    }
-
-    .header-pdf-label-desktop {
-        display: inline;
-    }
-
-    .header-pdf-label-mobile {
-        display: none;
-    }
-
     .search-input {
-        font-size: 14px;
-    }
-
-    .view-mode-btn {
-        height: 34px;
+        font-size: 13px;
     }
 
     .profile-btn {
-        flex: 0 1 auto;
-        justify-content: flex-start;
-        gap: 8px;
-        padding: 6px 10px;
+        max-width: 11.5rem;
+        gap: 7px;
+        padding: 0 10px;
         font-size: 12px;
     }
 
-    .sync-status-label,
-    .profile-prefix {
+    .sync-status-label {
         display: inline;
     }
 
     .group-counter-box {
-        padding: 6px 12px;
+        padding: 0 12px;
     }
 
     .group-counter-numbers {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     .group-counter-total {
@@ -865,37 +848,38 @@
     }
 }
 
-/* Sélecteur rapide d'année dans l'en-tête (à côté du logo) */
-.edition-badge-select {
-    margin-left: 6px;
-    padding: 2px 6px;
-    border-radius: 999px;
-    border: 1px solid rgba(239, 68, 68, 0.45);
-    background-color: rgba(69, 10, 10, 0.55);
+/* Pastille d'année informative superposée en bas à droite du logo */
+.logo-year-badge {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(239, 68, 68, 0.65);
+    background-color: rgba(9, 9, 11, 0.92);
     color: var(--red-300);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
     font-variant-numeric: tabular-nums;
-    line-height: 1.4;
-    flex-shrink: 0;
-    cursor: pointer;
-    outline: none;
+    line-height: 1.25;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
 }
 
-.edition-badge-select:hover {
-    border-color: var(--red-500);
-    color: #ffffff;
+.logo-year-badge:empty {
+    display: none;
 }
 
-.edition-badge-select:focus {
-    border-color: var(--red-400);
-    box-shadow: 0 0 0 1px var(--red-500);
-}
-
-.edition-badge-select option {
-    background-color: var(--zinc-900);
-    color: #ffffff;
+@media (min-width: 640px) {
+    .logo-year-badge {
+        right: -6px;
+        bottom: -3px;
+        padding: 2px 6px;
+        font-size: 10px;
+    }
 }
 
 /* Sélecteurs Festival + Année (barre latérale de filtres) */

@@ -51,10 +51,6 @@ export function getWorkspaceHtml() {
                         <span id="show-trash-inline-thumb" class="switch-thumb"></span>
                     </span>
                 </button>
-                <button type="button" id="sidebar-print-btn" class="btn btn-danger-soft sidebar-action-btn">
-                    <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span>Imprimer / PDF</span>
-                </button>
                 <button type="button" id="install-pwa-btn" class="hidden btn btn-emerald-soft btn-block sidebar-action-btn">
                     <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path></svg>
                     <span>Installer l'appli</span>

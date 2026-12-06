@@ -1,13 +1,15 @@
 export function getHeaderHtml() {
     return `
         <div class="header-inner">
-            <!-- Bloc Gauche : Logo + Compte à rebours (tablette & bureau) -->
+            <!-- Bloc Gauche : Logo (+ année) + Décompte + Profil -->
             <div class="header-brand-group">
                 <div class="header-logo-slot">
-                    <a id="header-logo-link" href="#" target="_blank" rel="noopener noreferrer" class="header-logo-link">
-                        <img id="header-logo-img" src="" alt="" class="header-logo-img">
-                    </a>
-                    <select id="header-year-select" class="edition-badge-select" aria-label="Choisir l'année du festival"></select>
+                    <div class="header-logo-wrap">
+                        <a id="header-logo-link" href="#" target="_blank" rel="noopener noreferrer" class="header-logo-link">
+                            <img id="header-logo-img" src="" alt="" class="header-logo-img">
+                        </a>
+                        <span id="header-year-badge" class="logo-year-badge"></span>
+                    </div>
                 </div>
 
                 <div class="countdown-box" title="Compte à rebours avant l'ouverture des portes">
@@ -34,9 +36,16 @@ export function getHeaderHtml() {
                     </div>
                     <span id="countdown-ended-label" class="countdown-ended-label hidden"></span>
                 </div>
+
+                <button id="profile-btn" type="button" class="profile-btn" title="Choisir ou changer de pseudo">
+                    <span id="sync-dot" class="sync-dot" title="Connexion temps réel"></span>
+                    <span id="sync-status-label" class="sync-status-label">Sync</span>
+                    <span id="current-user-label" class="profile-username">Pseudo</span>
+                    <svg class="icon-sm profile-edit-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                </button>
             </div>
 
-            <!-- Recherche centrée + Bouton Filtres Mobile + Bascule vue -->
+            <!-- Recherche centrée + Bouton Filtres Mobile -->
             <div class="header-search-row">
                 <div class="search-field">
                     <svg class="icon-md search-field-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,6 +74,17 @@ export function getHeaderHtml() {
                     <span>Filtres</span>
                     <span id="mobile-active-filters-badge" class="hidden filter-count-badge">0</span>
                 </button>
+            </div>
+
+            <!-- Bloc Droite : Compteur de groupes + Bascule vue (avant-dernier) + Impression PDF (tout à droite) -->
+            <div class="header-actions-group">
+                <div class="group-counter-box">
+                    <span class="group-counter-caption">Groupes affichés</span>
+                    <div class="group-counter-numbers">
+                        <span id="visible-count" class="group-counter-visible">0</span>
+                        <span class="group-counter-total">/ <span id="total-count">0</span></span>
+                    </div>
+                </div>
 
                 <button
                     type="button"
@@ -75,31 +95,16 @@ export function getHeaderHtml() {
                     <svg id="view-mode-icon-cards" class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
                     <svg id="view-mode-icon-timeline" class="icon-md hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10h6m-6 0H3m12 0V7m0 10h6M9 7h6M9 7H3m12 0h6"></path></svg>
                 </button>
-            </div>
 
-            <!-- Bloc Droite : PDF + Profil + Compteur de groupes -->
-            <div class="header-actions-group">
-                <button id="open-print-btn" type="button" title="Organiser et imprimer le Running Order / PDF" class="btn btn-primary header-pdf-btn">
-                    <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span class="header-pdf-label-desktop">Imprimer / PDF</span>
-                    <span class="header-pdf-label-mobile">PDF</span>
+                <button
+                    id="open-print-btn"
+                    type="button"
+                    title="Organiser et imprimer le Running Order / PDF"
+                    aria-label="Organiser et imprimer le Running Order / PDF"
+                    class="btn btn-primary header-pdf-btn"
+                >
+                    <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 </button>
-
-                <button id="profile-btn" type="button" class="profile-btn">
-                    <span id="sync-dot" class="sync-dot" title="Connexion temps réel"></span>
-                    <span id="sync-status-label" class="sync-status-label">Sync</span>
-                    <span class="profile-prefix">Festivalier :</span>
-                    <span id="current-user-label" class="profile-username">Choisir un pseudo</span>
-                    <svg class="icon-sm profile-edit-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                </button>
-
-                <div class="group-counter-box">
-                    <span class="group-counter-caption">Groupes affichés</span>
-                    <div class="group-counter-numbers">
-                        <span id="visible-count" class="group-counter-visible">0</span>
-                        <span class="group-counter-total">/ <span id="total-count">0</span></span>
-                    </div>
-                </div>
             </div>
         </div>
     `;

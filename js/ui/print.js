@@ -8,7 +8,7 @@ import {
     getStagePrintColors
 } from "../state/edition.js";
 import { state, printState, openAuthPromptIfNeeded } from "../state/store.js";
-import { filterLineupBands, closeMobileFilters } from "./filters.js";
+import { filterLineupBands } from "./filters.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts } from "../utils/time.js";
 
@@ -448,7 +448,6 @@ export function closePrintModal() {
 
 export function initPrintEvents() {
     const openPrintBtn = document.getElementById("open-print-btn");
-    const sidebarPrintBtn = document.getElementById("sidebar-print-btn");
     const closePrintModalBtn = document.getElementById("close-print-modal-btn");
     const confirmPrintBtn = document.getElementById("confirm-print-btn");
     const printDaySelectEl = document.getElementById("print-day-select");
@@ -460,12 +459,6 @@ export function initPrintEvents() {
     const printOptColorsEl = document.getElementById("print-opt-colors");
 
     if (openPrintBtn) openPrintBtn.addEventListener("click", openPrintModal);
-    if (sidebarPrintBtn) {
-        sidebarPrintBtn.addEventListener("click", () => {
-            if (window.innerWidth < 1024) closeMobileFilters();
-            openPrintModal();
-        });
-    }
     if (closePrintModalBtn) closePrintModalBtn.addEventListener("click", closePrintModal);
     if (confirmPrintBtn) {
         confirmPrintBtn.addEventListener("click", () => {
