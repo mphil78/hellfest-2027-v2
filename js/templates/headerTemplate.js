@@ -7,29 +7,32 @@ export function getHeaderHtml() {
                     <a id="header-logo-link" href="#" target="_blank" rel="noopener noreferrer" class="header-logo-link">
                         <img id="header-logo-img" src="" alt="" class="header-logo-img">
                     </a>
-                    <span id="edition-badge" class="edition-badge"></span>
+                    <select id="header-year-select" class="edition-badge-select" aria-label="Choisir l'année du festival"></select>
                 </div>
 
                 <div class="countdown-box" title="Compte à rebours avant l'ouverture des portes">
-                    <div class="countdown-unit countdown-unit--days">
-                        <span id="cd-days" class="countdown-value">--</span>
-                        <span class="countdown-label">Jours</span>
+                    <div id="countdown-live-units" class="countdown-live-units">
+                        <div class="countdown-unit countdown-unit--days">
+                            <span id="cd-days" class="countdown-value">--</span>
+                            <span class="countdown-label">Jours</span>
+                        </div>
+                        <span class="countdown-sep">:</span>
+                        <div class="countdown-unit">
+                            <span id="cd-hours" class="countdown-value countdown-value--accent">--</span>
+                            <span class="countdown-label">Hrs</span>
+                        </div>
+                        <span class="countdown-sep">:</span>
+                        <div class="countdown-unit">
+                            <span id="cd-mins" class="countdown-value">--</span>
+                            <span class="countdown-label">Min</span>
+                        </div>
+                        <span class="countdown-sep">:</span>
+                        <div class="countdown-unit">
+                            <span id="cd-secs" class="countdown-value countdown-value--muted">--</span>
+                            <span class="countdown-label">Sec</span>
+                        </div>
                     </div>
-                    <span class="countdown-sep">:</span>
-                    <div class="countdown-unit">
-                        <span id="cd-hours" class="countdown-value countdown-value--accent">--</span>
-                        <span class="countdown-label">Hrs</span>
-                    </div>
-                    <span class="countdown-sep">:</span>
-                    <div class="countdown-unit">
-                        <span id="cd-mins" class="countdown-value">--</span>
-                        <span class="countdown-label">Min</span>
-                    </div>
-                    <span class="countdown-sep">:</span>
-                    <div class="countdown-unit">
-                        <span id="cd-secs" class="countdown-value countdown-value--muted">--</span>
-                        <span class="countdown-label">Sec</span>
-                    </div>
+                    <span id="countdown-ended-label" class="countdown-ended-label hidden"></span>
                 </div>
             </div>
 

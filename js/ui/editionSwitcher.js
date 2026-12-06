@@ -1,12 +1,19 @@
-import { EDITIONS, getEditionLabel } from "../festivals/registry.js";
+import {
+    findEdition,
+    getFestivalsList,
+    getEditionsForFestival
+} from "../festivals/registry.js";
 import { getEditionConfig, getEditionId, getEditionTitle, getLineup } from "../state/edition.js";
 import { state, printState } from "../state/store.js";
 import { loadEdition } from "../services/editionLoader.js";
 import { switchFirebaseEdition } from "../services/firebaseSync.js";
 import { applyEditionFavicon } from "./favicon.js";
+import { refreshCountdown } from "./header.js";
 import { populatePrintDaySelect } from "./print.js";
-import { openMobileFilters } from "./filters.js";
 import { escapeHtml } from "../utils/helpers.js";
+
+let editionChangedCallback = null;
+let isSwitching = false;
 
 export function applyEditionBranding() {
     const cfg = getEditionConfig();
@@ -31,10 +38,9 @@ export function applyEditionBranding() {
         }
     }
 
-    // Header : logo + badge d'année
+    // Header : logo
     const logoLinkEl = document.getElementById("header-logo-link");
     const logoImgEl = document.getElementById("header-logo-img");
-    const editionBadgeEl = document.getElementById("edition-badge");
 
     if (logoLinkEl) {
         logoLinkEl.href = cfg.links?.official || "#";
@@ -53,10 +59,6 @@ export function applyEditionBranding() {
             }
         };
         logoImgEl.src = cfg.assets.logo;
-    }
-    if (editionBadgeEl) {
-        editionBadgeEl.textContent = cfg.year ? String(cfg.year) : "";
-        editionBadgeEl.title = `${editionTitle} (cliquer pour changer d'édition)`;
     }
 
     // Compteur total & modale profil
@@ -87,53 +89,109 @@ export function applyEditionBranding() {
     }
 
     populatePrintDaySelect();
+    refreshCountdown();
     applyEditionFavicon();
 }
 
-export function renderEditionSelector() {
-    const selectEl = document.getElementById("edition-select");
-    if (!selectEl) return;
+async function activateEdition(nextEditionId) {
+    if (!nextEditionId || nextEditionId === getEditionId() || isSwitching) return;
+    isSwitching = true;
 
-    const currentId = getEditionId();
-    selectEl.innerHTML = EDITIONS.map(entry => {
-        const label = getEditionLabel(entry);
-        return `<option value="${escapeHtml(entry.id)}">${escapeHtml(label)}</option>`;
-    }).join("");
-    if (currentId) selectEl.value = currentId;
+    const festivalSelectEl = document.getElementById("festival-select");
+    const headerYearSelectEl = document.getElementById("header-year-select");
+    if (festivalSelectEl) festivalSelectEl.disabled = true;
+    if (headerYearSelectEl) headerYearSelectEl.disabled = true;
+
+    try {
+        state.selectedDay = "Tous";
+        state.selectedStages.clear();
+        printState.dayOverride = "active";
+
+        await loadEdition(nextEditionId);
+        applyEditionBranding();
+        renderEditionSelector();
+        switchFirebaseEdition();
+        if (editionChangedCallback) editionChangedCallback();
+    } finally {
+        isSwitching = false;
+        if (festivalSelectEl) festivalSelectEl.disabled = false;
+        if (headerYearSelectEl) headerYearSelectEl.disabled = false;
+    }
 }
 
-export function initEditionSelectorEvents({ onEditionChanged }) {
-    const selectEl = document.getElementById("edition-select");
-    const editionBadgeEl = document.getElementById("edition-badge");
+export function renderEditionSelector() {
+    const festivalSelectEl = document.getElementById("festival-select");
+    const yearPillsEl = document.getElementById("edition-year-pills");
+    const headerYearSelectEl = document.getElementById("header-year-select");
 
-    if (editionBadgeEl && selectEl) {
-        editionBadgeEl.style.cursor = "pointer";
-        editionBadgeEl.addEventListener("click", () => {
-            if (window.innerWidth < 1024) {
-                openMobileFilters();
-            }
-            setTimeout(() => selectEl.focus(), 60);
+    const currentId = getEditionId();
+    const currentEntry = findEdition(currentId);
+    if (!currentEntry) return;
+
+    const festivals = getFestivalsList();
+    const editionsOfFestival = getEditionsForFestival(currentEntry.festivalId);
+
+    if (festivalSelectEl) {
+        festivalSelectEl.innerHTML = festivals.map(f =>
+            `<option value="${escapeHtml(f.festivalId)}">${escapeHtml(f.festival)}</option>`
+        ).join("");
+        festivalSelectEl.value = currentEntry.festivalId;
+    }
+
+    if (yearPillsEl) {
+        yearPillsEl.innerHTML = editionsOfFestival.map(ed => {
+            const isActive = ed.id === currentId;
+            return `
+                <button
+                    type="button"
+                    data-edition-id="${escapeHtml(ed.id)}"
+                    aria-pressed="${isActive}"
+                    class="edition-year-btn ${isActive ? "is-active" : ""}"
+                >${escapeHtml(String(ed.year))}</button>
+            `;
+        }).join("");
+
+        yearPillsEl.querySelectorAll("[data-edition-id]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                activateEdition(btn.getAttribute("data-edition-id"));
+            });
         });
     }
 
-    if (!selectEl) return;
-    selectEl.addEventListener("change", async (e) => {
-        const nextId = e.target.value;
-        if (!nextId || nextId === getEditionId()) return;
+    if (headerYearSelectEl) {
+        headerYearSelectEl.innerHTML = editionsOfFestival.map(ed =>
+            `<option value="${escapeHtml(ed.id)}">${escapeHtml(String(ed.year))}</option>`
+        ).join("");
+        headerYearSelectEl.value = currentId;
+        headerYearSelectEl.title = `Changer l'année de ${currentEntry.festival}`;
+    }
+}
 
-        selectEl.disabled = true;
-        try {
-            state.selectedDay = "Tous";
-            state.selectedStages.clear();
-            printState.dayOverride = "active";
+export function initEditionSelectorEvents({ onEditionChanged }) {
+    editionChangedCallback = onEditionChanged || null;
 
-            await loadEdition(nextId);
-            applyEditionBranding();
-            renderEditionSelector();
-            switchFirebaseEdition();
-            if (onEditionChanged) onEditionChanged();
-        } finally {
-            selectEl.disabled = false;
-        }
-    });
+    const festivalSelectEl = document.getElementById("festival-select");
+    const headerYearSelectEl = document.getElementById("header-year-select");
+
+    if (festivalSelectEl) {
+        festivalSelectEl.addEventListener("change", (e) => {
+            const nextFestivalId = e.target.value;
+            const currentEntry = findEdition(getEditionId());
+            const available = getEditionsForFestival(nextFestivalId);
+            if (available.length === 0) return;
+
+            // Conserve la même année si le nouveau festival la possède, sinon prend la plus récente.
+            const matchingYear = currentEntry
+                ? available.find(ed => ed.year === currentEntry.year)
+                : null;
+            const target = matchingYear || available[0];
+            activateEdition(target.id);
+        });
+    }
+
+    if (headerYearSelectEl) {
+        headerYearSelectEl.addEventListener("change", (e) => {
+            activateEdition(e.target.value);
+        });
+    }
 }

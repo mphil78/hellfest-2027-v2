@@ -21,10 +21,12 @@ export function getWorkspaceHtml() {
                 </div>
             </div>
 
-            <!-- Sélecteur de Festival / Édition -->
+            <!-- Sélecteur de Festival & d'Année -->
             <div class="filter-section">
-                <label for="edition-select" class="filter-section-title">Festival</label>
-                <select id="edition-select" class="edition-select" aria-label="Choisir le festival et l'année"></select>
+                <label for="festival-select" class="filter-section-title">Festival</label>
+                <select id="festival-select" class="edition-select" aria-label="Choisir le festival"></select>
+                <div class="filter-section-title edition-year-label">Année</div>
+                <div id="edition-year-pills" class="edition-year-pills" role="group" aria-label="Choisir l'année"></div>
             </div>
 
             <!-- Sélecteur de Jours -->

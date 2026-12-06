@@ -1,4 +1,4 @@
-const CACHE_NAME = "festival-ro-pwa-v7";
+const CACHE_NAME = "festival-ro-pwa-v8";
 
 const PRECACHE_PATHS = [
     "./",
@@ -18,6 +18,8 @@ const PRECACHE_PATHS = [
     "./js/festivals/registry.js",
     "./js/festivals/hellfest-2027/config.js",
     "./js/festivals/hellfest-2027/lineup.js",
+    "./js/festivals/hellfest-2026/config.js",
+    "./js/festivals/hellfest-2026/lineup.js",
     "./js/state/edition.js",
     "./js/state/store.js",
     "./js/utils/helpers.js",

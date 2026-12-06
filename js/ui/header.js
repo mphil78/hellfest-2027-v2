@@ -7,6 +7,44 @@ function getEditionStartTime() {
     return Number.isNaN(time) ? null : time;
 }
 
+export function refreshCountdown() {
+    const countdownBoxEl = document.querySelector(".countdown-box");
+    const liveUnitsEl = document.getElementById("countdown-live-units");
+    const endedLabelEl = document.getElementById("countdown-ended-label");
+    const cdDaysEl = document.getElementById("cd-days");
+    const cdHoursEl = document.getElementById("cd-hours");
+    const cdMinsEl = document.getElementById("cd-mins");
+    const cdSecsEl = document.getElementById("cd-secs");
+    if (!cdDaysEl || !cdHoursEl || !cdMinsEl || !cdSecsEl) return;
+
+    const cfg = getEditionConfig();
+    const startTime = getEditionStartTime();
+    const diff = startTime === null ? 0 : startTime - Date.now();
+
+    if (diff <= 0) {
+        liveUnitsEl?.classList.add("hidden");
+        if (endedLabelEl) {
+            const yearLabel = cfg?.year ? `Édition ${cfg.year} terminée` : "Édition terminée";
+            endedLabelEl.textContent = yearLabel;
+            endedLabelEl.classList.remove("hidden");
+        }
+        if (countdownBoxEl) {
+            countdownBoxEl.title = "Consulte ton historique de concerts vus et les souvenirs de la bande";
+        }
+        return;
+    }
+
+    endedLabelEl?.classList.add("hidden");
+    liveUnitsEl?.classList.remove("hidden");
+    if (countdownBoxEl) countdownBoxEl.title = "Compte à rebours avant l'ouverture des portes";
+
+    const pad = (n) => String(n).padStart(2, "0");
+    cdDaysEl.textContent = pad(Math.floor(diff / (1000 * 60 * 60 * 24)));
+    cdHoursEl.textContent = pad(Math.floor((diff / (1000 * 60 * 60)) % 24));
+    cdMinsEl.textContent = pad(Math.floor((diff / (1000 * 60)) % 60));
+    cdSecsEl.textContent = pad(Math.floor((diff / 1000) % 60));
+}
+
 export function initHeader({ onRenderLineup }) {
     const currentUserLabelEl = document.getElementById("current-user-label");
     const searchInputEl = document.getElementById("search-input");
@@ -66,41 +104,6 @@ export function initHeader({ onRenderLineup }) {
         });
     }
 
-    // Compte à rebours jusqu'à l'ouverture des portes de l'édition affichée
-    const countdownBoxEl = document.querySelector(".countdown-box");
-    const cdDaysEl = document.getElementById("cd-days");
-    const cdHoursEl = document.getElementById("cd-hours");
-    const cdMinsEl = document.getElementById("cd-mins");
-    const cdSecsEl = document.getElementById("cd-secs");
-
-    function setCountdown(days, hours, mins, secs) {
-        cdDaysEl.textContent = days;
-        cdHoursEl.textContent = hours;
-        cdMinsEl.textContent = mins;
-        cdSecsEl.textContent = secs;
-    }
-
-    function updateCountdown() {
-        if (!cdDaysEl || !cdHoursEl || !cdMinsEl || !cdSecsEl) return;
-        const startTime = getEditionStartTime();
-        const diff = startTime === null ? 0 : startTime - Date.now();
-        if (diff <= 0) {
-            setCountdown("00", "00", "00", "00");
-            if (countdownBoxEl) {
-                countdownBoxEl.title = startTime === null ? "Date d'ouverture non renseignée" : "Édition commencée ou terminée";
-            }
-            return;
-        }
-        if (countdownBoxEl) countdownBoxEl.title = "Compte à rebours avant l'ouverture des portes";
-        const pad = (n) => String(n).padStart(2, "0");
-        setCountdown(
-            pad(Math.floor(diff / (1000 * 60 * 60 * 24))),
-            pad(Math.floor((diff / (1000 * 60 * 60)) % 24)),
-            pad(Math.floor((diff / (1000 * 60)) % 60)),
-            pad(Math.floor((diff / 1000) % 60))
-        );
-    }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    refreshCountdown();
+    setInterval(refreshCountdown, 1000);
 }

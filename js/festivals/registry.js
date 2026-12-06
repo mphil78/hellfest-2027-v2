@@ -1,15 +1,18 @@
-// Registre des festivals / éditions disponibles dans l'application.
+// Registre des festivals et années disponibles dans l'application.
 //
-// Pour ajouter une édition :
+// Pour ajouter une nouvelle année ou un nouveau festival :
 //   1. Créer un dossier js/festivals/<id>/ contenant config.js (FESTIVAL_CONFIG) et lineup.js (LINEUP),
-//      en copiant ceux de hellfest-2027 comme modèle.
-//   2. Ajouter une entrée ci-dessous (folder = nom du dossier).
-//   3. Ajouter les deux fichiers dans PRECACHE_PATHS de sw.js pour l'accès hors-ligne immédiat.
+//      en prenant hellfest-2026 ou hellfest-2027 comme modèle.
+//   2. Ajouter une entrée ci-dessous avec festivalId (identifiant commun aux éditions d'un même festival),
+//      festival (nom affiché), year (année) et folder (nom du dossier).
+//   3. Ajouter les deux fichiers dans PRECACHE_PATHS de sw.js pour le mode hors-ligne immédiat.
 
 export const EDITIONS = [
-    { id: "hellfest-2027", festival: "Hellfest", year: 2027, folder: "hellfest-2027" }
-    // { id: "hellfest-2026", festival: "Hellfest", year: 2026, folder: "hellfest-2026" },
-    // { id: "motocultor-2027", festival: "Motocultor", year: 2027, folder: "motocultor-2027" },
+    { id: "hellfest-2027", festivalId: "hellfest", festival: "Hellfest", year: 2027, folder: "hellfest-2027" },
+    { id: "hellfest-2026", festivalId: "hellfest", festival: "Hellfest", year: 2026, folder: "hellfest-2026" }
+    // Exemples d'autres festivals possibles :
+    // { id: "motocultor-2026", festivalId: "motocultor", festival: "Motocultor", year: 2026, folder: "motocultor-2026" },
+    // { id: "graspop-2026", festivalId: "graspop", festival: "Graspop Metal Meeting", year: 2026, folder: "graspop-2026" },
 ];
 
 export const DEFAULT_EDITION_ID = "hellfest-2027";
@@ -20,6 +23,24 @@ export function findEdition(id) {
 
 export function getEditionLabel(entry) {
     return `${entry.festival} ${entry.year}`;
+}
+
+export function getFestivalsList() {
+    const seen = new Set();
+    const list = [];
+    for (const entry of EDITIONS) {
+        if (!seen.has(entry.festivalId)) {
+            seen.add(entry.festivalId);
+            list.push({ festivalId: entry.festivalId, festival: entry.festival });
+        }
+    }
+    return list;
+}
+
+export function getEditionsForFestival(festivalId) {
+    return EDITIONS
+        .filter(e => e.festivalId === festivalId)
+        .sort((a, b) => b.year - a.year);
 }
 
 export async function importEditionData(entry) {
