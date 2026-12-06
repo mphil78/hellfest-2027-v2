@@ -1,0 +1,138 @@
+/* Réinitialisation, typographie de base, utilitaires d'état et icônes SVG */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--zinc-800);
+}
+
+html {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--zinc-950);
+    color: var(--zinc-100);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-image:
+        radial-gradient(circle at 15% 0%, rgba(185, 28, 28, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(127, 29, 29, 0.1) 0%, transparent 40%);
+}
+
+::selection {
+    background-color: var(--red-600);
+    color: #ffffff;
+}
+
+h1, h2, h3, h4, p {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+    font-size: 100%;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+img, svg {
+    display: block;
+    vertical-align: middle;
+}
+
+svg {
+    flex-shrink: 0;
+}
+
+.font-metal {
+    font-family: 'Cinzel', serif;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.is-invisible {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.body-lock {
+    overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+    .body-lock-mobile {
+        overflow: auto;
+    }
+}
+
+/* Tailles d'icônes SVG standardisées */
+.icon-2xs { width: 10px; height: 10px; }
+.icon-xs  { width: 12px; height: 12px; }
+.icon-sm  { width: 14px; height: 14px; }
+.icon-md  { width: 16px; height: 16px; }
+.icon-lg  { width: 20px; height: 20px; }
+.icon-xl  { width: 32px; height: 32px; }
+
+/* Barres de défilement */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--zinc-950);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--zinc-800);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--red-600);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+@keyframes pulse-opacity {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}

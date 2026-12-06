@@ -1,0 +1,162 @@
+/* Jetons de design (couleurs, surfaces, typographie) et thèmes des 10 scènes */
+
+:root {
+    --zinc-950: #09090b;
+    --zinc-900: #18181b;
+    --zinc-800: #27272a;
+    --zinc-700: #3f3f46;
+    --zinc-600: #52525b;
+    --zinc-500: #71717a;
+    --zinc-400: #a1a1aa;
+    --zinc-300: #d4d4d8;
+    --zinc-200: #e4e4e7;
+    --zinc-100: #f4f4f5;
+
+    --red-950: #450a0a;
+    --red-600: #dc2626;
+    --red-500: #ef4444;
+    --red-400: #f87171;
+    --red-300: #fca5a5;
+
+    --amber-500: #f59e0b;
+    --amber-400: #fbbf24;
+    --amber-300: #fcd34d;
+    --amber-200: #fde68a;
+
+    --emerald-600: #059669;
+    --emerald-500: #10b981;
+    --emerald-400: #34d399;
+    --emerald-300: #6ee7b7;
+
+    --sky-500: #0ea5e9;
+    --sky-300: #7dd3fc;
+    --blue-500: #3b82f6;
+    --purple-300: #d8b4fe;
+    --purple-200: #e9d5ff;
+    --pink-500: #ec4899;
+    --pink-400: #f472b6;
+    --rose-500: #f43f5e;
+    --rose-300: #fda4af;
+    --rose-200: #fecdd3;
+}
+
+/* Thèmes couleurs par scène */
+.stage-theme-ms1 {
+    --stage-dot: #ef4444;
+    --stage-text: #f87171;
+    --stage-badge-bg: rgba(239, 68, 68, 0.15);
+    --stage-badge-border: rgba(239, 68, 68, 0.3);
+    --stage-pill-bg: #dc2626;
+    --stage-pill-border: #ef4444;
+    --stage-hl-border: rgba(239, 68, 68, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(220, 38, 38, 0.45), rgba(127, 29, 29, 0.5), rgba(69, 10, 10, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(220, 38, 38, 0.55), rgba(127, 29, 29, 0.6), rgba(69, 10, 10, 0.4));
+}
+
+.stage-theme-ms2 {
+    --stage-dot: #f97316;
+    --stage-text: #fb923c;
+    --stage-badge-bg: rgba(249, 115, 22, 0.15);
+    --stage-badge-border: rgba(249, 115, 22, 0.3);
+    --stage-pill-bg: #ea580c;
+    --stage-pill-border: #f97316;
+    --stage-hl-border: rgba(249, 115, 22, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(234, 88, 12, 0.45), rgba(124, 45, 18, 0.5), rgba(67, 20, 7, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(234, 88, 12, 0.55), rgba(124, 45, 18, 0.6), rgba(67, 20, 7, 0.4));
+}
+
+.stage-theme-warzone {
+    --stage-dot: #fbbf24;
+    --stage-text: #fcd34d;
+    --stage-badge-bg: rgba(245, 158, 11, 0.15);
+    --stage-badge-border: rgba(245, 158, 11, 0.3);
+    --stage-pill-bg: #d97706;
+    --stage-pill-border: #f59e0b;
+    --stage-hl-border: rgba(251, 191, 36, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.45), rgba(120, 53, 15, 0.5), rgba(69, 26, 3, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(245, 158, 11, 0.55), rgba(120, 53, 15, 0.6), rgba(69, 26, 3, 0.4));
+}
+
+.stage-theme-riot {
+    --stage-dot: #84cc16;
+    --stage-text: #a3e635;
+    --stage-badge-bg: rgba(132, 204, 22, 0.15);
+    --stage-badge-border: rgba(132, 204, 22, 0.3);
+    --stage-pill-bg: #65a30d;
+    --stage-pill-border: #84cc16;
+    --stage-hl-border: rgba(132, 204, 22, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(101, 163, 13, 0.45), rgba(54, 83, 20, 0.5), rgba(26, 46, 5, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(101, 163, 13, 0.55), rgba(54, 83, 20, 0.6), rgba(26, 46, 5, 0.4));
+}
+
+.stage-theme-valley {
+    --stage-dot: #10b981;
+    --stage-text: #34d399;
+    --stage-badge-bg: rgba(16, 185, 129, 0.15);
+    --stage-badge-border: rgba(16, 185, 129, 0.3);
+    --stage-pill-bg: #059669;
+    --stage-pill-border: #10b981;
+    --stage-hl-border: rgba(16, 185, 129, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(5, 150, 105, 0.45), rgba(6, 78, 59, 0.5), rgba(2, 44, 34, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(5, 150, 105, 0.55), rgba(6, 78, 59, 0.6), rgba(2, 44, 34, 0.4));
+}
+
+.stage-theme-abyss {
+    --stage-dot: #06b6d4;
+    --stage-text: #22d3ee;
+    --stage-badge-bg: rgba(6, 182, 212, 0.15);
+    --stage-badge-border: rgba(6, 182, 212, 0.3);
+    --stage-pill-bg: #0891b2;
+    --stage-pill-border: #06b6d4;
+    --stage-hl-border: rgba(6, 182, 212, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(8, 145, 178, 0.45), rgba(22, 78, 99, 0.5), rgba(8, 51, 68, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(8, 145, 178, 0.55), rgba(22, 78, 99, 0.6), rgba(8, 51, 68, 0.4));
+}
+
+.stage-theme-altar {
+    --stage-dot: #f43f5e;
+    --stage-text: #fb7185;
+    --stage-badge-bg: rgba(244, 63, 94, 0.15);
+    --stage-badge-border: rgba(244, 63, 94, 0.3);
+    --stage-pill-bg: #e11d48;
+    --stage-pill-border: #f43f5e;
+    --stage-hl-border: rgba(244, 63, 94, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(225, 29, 72, 0.45), rgba(136, 19, 55, 0.5), rgba(76, 5, 25, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(225, 29, 72, 0.55), rgba(136, 19, 55, 0.6), rgba(76, 5, 25, 0.4));
+}
+
+.stage-theme-forge {
+    --stage-dot: #0ea5e9;
+    --stage-text: #38bdf8;
+    --stage-badge-bg: rgba(14, 165, 233, 0.15);
+    --stage-badge-border: rgba(14, 165, 233, 0.3);
+    --stage-pill-bg: #0284c7;
+    --stage-pill-border: #0ea5e9;
+    --stage-hl-border: rgba(14, 165, 233, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(2, 132, 199, 0.45), rgba(12, 74, 110, 0.5), rgba(8, 47, 73, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(2, 132, 199, 0.55), rgba(12, 74, 110, 0.6), rgba(8, 47, 73, 0.4));
+}
+
+.stage-theme-temple {
+    --stage-dot: #a855f7;
+    --stage-text: #c084fc;
+    --stage-badge-bg: rgba(168, 85, 247, 0.15);
+    --stage-badge-border: rgba(168, 85, 247, 0.3);
+    --stage-pill-bg: #9333ea;
+    --stage-pill-border: #a855f7;
+    --stage-hl-border: rgba(168, 85, 247, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(147, 51, 234, 0.45), rgba(88, 28, 135, 0.5), rgba(59, 7, 100, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(147, 51, 234, 0.55), rgba(88, 28, 135, 0.6), rgba(59, 7, 100, 0.4));
+}
+
+.stage-theme-crypt {
+    --stage-dot: #6366f1;
+    --stage-text: #818cf8;
+    --stage-badge-bg: rgba(99, 102, 241, 0.15);
+    --stage-badge-border: rgba(99, 102, 241, 0.3);
+    --stage-pill-bg: #4f46e5;
+    --stage-pill-border: #6366f1;
+    --stage-hl-border: rgba(99, 102, 241, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(79, 70, 229, 0.45), rgba(49, 46, 129, 0.5), rgba(30, 27, 75, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(79, 70, 229, 0.55), rgba(49, 46, 129, 0.6), rgba(30, 27, 75, 0.4));
+}

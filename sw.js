@@ -1,15 +1,37 @@
-const CACHE_NAME = "hellfest-2027-pwa-v1";
+const CACHE_NAME = "hellfest-2027-pwa-v3";
 
 const PRECACHE_PATHS = [
     "./",
     "./index.html",
     "./manifest.webmanifest",
-    "./css/styles.css",
+    "./css/variables.css",
+    "./css/base.css",
+    "./css/layout.css",
+    "./css/components.css",
+    "./css/cards.css",
+    "./css/modals.css",
+    "./css/print.css",
     "./js/main.js",
-    "./js/app.js",
     "./js/config/firebase.js",
     "./js/data/festival.js",
     "./js/data/lineup.js",
+    "./js/state/store.js",
+    "./js/utils/helpers.js",
+    "./js/utils/time.js",
+    "./js/services/firebaseSync.js",
+    "./js/services/userActions.js",
+    "./js/templates/headerTemplate.js",
+    "./js/templates/modalsTemplate.js",
+    "./js/templates/workspaceTemplate.js",
+    "./js/templates/mountLayout.js",
+    "./js/ui/favicon.js",
+    "./js/ui/pwa.js",
+    "./js/ui/header.js",
+    "./js/ui/modals.js",
+    "./js/ui/filters.js",
+    "./js/ui/bandCard.js",
+    "./js/ui/lineupView.js",
+    "./js/ui/print.js",
     "./hellfest-h.png",
     "./hellfest-h-32.png",
     "./icons/icon-192.png",
@@ -19,7 +41,6 @@ const PRECACHE_PATHS = [
 ];
 
 const EXTERNAL_CACHE_HOSTS = new Set([
-    "cdn.tailwindcss.com",
     "www.gstatic.com",
     "fonts.googleapis.com",
     "fonts.gstatic.com",
@@ -91,7 +112,7 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // Dépendances statiques externes (Tailwind CDN, SDK Firebase JS, polices, drapeaux) : cache avec mise à jour en arrière-plan
+    // Dépendances statiques externes (SDK Firebase JS, polices, drapeaux) : cache avec mise à jour en arrière-plan
     if (EXTERNAL_CACHE_HOSTS.has(url.hostname)) {
         event.respondWith(
             caches.open(CACHE_NAME).then(async (cache) => {

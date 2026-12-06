@@ -1,0 +1,63 @@
+/* Feuilles d'aperçu et d'impression PDF A4 */
+
+.print-page {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', sans-serif;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 8px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    margin: 0 auto 20px auto;
+}
+
+.print-page-portrait {
+    width: 100%;
+    max-width: 760px;
+}
+
+.print-page-portrait-grid {
+    width: 760px;
+    min-width: 680px;
+}
+
+@media print {
+    html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body > *:not(#print-root) {
+        display: none !important;
+    }
+
+    #print-root {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .print-page {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+    }
+
+    .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+    }
+
+    .print-page, .print-page * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}

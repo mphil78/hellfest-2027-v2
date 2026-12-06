@@ -1,77 +1,17 @@
 // Configuration du festival, des scènes, des pays et de l'affichage.
 
 export const STAGES_CONFIG = {
-            "MAINSTAGE 1": {
-                badge: "bg-red-500/15 text-red-400 border-red-500/30",
-                dot: "bg-red-500",
-                borderAccent: "border-l-red-500",
-                pillActive: "bg-red-600 text-white border-red-500",
-                headlinerHighlight: "border-red-500/90 bg-gradient-to-br from-red-600/45 via-red-900/50 to-red-950/35 hover:from-red-600/55 hover:via-red-900/60 shadow-md shadow-red-950/50"
-            },
-            "MAINSTAGE 2": {
-                badge: "bg-orange-500/15 text-orange-400 border-orange-500/30",
-                dot: "bg-orange-500",
-                borderAccent: "border-l-orange-500",
-                pillActive: "bg-orange-600 text-white border-orange-500",
-                headlinerHighlight: "border-orange-500/90 bg-gradient-to-br from-orange-600/45 via-orange-900/50 to-orange-950/35 hover:from-orange-600/55 hover:via-orange-900/60 shadow-md shadow-orange-950/50"
-            },
-            "WARZONE": {
-                badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-                dot: "bg-amber-400",
-                borderAccent: "border-l-amber-400",
-                pillActive: "bg-amber-600 text-white border-amber-500",
-                headlinerHighlight: "border-amber-400/90 bg-gradient-to-br from-amber-500/45 via-amber-900/50 to-amber-950/35 hover:from-amber-500/55 hover:via-amber-900/60 shadow-md shadow-amber-950/50"
-            },
-            "RIOT": {
-                badge: "bg-lime-500/15 text-lime-400 border-lime-500/30",
-                dot: "bg-lime-500",
-                borderAccent: "border-l-lime-500",
-                pillActive: "bg-lime-600 text-white border-lime-500",
-                headlinerHighlight: "border-lime-500/90 bg-gradient-to-br from-lime-600/45 via-lime-900/50 to-lime-950/35 hover:from-lime-600/55 hover:via-lime-900/60 shadow-md shadow-lime-950/50"
-            },
-            "VALLEY": {
-                badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-                dot: "bg-emerald-500",
-                borderAccent: "border-l-emerald-500",
-                pillActive: "bg-emerald-600 text-white border-emerald-500",
-                headlinerHighlight: "border-emerald-500/90 bg-gradient-to-br from-emerald-600/45 via-emerald-900/50 to-emerald-950/35 hover:from-emerald-600/55 hover:via-emerald-900/60 shadow-md shadow-emerald-950/50"
-            },
-            "ABYSS": {
-                badge: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
-                dot: "bg-cyan-500",
-                borderAccent: "border-l-cyan-500",
-                pillActive: "bg-cyan-600 text-white border-cyan-500",
-                headlinerHighlight: "border-cyan-500/90 bg-gradient-to-br from-cyan-600/45 via-cyan-900/50 to-cyan-950/35 hover:from-cyan-600/55 hover:via-cyan-900/60 shadow-md shadow-cyan-950/50"
-            },
-            "ALTAR": {
-                badge: "bg-rose-500/15 text-rose-400 border-rose-500/30",
-                dot: "bg-rose-500",
-                borderAccent: "border-l-rose-500",
-                pillActive: "bg-rose-600 text-white border-rose-500",
-                headlinerHighlight: "border-rose-500/90 bg-gradient-to-br from-rose-600/45 via-rose-900/50 to-rose-950/35 hover:from-rose-600/55 hover:via-rose-900/60 shadow-md shadow-rose-950/50"
-            },
-            "FORGE": {
-                badge: "bg-sky-500/15 text-sky-400 border-sky-500/30",
-                dot: "bg-sky-500",
-                borderAccent: "border-l-sky-500",
-                pillActive: "bg-sky-600 text-white border-sky-500",
-                headlinerHighlight: "border-sky-500/90 bg-gradient-to-br from-sky-600/45 via-sky-900/50 to-sky-950/35 hover:from-sky-600/55 hover:via-sky-900/60 shadow-md shadow-sky-950/50"
-            },
-            "TEMPLE": {
-                badge: "bg-purple-500/15 text-purple-400 border-purple-500/30",
-                dot: "bg-purple-500",
-                borderAccent: "border-l-purple-500",
-                pillActive: "bg-purple-600 text-white border-purple-500",
-                headlinerHighlight: "border-purple-500/90 bg-gradient-to-br from-purple-600/45 via-purple-900/50 to-purple-950/35 hover:from-purple-600/55 hover:via-purple-900/60 shadow-md shadow-purple-950/50"
-            },
-            "CRYPT": {
-                badge: "bg-indigo-500/15 text-indigo-400 border-indigo-500/30",
-                dot: "bg-indigo-500",
-                borderAccent: "border-l-indigo-500",
-                pillActive: "bg-indigo-600 text-white border-indigo-500",
-                headlinerHighlight: "border-indigo-500/90 bg-gradient-to-br from-indigo-600/45 via-indigo-900/50 to-indigo-950/35 hover:from-indigo-600/55 hover:via-indigo-900/60 shadow-md shadow-indigo-950/50"
-            }
-        };
+    "MAINSTAGE 1": { theme: "stage-theme-ms1" },
+    "MAINSTAGE 2": { theme: "stage-theme-ms2" },
+    "WARZONE":     { theme: "stage-theme-warzone" },
+    "RIOT":        { theme: "stage-theme-riot" },
+    "VALLEY":      { theme: "stage-theme-valley" },
+    "ABYSS":       { theme: "stage-theme-abyss" },
+    "ALTAR":       { theme: "stage-theme-altar" },
+    "FORGE":       { theme: "stage-theme-forge" },
+    "TEMPLE":      { theme: "stage-theme-temple" },
+    "CRYPT":       { theme: "stage-theme-crypt" }
+};
 
 export const STAGE_ORDER = Object.keys(STAGES_CONFIG);
 
@@ -189,10 +129,10 @@ export const RO_FILTERS_LIST = [
         ];
 
 export const HEART_STAMPS = {
-            red:  { label: "Tampon Rouge (Priorité 1)", printColor: "#dc2626", printBg: "#fee2e2", btnActive: "bg-red-500/25 text-red-400 border-red-500/70", dotColor: "text-red-500" },
-            pink: { label: "Tampon Rose (Priorité 2)",  printColor: "#db2777", printBg: "#fce7f3", btnActive: "bg-pink-500/25 text-pink-400 border-pink-500/70", dotColor: "text-pink-400" },
-            gray: { label: "Tampon Gris (Plan B / Option)", printColor: "#52525b", printBg: "#f4f4f5", btnActive: "bg-zinc-600/35 text-zinc-200 border-zinc-400/70", dotColor: "text-zinc-400" }
-        };
+    red:  { label: "Tampon Rouge (Priorité 1)", printColor: "#dc2626", printBg: "#fee2e2" },
+    pink: { label: "Tampon Rose (Priorité 2)",  printColor: "#db2777", printBg: "#fce7f3" },
+    gray: { label: "Tampon Gris (Plan B / Option)", printColor: "#52525b", printBg: "#f4f4f5" }
+};
 
 export const HEART_COLORS = ["red", "pink", "gray"];
 
