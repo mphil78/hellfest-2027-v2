@@ -1,8 +1,14 @@
 import { mountAppLayout } from "./templates/mountLayout.js";
 import { registerUiHooks } from "./state/store.js";
+import { findEdition, getEditionLabel } from "./festivals/registry.js";
+import { resolveInitialEditionId, loadEdition } from "./services/editionLoader.js";
 import { initFirebaseSync } from "./services/firebaseSync.js";
 import { initSplash, setSplashStatus, hideSplash } from "./ui/splash.js";
-import { initFaviconFallback } from "./ui/favicon.js";
+import {
+    applyEditionBranding,
+    renderEditionSelector,
+    initEditionSelectorEvents
+} from "./ui/editionSwitcher.js";
 import { initPwa } from "./ui/pwa.js";
 import { initHeader } from "./ui/header.js";
 import {
@@ -42,47 +48,70 @@ function updateUI() {
     }
 }
 
-initFaviconFallback();
-mountAppLayout();
-initSplash();
+async function bootstrapApp() {
+    const initialEditionId = resolveInitialEditionId();
+    mountAppLayout();
 
-registerUiHooks({
-    onUpdateUI: updateUI,
-    onOpenUserModal: openUserModal
-});
-
-document.addEventListener("click", (e) => {
-    if (!e.target.closest(".stamp-popover") && !e.target.closest(".stamp-trigger-btn")) {
-        document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
+    const initialEntry = findEdition(initialEditionId);
+    const splashTitleEl = document.getElementById("splash-title");
+    if (initialEntry && splashTitleEl) {
+        splashTitleEl.textContent = getEditionLabel(initialEntry);
     }
-});
 
-document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
-    if (isCommentModalOpen()) {
-        closeCommentModal();
-    } else if (isPrintModalOpen()) {
-        closePrintModal();
-    } else if (isTileZoomModalOpen()) {
-        closeTileZoomModal();
-    }
-});
+    initSplash();
 
-initHeader({ onRenderLineup: renderLineup });
-initFiltersEvents();
-initModalsEvents();
-initLineupEvents();
-initPrintEvents();
-initPwa();
+    await loadEdition(initialEditionId);
+    applyEditionBranding();
+    renderEditionSelector();
 
-updateUI();
-initFirebaseSync({
-    onSyncStep: setSplashStatus,
-    onInitialSyncSettled: () => hideSplash(),
-    onSnapshotAfterUsersUpdate: () => {
-        if (isUserModalOpen()) {
-            renderExistingUsersInModal();
+    registerUiHooks({
+        onUpdateUI: updateUI,
+        onOpenUserModal: openUserModal
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".stamp-popover") && !e.target.closest(".stamp-trigger-btn")) {
+            document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
         }
-    }
-});
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
+        if (isCommentModalOpen()) {
+            closeCommentModal();
+        } else if (isPrintModalOpen()) {
+            closePrintModal();
+        } else if (isTileZoomModalOpen()) {
+            closeTileZoomModal();
+        }
+    });
+
+    initHeader({ onRenderLineup: renderLineup });
+    initFiltersEvents();
+    initEditionSelectorEvents({
+        onEditionChanged: () => {
+            if (isTileZoomModalOpen()) closeTileZoomModal();
+            if (isCommentModalOpen()) closeCommentModal();
+            if (isUserModalOpen()) renderExistingUsersInModal();
+            updateUI();
+        }
+    });
+    initModalsEvents();
+    initLineupEvents();
+    initPrintEvents();
+    initPwa();
+
+    updateUI();
+    initFirebaseSync({
+        onSyncStep: setSplashStatus,
+        onInitialSyncSettled: () => hideSplash(),
+        onSnapshotAfterUsersUpdate: () => {
+            if (isUserModalOpen()) {
+                renderExistingUsersInModal();
+            }
+        }
+    });
+}
+
+bootstrapApp();

@@ -848,3 +848,52 @@
         font-size: 10px;
     }
 }
+
+/* Badge d'année de l'édition (à côté du logo) */
+.edition-badge {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    background-color: rgba(69, 10, 10, 0.45);
+    color: var(--red-300);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.edition-badge:empty {
+    display: none;
+}
+
+/* Sélecteur de festival / édition (barre latérale de filtres) */
+.edition-select {
+    width: 100%;
+    background-color: var(--zinc-900);
+    border: 1px solid var(--zinc-700);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    outline: none;
+    cursor: pointer;
+}
+
+.edition-select:hover {
+    border-color: var(--zinc-600);
+}
+
+.edition-select:focus {
+    border-color: var(--red-500);
+    box-shadow: 0 0 0 1px var(--red-500);
+}
+
+.edition-select:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}

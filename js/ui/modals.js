@@ -1,4 +1,4 @@
-import { LINEUP_DATA } from "../data/lineup.js";
+import { getLineup } from "../state/edition.js";
 import { state, ensureCurrentUserRecord, notifyUiUpdate } from "../state/store.js";
 import { saveCurrentUserData } from "../services/firebaseSync.js";
 import { selectUserProfile } from "../services/userActions.js";
@@ -100,7 +100,7 @@ export function openCommentModal(bandKey) {
     const commentModalEl = document.getElementById("comment-modal");
     if (!commentModalEl) return;
 
-    const item = LINEUP_DATA.find(b => getBandKey(b) === bandKey);
+    const item = getLineup().find(b => getBandKey(b) === bandKey);
     if (!item) return;
 
     if (!state.currentUser) {

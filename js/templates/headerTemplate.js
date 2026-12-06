@@ -4,14 +4,10 @@ export function getHeaderHtml() {
             <!-- Bloc Gauche : Logo + Compte à rebours (tablette & bureau) -->
             <div class="header-brand-group">
                 <div class="header-logo-slot">
-                    <a href="https://hellfest.fr" target="_blank" rel="noopener noreferrer" class="header-logo-link" title="Site officiel Hellfest">
-                        <img
-                            src="https://imgs.search.brave.com/ja_6lUAgnWgCDrbcQUBWYCbCSYtWbaTxbcwe9E3bN14/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9oZWxs/ZmVzdC5mci9pbWFn/ZXMvbG9nb19fc21h/bGwucG5n"
-                            alt="Hellfest"
-                            class="header-logo-img"
-                            onerror="if(!this.dataset.triedDirect){this.dataset.triedDirect='1';this.src='https://hellfest.fr/images/logo__small.png';}else{this.parentElement.style.display='none';}"
-                        >
+                    <a id="header-logo-link" href="#" target="_blank" rel="noopener noreferrer" class="header-logo-link">
+                        <img id="header-logo-img" src="" alt="" class="header-logo-img">
                     </a>
+                    <span id="edition-badge" class="edition-badge"></span>
                 </div>
 
                 <div class="countdown-box" title="Compte à rebours avant l'ouverture des portes">

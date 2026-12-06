@@ -1,10 +1,5 @@
-import { LINEUP_DATA } from "../data/lineup.js";
-import {
-    DAYS_LIST,
-    STAGE_ORDER,
-    STAGES_CONFIG,
-    TIMELINE_PX_PER_MIN
-} from "../data/festival.js";
+import { TIMELINE_PX_PER_MIN } from "../config/uiConstants.js";
+import { getLineup, getDays, getStageOrder, getStage } from "../state/edition.js";
 import { state } from "../state/store.js";
 import { filterLineupBands } from "./filters.js";
 import { renderBandCardHtml, bindCardActionListeners } from "./bandCard.js";
@@ -26,7 +21,8 @@ function renderTileZoomModal() {
     const tileZoomContentEl = document.getElementById("tile-zoom-content");
     if (!tileZoomModalEl || !tileZoomContentEl || !zoomedBandKey) return;
 
-    const item = LINEUP_DATA.find(b => getBandKey(b) === zoomedBandKey);
+    const lineup = getLineup();
+    const item = lineup.find(b => getBandKey(b) === zoomedBandKey);
     if (!item) {
         closeTileZoomModal();
         return;
@@ -36,7 +32,7 @@ function renderTileZoomModal() {
     const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
     const allUsersList = Object.values(state.allUsersData);
     const myRoClashes = getDayConflicts(
-        LINEUP_DATA.filter(b => b.day === item.day && myUserObj?.runningOrder?.[getBandKey(b)])
+        lineup.filter(b => b.day === item.day && myUserObj?.runningOrder?.[getBandKey(b)])
     );
 
     tileZoomContentEl.innerHTML = renderBandCardHtml(item, {
@@ -186,10 +182,10 @@ function initStageNavigation() {
     const tracks = Array.from(document.querySelectorAll(".stages-track"));
     if (tracks.length === 0 || !stageJumpPillsEl) return;
 
-    const presentStages = STAGE_ORDER.filter(s => document.querySelector(`.stage-column[data-stage-col="${s}"]`));
+    const presentStages = getStageOrder().filter(s => document.querySelector(`.stage-column[data-stage-col="${s}"]`));
 
     stageJumpPillsEl.innerHTML = presentStages.map(stageName => {
-        const cfg = STAGES_CONFIG[stageName];
+        const cfg = getStage(stageName);
         return `
             <button
                 type="button"
@@ -366,11 +362,12 @@ export function renderLineup() {
     lineupContainerEl.classList.remove("hidden");
     if (stageJumpBarEl) stageJumpBarEl.classList.remove("hidden");
 
+    const lineup = getLineup();
     const daysToRender = state.selectedDay === "Tous"
-        ? DAYS_LIST.slice(1)
+        ? getDays()
         : [state.selectedDay];
 
-    const visibleStages = STAGE_ORDER.filter(stageName =>
+    const visibleStages = getStageOrder().filter(stageName =>
         filtered.some(item => item.stage === stageName)
     );
 
@@ -394,12 +391,12 @@ export function renderLineup() {
         const timelineHeight = (dayEndMin - dayStartMin) * TIMELINE_PX_PER_MIN;
 
         const myRoClashes = getDayConflicts(
-            LINEUP_DATA.filter(b => b.day === dayName && myUserObj?.runningOrder?.[getBandKey(b)])
+            lineup.filter(b => b.day === dayName && myUserObj?.runningOrder?.[getBandKey(b)])
         );
 
         visibleStages.forEach(stageName => {
             const stageBands = dayBands.filter(b => b.stage === stageName && (!isTimeline || timedDayBands.includes(b)));
-            const cfg = STAGES_CONFIG[stageName];
+            const cfg = getStage(stageName);
 
             const cardsHtml = stageBands.map(item => renderBandCardHtml(item, {
                 myDocId,

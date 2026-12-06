@@ -1,6 +1,7 @@
 import {
     state,
-    CURRENT_USER_STORAGE_KEY,
+    saveCurrentUserName,
+    createEmptyUserRecord,
     ensureCurrentUserRecord,
     notifyUiUpdate
 } from "../state/store.js";
@@ -11,21 +12,13 @@ export async function selectUserProfile(rawNickname) {
     const cleanName = rawNickname.trim();
     if (!cleanName) return;
     state.currentUser = cleanName;
-    localStorage.setItem(CURRENT_USER_STORAGE_KEY, cleanName);
+    saveCurrentUserName(cleanName);
     const currentUserLabelEl = document.getElementById("current-user-label");
     if (currentUserLabelEl) currentUserLabelEl.textContent = cleanName;
 
     const docId = getUserDocId(cleanName);
     if (!state.allUsersData[docId]) {
-        state.allUsersData[docId] = {
-            nickname: cleanName,
-            ratings: {},
-            runningOrder: {},
-            hiddenBands: {},
-            hearts: {},
-            seen: {},
-            comments: {}
-        };
+        state.allUsersData[docId] = createEmptyUserRecord(cleanName);
         await saveCurrentUserData();
     }
     notifyUiUpdate();

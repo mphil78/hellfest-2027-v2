@@ -1,18 +1,19 @@
-import { LINEUP_DATA } from "../data/lineup.js";
-import { VIEW_MODE_STORAGE_KEY } from "../data/festival.js";
-import { state } from "../state/store.js";
+import { getEditionConfig } from "../state/edition.js";
+import { state, saveViewMode } from "../state/store.js";
 
-const HELLFEST_START = new Date("2027-06-17T16:00:00+02:00").getTime();
+function getEditionStartTime() {
+    const start = getEditionConfig()?.startDate;
+    const time = start ? new Date(start).getTime() : NaN;
+    return Number.isNaN(time) ? null : time;
+}
 
 export function initHeader({ onRenderLineup }) {
-    const totalCountEl = document.getElementById("total-count");
     const currentUserLabelEl = document.getElementById("current-user-label");
     const searchInputEl = document.getElementById("search-input");
     const clearSearchBtn = document.getElementById("clear-search");
     const scrollTopBtn = document.getElementById("scroll-top-btn");
     const viewModeToggleBtn = document.getElementById("view-mode-toggle");
 
-    if (totalCountEl) totalCountEl.textContent = LINEUP_DATA.length;
     if (state.currentUser && currentUserLabelEl) {
         currentUserLabelEl.textContent = state.currentUser;
     }
@@ -47,9 +48,7 @@ export function initHeader({ onRenderLineup }) {
     if (viewModeToggleBtn) {
         viewModeToggleBtn.addEventListener("click", () => {
             state.viewMode = state.viewMode === "timeline" ? "condensed" : "timeline";
-            try {
-                localStorage.setItem(VIEW_MODE_STORAGE_KEY, state.viewMode);
-            } catch { /* ignoré */ }
+            saveViewMode(state.viewMode);
             applyViewModeButton();
             onRenderLineup();
         });
@@ -67,31 +66,39 @@ export function initHeader({ onRenderLineup }) {
         });
     }
 
-    // Compte à rebours jusqu'à l'ouverture des portes (Jeudi 17 juin 2027 à 16h00)
+    // Compte à rebours jusqu'à l'ouverture des portes de l'édition affichée
+    const countdownBoxEl = document.querySelector(".countdown-box");
     const cdDaysEl = document.getElementById("cd-days");
     const cdHoursEl = document.getElementById("cd-hours");
     const cdMinsEl = document.getElementById("cd-mins");
     const cdSecsEl = document.getElementById("cd-secs");
 
+    function setCountdown(days, hours, mins, secs) {
+        cdDaysEl.textContent = days;
+        cdHoursEl.textContent = hours;
+        cdMinsEl.textContent = mins;
+        cdSecsEl.textContent = secs;
+    }
+
     function updateCountdown() {
         if (!cdDaysEl || !cdHoursEl || !cdMinsEl || !cdSecsEl) return;
-        const diff = HELLFEST_START - Date.now();
+        const startTime = getEditionStartTime();
+        const diff = startTime === null ? 0 : startTime - Date.now();
         if (diff <= 0) {
-            cdDaysEl.textContent = "00";
-            cdHoursEl.textContent = "00";
-            cdMinsEl.textContent = "00";
-            cdSecsEl.textContent = "00";
+            setCountdown("00", "00", "00", "00");
+            if (countdownBoxEl) {
+                countdownBoxEl.title = startTime === null ? "Date d'ouverture non renseignée" : "Édition commencée ou terminée";
+            }
             return;
         }
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const mins = Math.floor((diff / (1000 * 60)) % 60);
-        const secs = Math.floor((diff / 1000) % 60);
-
-        cdDaysEl.textContent = String(days).padStart(2, "0");
-        cdHoursEl.textContent = String(hours).padStart(2, "0");
-        cdMinsEl.textContent = String(mins).padStart(2, "0");
-        cdSecsEl.textContent = String(secs).padStart(2, "0");
+        if (countdownBoxEl) countdownBoxEl.title = "Compte à rebours avant l'ouverture des portes";
+        const pad = (n) => String(n).padStart(2, "0");
+        setCountdown(
+            pad(Math.floor(diff / (1000 * 60 * 60 * 24))),
+            pad(Math.floor((diff / (1000 * 60 * 60)) % 24)),
+            pad(Math.floor((diff / (1000 * 60)) % 60)),
+            pad(Math.floor((diff / 1000) % 60))
+        );
     }
 
     updateCountdown();

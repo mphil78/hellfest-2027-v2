@@ -1,12 +1,5 @@
-import { LINEUP_DATA } from "../data/lineup.js";
-import {
-    DAYS_LIST,
-    STAGES_LIST,
-    STAGES_CONFIG,
-    RO_FILTERS_LIST,
-    HEART_STAMPS,
-    HEART_COLORS
-} from "../data/festival.js";
+import { RO_FILTERS_LIST, HEART_STAMPS, HEART_COLORS } from "../config/uiConstants.js";
+import { getLineup, getDays, getStageOrder, getStage } from "../state/edition.js";
 import { state, notifyUiUpdate, openAuthPromptIfNeeded } from "../state/store.js";
 import { handleRestoreAllTrash } from "../services/userActions.js";
 import { escapeHtml, normalizeText, getBandKey, getUserDocId } from "../utils/helpers.js";
@@ -26,7 +19,7 @@ export function filterLineupBands({
     const allUsersList = Object.values(state.allUsersData);
     const isTrashView = roFilter === "trash";
 
-    return LINEUP_DATA.filter(item => {
+    return getLineup().filter(item => {
         const bKey = getBandKey(item);
         const isHiddenByMe = Boolean(myUserObj?.hiddenBands?.[bKey]);
 
@@ -105,7 +98,7 @@ export function renderDayFilters() {
     const dayFiltersEl = document.getElementById("day-filters");
     if (!dayFiltersEl) return;
 
-    dayFiltersEl.innerHTML = DAYS_LIST.map(day => {
+    dayFiltersEl.innerHTML = ["Tous", ...getDays()].map(day => {
         const isActive = state.selectedDay === day;
         const label = day === "Tous" ? "Tous les jours" : day;
         return `
@@ -333,10 +326,10 @@ export function renderStageFilters() {
 
     const hasSelectedStages = state.selectedStages.size > 0;
 
-    stageFiltersEl.innerHTML = STAGES_LIST.map(stage => {
+    stageFiltersEl.innerHTML = ["Toutes", ...getStageOrder()].map(stage => {
         const isAllBtn = stage === "Toutes";
         const isActive = isAllBtn ? !hasSelectedStages : state.selectedStages.has(stage);
-        const themeClass = isAllBtn ? "stage-filter-btn--all" : STAGES_CONFIG[stage].theme;
+        const themeClass = isAllBtn ? "stage-filter-btn--all" : getStage(stage).theme;
         const indicatorHtml = isAllBtn
             ? ""
             : isActive

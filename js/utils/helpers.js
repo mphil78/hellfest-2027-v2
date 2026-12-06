@@ -1,4 +1,4 @@
-import { BAND_COUNTRIES, COUNTRY_NAMES } from "../data/festival.js";
+import { getEditionConfig } from "../state/edition.js";
 
 export const IS_ANDROID = /Android/i.test(navigator.userAgent);
 
@@ -19,8 +19,15 @@ export function normalizeText(str) {
         .replace(/[\u0300-\u036f]/g, "");
 }
 
+function slugify(str) {
+    return normalizeText(str)
+        .replace(/&/g, "and")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
+
 export function buildYoutubeSearchUrl(band) {
-    const query = encodeURIComponent(`${band} live 2026`);
+    const query = encodeURIComponent(`${band} live`);
     return `https://www.youtube.com/results?search_query=${query}`;
 }
 
@@ -38,15 +45,11 @@ export function buildWikipediaSearchUrl(band) {
     return `https://fr.wikipedia.org/w/index.php?search=${query}`;
 }
 
-export function buildHellfestArtistUrl(band) {
-    const slug = String(band || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/&/g, "and")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    return `https://hellfest.fr/artiste/${slug}`;
+// Fiche artiste officielle du festival (vide si l'édition n'en propose pas).
+export function buildArtistUrl(band) {
+    const template = getEditionConfig()?.links?.artistUrlTemplate;
+    if (!template) return "";
+    return template.replace("{slug}", slugify(band));
 }
 
 export function getBandKey(item) {
@@ -66,9 +69,23 @@ export function getUserDocId(nickname) {
         .replace(/[^a-z0-9]+/g, "_");
 }
 
-export function getBandFlagHtml(bandName) {
-    const code = BAND_COUNTRIES[bandName] || "int";
-    const countryLabel = COUNTRY_NAMES[code] || "International";
+let regionNames = null;
+try {
+    regionNames = new Intl.DisplayNames(["fr"], { type: "region" });
+} catch { /* API indisponible : on affiche le code pays */ }
+
+export function getCountryLabel(code) {
+    if (!code || code === "int") return "International";
+    try {
+        return regionNames?.of(code.toUpperCase()) || code.toUpperCase();
+    } catch {
+        return code.toUpperCase();
+    }
+}
+
+export function getBandFlagHtml(countryCode) {
+    const code = String(countryCode || "int").toLowerCase();
+    const countryLabel = getCountryLabel(code);
     if (code === "int") {
         return `<span class="band-flag-globe" title="Pays : ${escapeHtml(countryLabel)}">🌍</span>`;
     }

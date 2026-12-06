@@ -1,9 +1,12 @@
+import { HEART_STAMPS } from "../config/uiConstants.js";
 import {
-    DAYS_LIST,
-    STAGE_ORDER,
-    HEART_STAMPS,
-    PRINT_STAGE_COLORS
-} from "../data/festival.js";
+    getEditionConfig,
+    getEditionTitle,
+    getDays,
+    getStageOrder,
+    getStage,
+    getStagePrintColors
+} from "../state/edition.js";
 import { state, printState, openAuthPromptIfNeeded } from "../state/store.js";
 import { filterLineupBands, closeMobileFilters } from "./filters.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
@@ -65,8 +68,25 @@ function getPrintConfigAndBands() {
         });
     }
 
-    const days = effectiveDay === "Tous" ? DAYS_LIST.slice(1) : [effectiveDay];
+    const days = effectiveDay === "Tous" ? getDays() : [effectiveDay];
     return { effectiveDay, days, filtered };
+}
+
+export function populatePrintDaySelect() {
+    const printDaySelectEl = document.getElementById("print-day-select");
+    if (!printDaySelectEl) return;
+
+    const days = getDays();
+    if (printState.dayOverride !== "active" && printState.dayOverride !== "Tous" && !days.includes(printState.dayOverride)) {
+        printState.dayOverride = "active";
+    }
+
+    printDaySelectEl.innerHTML = [
+        `<option value="active">Jour : Selon filtres</option>`,
+        `<option value="Tous">Tous les jours (1/page)</option>`,
+        ...days.map(day => `<option value="${escapeHtml(day)}">${escapeHtml(day)}</option>`)
+    ].join("");
+    printDaySelectEl.value = printState.dayOverride;
 }
 
 function renderPrintHeartStampHtml(heartColor, mode = "grid", isDense = false, blockHeight = 40) {
@@ -87,8 +107,9 @@ function renderPrintHeartStampHtml(heartColor, mode = "grid", isDense = false, b
 }
 
 function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, myUserObj, allUsersList) {
+    const stageOrder = getStageOrder();
     const stagesToShow = printState.hideEmptyStages
-        ? STAGE_ORDER.filter(s => dayBands.some(b => b.stage === s))
+        ? stageOrder.filter(s => dayBands.some(b => b.stage === s))
         : allVisibleStages;
 
     const timedBands = dayBands
@@ -124,13 +145,13 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
     const colsTemplate = `${axisWidth}px repeat(${Math.max(1, stagesToShow.length)}, minmax(0, 1fr))`;
 
     const stageHeadersHtml = stagesToShow.map(stageName => {
-        const pColor = PRINT_STAGE_COLORS[stageName] || { accent: "#18181b", badgeBg: "#f4f4f5", badgeText: "#18181b" };
+        const pColor = getStagePrintColors(stageName);
         const borderTop = printState.useColors ? `3px solid ${pColor.accent}` : "3px solid #18181b";
         const bg = printState.useColors ? pColor.badgeBg : "#f4f4f5";
         const txt = printState.useColors ? pColor.badgeText : "#111827";
         const count = dayBands.filter(b => b.stage === stageName).length;
         const headerLabel = isDenseCols
-            ? stageName.replace("MAINSTAGE ", "MS ")
+            ? getStage(stageName).shortName
             : `${stageName} (${count})`;
         return `
             <div style="border-top:${borderTop};border-left:1px solid #d4d4d8;background:${bg};color:${txt};padding:3px 2px;text-align:center;font-size:${isDenseCols ? "7.5px" : "8.5px"};font-weight:800;letter-spacing:0.02em;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
@@ -144,7 +165,7 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
             .filter(b => b.stage === stageName)
             .sort((a, b) => (parseFestivalTimeToMinutes(a.start) ?? 0) - (parseFestivalTimeToMinutes(b.start) ?? 0));
 
-        const pColor = PRINT_STAGE_COLORS[stageName] || { accent: "#18181b", bg: "#f9fafb" };
+        const pColor = getStagePrintColors(stageName);
 
         const blocksHtml = stageBands.map((item, idx) => {
             const bKey = getBandKey(item);
@@ -212,12 +233,15 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
     );
     const scopeLabel = getPrintScopeLabel();
 
+    const editionTitleUpper = getEditionTitle().toUpperCase();
+    const officialLabel = getEditionConfig()?.links?.officialLabel || getEditionTitle();
+
     return `
         <section class="print-page print-page-portrait-grid">
             <div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #18181b;padding-bottom:4px;margin-bottom:5px;gap:10px;">
                 <div>
                     <div style="font-size:13.5px;font-weight:900;letter-spacing:0.04em;text-transform:uppercase;color:#111827;line-height:1.1;">
-                        HELLFEST 2027 — ${escapeHtml(dayName)}
+                        ${escapeHtml(editionTitleUpper)} — ${escapeHtml(dayName)}
                     </div>
                     <div style="font-size:9px;color:#52525b;margin-top:2px;font-weight:600;">
                         ${escapeHtml(scopeLabel)} • ${dayBands.length} groupe${dayBands.length > 1 ? "s" : ""} • ${stagesToShow.length} scène${stagesToShow.length > 1 ? "s" : ""}${conflictCount > 0 ? ` • <span style="color:${printState.useColors ? "#b45309" : "#111827"};font-weight:800;">⚡ ${conflictCount} conflit${conflictCount > 1 ? "s" : ""}</span>` : ""}
@@ -225,7 +249,7 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
                 </div>
                 <div style="text-align:right;font-size:8px;color:#71717a;font-weight:600;">
                     Grille Portrait collée (${formatMinutesLabel(minStart)} → ${formatMinutesLabel(maxEnd)})<br>
-                    Horaires fictifs indicatifs
+                    Programme personnel
                 </div>
             </div>
 
@@ -245,18 +269,19 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
 
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:7.5px;color:#71717a;">
                 <span>${conflictCount > 0 ? "⚡ Chevauchement détecté • Tampons : ♥ 1 (Rouge) / ♥ 2 (Rose) / ♥ 3 (Gris)" : "Tampons : ♥ 1 (Rouge) / ♥ 2 (Rose) / ♥ 3 (Gris)"}</span>
-                <span>hellfest.fr • Programme personnel imprimable</span>
+                <span>${escapeHtml(officialLabel)} • Programme personnel imprimable</span>
             </div>
         </section>
     `;
 }
 
 function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUsersList) {
+    const stageOrder = getStageOrder();
     const sorted = [...dayBands].sort((a, b) => {
         const sa = parseFestivalTimeToMinutes(a.start) ?? 0;
         const sb = parseFestivalTimeToMinutes(b.start) ?? 0;
         if (sa !== sb) return sa - sb;
-        return STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage);
+        return stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage);
     });
 
     const conflictCount = Math.floor(
@@ -267,7 +292,7 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
 
     const rowsHtml = sorted.map(item => {
         const bKey = getBandKey(item);
-        const pColor = PRINT_STAGE_COLORS[item.stage] || { accent: "#18181b", badgeBg: "#f4f4f5", badgeText: "#18181b" };
+        const pColor = getStagePrintColors(item.stage);
         const myRating = myUserObj?.ratings?.[bKey] || 0;
         const myHeart = myUserObj?.hearts?.[bKey] || "";
         const isSeenByMe = Boolean(myUserObj?.seen?.[bKey]);
@@ -306,12 +331,14 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
         `;
     }).join("");
 
+    const editionTitleUpper = getEditionTitle().toUpperCase();
+
     return `
         <section class="print-page print-page-portrait">
             <div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #18181b;padding-bottom:6px;margin-bottom:8px;gap:12px;">
                 <div>
                     <div style="font-size:16px;font-weight:900;letter-spacing:0.04em;text-transform:uppercase;color:#111827;line-height:1.1;">
-                        HELLFEST 2027 — ${escapeHtml(dayName)}
+                        ${escapeHtml(editionTitleUpper)} — ${escapeHtml(dayName)}
                     </div>
                     <div style="font-size:10px;color:#52525b;margin-top:2px;font-weight:600;">
                         ${escapeHtml(scopeLabel)} • ${sorted.length} groupe${sorted.length > 1 ? "s" : ""}${conflictCount > 0 ? ` • ⚡ ${conflictCount} conflit${conflictCount > 1 ? "s" : ""}` : ""}
@@ -319,7 +346,7 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
                 </div>
                 <div style="text-align:right;font-size:8.5px;color:#71717a;font-weight:600;">
                     Planning chronologique<br>
-                    Horaires fictifs indicatifs
+                    Programme personnel
                 </div>
             </div>
 
@@ -362,7 +389,7 @@ export function renderPrintOutput() {
         printSummaryBadgeEl.textContent = `${filtered.length} groupe${filtered.length > 1 ? "s" : ""}`;
     }
 
-    const allVisibleStages = STAGE_ORDER.filter(s => filtered.some(item => item.stage === s));
+    const allVisibleStages = getStageOrder().filter(s => filtered.some(item => item.stage === s));
     let pagesHtml = "";
 
     days.forEach(dayName => {

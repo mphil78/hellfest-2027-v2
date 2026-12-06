@@ -1,24 +1,31 @@
-import { VIEW_MODE_STORAGE_KEY } from "../data/festival.js";
+import { STORAGE_KEYS, LEGACY_STORAGE_KEYS } from "../config/uiConstants.js";
+import { getEditionConfig, getEditionId } from "./edition.js";
 import { getUserDocId } from "../utils/helpers.js";
 
-export const CURRENT_USER_STORAGE_KEY = "hellfest-2027-current-user";
-const USERS_CACHE_STORAGE_KEY = "hellfest-2027-users-cache";
-
-function loadCachedUsersData() {
+export function readStorage(key, legacyKey = null) {
     try {
-        const raw = localStorage.getItem(USERS_CACHE_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-    } catch {
-        return {};
-    }
+        const value = localStorage.getItem(key);
+        if (value !== null) return value;
+        if (legacyKey) {
+            const legacyValue = localStorage.getItem(legacyKey);
+            if (legacyValue !== null) {
+                localStorage.setItem(key, legacyValue);
+                return legacyValue;
+            }
+        }
+    } catch { /* stockage indisponible */ }
+    return null;
+}
+
+export function writeStorage(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch { /* stockage plein ou indisponible */ }
 }
 
 function loadSavedViewMode() {
-    try {
-        const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
-        if (saved === "timeline" || saved === "condensed") return saved;
-    } catch { /* stockage indisponible */ }
-    return "condensed";
+    const saved = readStorage(STORAGE_KEYS.viewMode, LEGACY_STORAGE_KEYS.viewMode);
+    return saved === "timeline" ? "timeline" : "condensed";
 }
 
 export const state = {
@@ -30,9 +37,9 @@ export const state = {
     showTrashInline: false,
     searchQuery: "",
     viewMode: loadSavedViewMode(),
-    currentUser: localStorage.getItem(CURRENT_USER_STORAGE_KEY) || null,
+    currentUser: readStorage(STORAGE_KEYS.currentUser, LEGACY_STORAGE_KEYS.currentUser),
     firebaseReady: false,
-    allUsersData: loadCachedUsersData()
+    allUsersData: {}
 };
 
 export const printState = {
@@ -47,10 +54,44 @@ export const printState = {
     useColors: true
 };
 
-export function persistUsersCache() {
+export function createEmptyUserRecord(nickname) {
+    return {
+        nickname,
+        ratings: {},
+        runningOrder: {},
+        hiddenBands: {},
+        hearts: {},
+        seen: {},
+        comments: {}
+    };
+}
+
+export function saveCurrentUserName(nickname) {
+    writeStorage(STORAGE_KEYS.currentUser, nickname);
+}
+
+export function saveViewMode(mode) {
+    writeStorage(STORAGE_KEYS.viewMode, mode);
+}
+
+export function loadUsersCacheForCurrentEdition() {
+    const editionId = getEditionId();
+    if (!editionId) {
+        state.allUsersData = {};
+        return;
+    }
+    const raw = readStorage(STORAGE_KEYS.usersCache(editionId), getEditionConfig()?.legacyUsersCacheKey || null);
     try {
-        localStorage.setItem(USERS_CACHE_STORAGE_KEY, JSON.stringify(state.allUsersData));
-    } catch { /* stockage plein ou indisponible */ }
+        state.allUsersData = raw ? JSON.parse(raw) : {};
+    } catch {
+        state.allUsersData = {};
+    }
+}
+
+export function persistUsersCache() {
+    const editionId = getEditionId();
+    if (!editionId) return;
+    writeStorage(STORAGE_KEYS.usersCache(editionId), JSON.stringify(state.allUsersData));
 }
 
 let uiUpdateHandler = null;
@@ -76,22 +117,12 @@ export function ensureCurrentUserRecord() {
     }
     const docId = getUserDocId(state.currentUser);
     if (!state.allUsersData[docId]) {
-        state.allUsersData[docId] = {
-            nickname: state.currentUser,
-            ratings: {},
-            runningOrder: {},
-            hiddenBands: {},
-            hearts: {},
-            seen: {},
-            comments: {}
-        };
+        state.allUsersData[docId] = createEmptyUserRecord(state.currentUser);
     }
     const u = state.allUsersData[docId];
-    if (!u.ratings) u.ratings = {};
-    if (!u.runningOrder) u.runningOrder = {};
-    if (!u.hiddenBands) u.hiddenBands = {};
-    if (!u.hearts) u.hearts = {};
-    if (!u.seen) u.seen = {};
-    if (!u.comments) u.comments = {};
+    const empty = createEmptyUserRecord(state.currentUser);
+    Object.keys(empty).forEach(field => {
+        if (!u[field]) u[field] = empty[field];
+    });
     return u;
 }

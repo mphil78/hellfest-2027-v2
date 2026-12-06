@@ -40,8 +40,8 @@
     --rose-200: #fecdd3;
 }
 
-/* Thèmes couleurs par scène */
-.stage-theme-ms1 {
+/* Palettes couleurs des scènes (génériques, choisies dans la config de chaque édition) */
+.stage-palette-red {
     --stage-dot: #ef4444;
     --stage-text: #f87171;
     --stage-badge-bg: rgba(239, 68, 68, 0.15);
@@ -53,7 +53,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(220, 38, 38, 0.55), rgba(127, 29, 29, 0.6), rgba(69, 10, 10, 0.4));
 }
 
-.stage-theme-ms2 {
+.stage-palette-orange {
     --stage-dot: #f97316;
     --stage-text: #fb923c;
     --stage-badge-bg: rgba(249, 115, 22, 0.15);
@@ -65,7 +65,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(234, 88, 12, 0.55), rgba(124, 45, 18, 0.6), rgba(67, 20, 7, 0.4));
 }
 
-.stage-theme-warzone {
+.stage-palette-amber {
     --stage-dot: #fbbf24;
     --stage-text: #fcd34d;
     --stage-badge-bg: rgba(245, 158, 11, 0.15);
@@ -77,7 +77,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(245, 158, 11, 0.55), rgba(120, 53, 15, 0.6), rgba(69, 26, 3, 0.4));
 }
 
-.stage-theme-riot {
+.stage-palette-lime {
     --stage-dot: #84cc16;
     --stage-text: #a3e635;
     --stage-badge-bg: rgba(132, 204, 22, 0.15);
@@ -89,7 +89,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(101, 163, 13, 0.55), rgba(54, 83, 20, 0.6), rgba(26, 46, 5, 0.4));
 }
 
-.stage-theme-valley {
+.stage-palette-emerald {
     --stage-dot: #10b981;
     --stage-text: #34d399;
     --stage-badge-bg: rgba(16, 185, 129, 0.15);
@@ -101,7 +101,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(5, 150, 105, 0.55), rgba(6, 78, 59, 0.6), rgba(2, 44, 34, 0.4));
 }
 
-.stage-theme-abyss {
+.stage-palette-cyan {
     --stage-dot: #06b6d4;
     --stage-text: #22d3ee;
     --stage-badge-bg: rgba(6, 182, 212, 0.15);
@@ -113,7 +113,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(8, 145, 178, 0.55), rgba(22, 78, 99, 0.6), rgba(8, 51, 68, 0.4));
 }
 
-.stage-theme-altar {
+.stage-palette-rose {
     --stage-dot: #f43f5e;
     --stage-text: #fb7185;
     --stage-badge-bg: rgba(244, 63, 94, 0.15);
@@ -125,7 +125,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(225, 29, 72, 0.55), rgba(136, 19, 55, 0.6), rgba(76, 5, 25, 0.4));
 }
 
-.stage-theme-forge {
+.stage-palette-sky {
     --stage-dot: #0ea5e9;
     --stage-text: #38bdf8;
     --stage-badge-bg: rgba(14, 165, 233, 0.15);
@@ -137,7 +137,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(2, 132, 199, 0.55), rgba(12, 74, 110, 0.6), rgba(8, 47, 73, 0.4));
 }
 
-.stage-theme-temple {
+.stage-palette-purple {
     --stage-dot: #a855f7;
     --stage-text: #c084fc;
     --stage-badge-bg: rgba(168, 85, 247, 0.15);
@@ -149,7 +149,7 @@
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(147, 51, 234, 0.55), rgba(88, 28, 135, 0.6), rgba(59, 7, 100, 0.4));
 }
 
-.stage-theme-crypt {
+.stage-palette-indigo {
     --stage-dot: #6366f1;
     --stage-text: #818cf8;
     --stage-badge-bg: rgba(99, 102, 241, 0.15);
@@ -159,4 +159,16 @@
     --stage-hl-border: rgba(99, 102, 241, 0.9);
     --stage-hl-bg: linear-gradient(135deg, rgba(79, 70, 229, 0.45), rgba(49, 46, 129, 0.5), rgba(30, 27, 75, 0.35));
     --stage-hl-bg-hover: linear-gradient(135deg, rgba(79, 70, 229, 0.55), rgba(49, 46, 129, 0.6), rgba(30, 27, 75, 0.4));
+}
+
+.stage-palette-neutral {
+    --stage-dot: #a1a1aa;
+    --stage-text: #d4d4d8;
+    --stage-badge-bg: rgba(161, 161, 170, 0.15);
+    --stage-badge-border: rgba(161, 161, 170, 0.3);
+    --stage-pill-bg: #52525b;
+    --stage-pill-border: #71717a;
+    --stage-hl-border: rgba(161, 161, 170, 0.9);
+    --stage-hl-bg: linear-gradient(135deg, rgba(82, 82, 91, 0.45), rgba(39, 39, 42, 0.5), rgba(24, 24, 27, 0.35));
+    --stage-hl-bg-hover: linear-gradient(135deg, rgba(82, 82, 91, 0.55), rgba(39, 39, 42, 0.6), rgba(24, 24, 27, 0.4));
 }

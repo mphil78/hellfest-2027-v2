@@ -1,9 +1,9 @@
 import {
-    STAGES_CONFIG,
     HEART_STAMPS,
     HEART_COLORS,
     TIMELINE_PX_PER_MIN
-} from "../data/festival.js";
+} from "../config/uiConstants.js";
+import { getEditionConfig, getStage } from "../state/edition.js";
 import { state } from "../state/store.js";
 import {
     handleRateBand,
@@ -17,7 +17,7 @@ import { openCommentModal } from "./modals.js";
 import {
     IS_ANDROID,
     escapeHtml,
-    buildHellfestArtistUrl,
+    buildArtistUrl,
     buildYoutubeSearchUrl,
     buildDeezerSearchUrl,
     buildWikipediaSearchUrl,
@@ -31,9 +31,12 @@ export function renderBandCardHtml(
     item,
     { myDocId, myUserObj, allUsersList, myRoClashes, isTimeline = false, dayStartMin = 0, zoomed = false }
 ) {
-    const cfg = STAGES_CONFIG[item.stage];
+    const cfg = getStage(item.stage);
+    const festCfg = getEditionConfig();
+    const festName = festCfg?.name || "Festival";
+    const artistIcon = festCfg?.assets?.artistIcon || "";
     const bKey = getBandKey(item);
-    const hfUrl = buildHellfestArtistUrl(item.band);
+    const artistUrl = buildArtistUrl(item.band);
     const ytUrl = buildYoutubeSearchUrl(item.band);
     const dzUrl = buildDeezerSearchUrl(item.band);
     const wikiUrl = buildWikipediaSearchUrl(item.band);
@@ -167,17 +170,23 @@ export function renderBandCardHtml(
             ? "has-crew-comments"
             : "";
 
-    const actionsRowHtml = `
-        <a
-            href="${hfUrl}"
+    const officialArtistLinkHtml = artistUrl
+        ? `<a
+            href="${artistUrl}"
             target="_blank"
             rel="noopener noreferrer"
-            title="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
-            aria-label="Descriptif officiel Hellfest : ${escapeHtml(item.band)}"
+            title="Fiche officielle ${escapeHtml(festName)} : ${escapeHtml(item.band)}"
+            aria-label="Fiche officielle ${escapeHtml(festName)} : ${escapeHtml(item.band)}"
             class="card-action-link ${actionLinkMod}"
         >
-            <img src="hellfest-h-32.png" alt="Hellfest" class="card-hf-icon ${zoomed ? "card-hf-icon--zoomed" : ""}">
-        </a>
+            ${artistIcon
+                ? `<img src="${escapeHtml(artistIcon)}" alt="${escapeHtml(festName)}" class="card-hf-icon ${zoomed ? "card-hf-icon--zoomed" : ""}">`
+                : `<span style="font-size:9px;font-weight:900;">↗</span>`}
+        </a>`
+        : "";
+
+    const actionsRowHtml = `
+        ${officialArtistLinkHtml}
         <a
             href="${wikiUrl}"
             target="_blank"
@@ -261,7 +270,7 @@ export function renderBandCardHtml(
                         <span class="zoomed-day-label">${escapeHtml(item.day)}</span>
                     </div>
                     <div class="card-top-right">
-                        ${getBandFlagHtml(item.band)}
+                        ${getBandFlagHtml(item.country)}
                         ${trashActionHtml}
                     </div>
                 </div>
@@ -321,7 +330,7 @@ export function renderBandCardHtml(
                 <div class="timeline-card-inner">
                     <div class="card-top-row">
                         <h4 class="band-title" title="${escapeHtml(item.band)}">${escapeHtml(item.band)}</h4>
-                        <span class="card-top-right">${getBandFlagHtml(item.band)}${trashActionHtml}</span>
+                        <span class="card-top-right">${getBandFlagHtml(item.country)}${trashActionHtml}</span>
                     </div>
                     <div class="card-meta-row">
                         <button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn time-badge-btn time-badge-btn--timeline" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>
@@ -350,7 +359,7 @@ export function renderBandCardHtml(
                         ${escapeHtml(item.band)}
                     </h4>
                     <div class="card-top-right">
-                        ${getBandFlagHtml(item.band)}
+                        ${getBandFlagHtml(item.country)}
                         ${trashActionHtml}
                     </div>
                 </div>

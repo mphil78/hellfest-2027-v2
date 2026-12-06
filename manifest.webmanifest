@@ -1,7 +1,7 @@
 {
-  "name": "Hellfest 2027 - Line-Up & Running Order",
-  "short_name": "Hellfest 2027",
-  "description": "Line-up interactif et Running Order partagé pour le Hellfest Open Air 2027.",
+  "name": "Festival - Line-Up & Running Order",
+  "short_name": "Festival RO",
+  "description": "Line-up interactif et Running Order partagé multi-éditions.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

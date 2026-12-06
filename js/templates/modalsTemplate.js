@@ -5,7 +5,7 @@ export function getModalsHtml() {
             <div class="modal-dialog">
                 <div class="modal-header">
                     <div>
-                        <h3 class="font-metal modal-title">Qui prépare son Hellfest ?</h3>
+                        <h3 id="user-modal-title" class="font-metal modal-title">Qui prépare son festival ?</h3>
                         <p class="modal-subtitle">Choisis ton prénom/pseudo pour noter les groupes et synchroniser ton Running Order avec la bande.</p>
                     </div>
                     <button id="close-modal-btn" type="button" class="modal-close-btn">
@@ -53,14 +53,7 @@ export function getModalsHtml() {
                         <button type="button" data-print-scope="all" class="print-scope-btn segmented-btn">Tout</button>
                     </div>
 
-                    <select id="print-day-select" aria-label="Jour à imprimer" class="print-day-select">
-                        <option value="active">Jour : Selon filtres</option>
-                        <option value="Tous">Tous les jours (1/page)</option>
-                        <option value="Jeudi 17 juin">Jeudi 17 juin</option>
-                        <option value="Vendredi 18 juin">Vendredi 18 juin</option>
-                        <option value="Samedi 19 juin">Samedi 19 juin</option>
-                        <option value="Dimanche 20 juin">Dimanche 20 juin</option>
-                    </select>
+                    <select id="print-day-select" aria-label="Jour à imprimer" class="print-day-select"></select>
 
                     <div class="segmented-control">
                         <button type="button" data-print-layout="grid-portrait" class="print-layout-btn segmented-btn">📱 Grille Portrait (collée)</button>

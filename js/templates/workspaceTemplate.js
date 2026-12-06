@@ -21,6 +21,12 @@ export function getWorkspaceHtml() {
                 </div>
             </div>
 
+            <!-- Sélecteur de Festival / Édition -->
+            <div class="filter-section">
+                <label for="edition-select" class="filter-section-title">Festival</label>
+                <select id="edition-select" class="edition-select" aria-label="Choisir le festival et l'année"></select>
+            </div>
+
             <!-- Sélecteur de Jours -->
             <div class="filter-section">
                 <div class="filter-section-title">Jours</div>
@@ -127,10 +133,8 @@ export function getFooterHtml() {
     return `
         <footer class="site-footer">
             <div class="site-footer-inner">
-                <p>Line-up Hellfest Open Air 2027 • Guide interactif avec styles musicaux &amp; liens d'écoute YouTube.</p>
-                <a href="https://hellfest.fr/lineup" target="_blank" rel="noopener noreferrer" class="site-footer-link">
-                    Consulter le site officiel hellfest.fr/lineup ↗
-                </a>
+                <p id="footer-text"></p>
+                <a id="footer-official-link" href="#" target="_blank" rel="noopener noreferrer" class="site-footer-link"></a>
             </div>
         </footer>
 

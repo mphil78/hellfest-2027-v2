@@ -1,6 +1,7 @@
 import { getBandKey } from "./helpers.js";
+import { getDayRolloverHour } from "../state/edition.js";
 
-// Utilitaires horaires pour la grille Clashfinder (journée festival : < 06:00 = lendemain matin)
+// Utilitaires horaires pour la grille Clashfinder (avant l'heure de bascule de l'édition = nuit de la veille)
 export function parseFestivalTimeToMinutes(timeStr) {
     if (!timeStr || typeof timeStr !== "string") return null;
     const parts = timeStr.split(":");
@@ -9,7 +10,7 @@ export function parseFestivalTimeToMinutes(timeStr) {
     const m = Number(parts[1]);
     if (Number.isNaN(h) || Number.isNaN(m)) return null;
     const total = h * 60 + m;
-    return h < 6 ? total + 1440 : total;
+    return h < getDayRolloverHour() ? total + 1440 : total;
 }
 
 export function formatMinutesLabel(totalMin) {
