@@ -1,4 +1,4 @@
-const CACHE_NAME = "hellfest-2027-pwa-v3";
+const CACHE_NAME = "hellfest-2027-pwa-v6";
 
 const PRECACHE_PATHS = [
     "./",
@@ -6,6 +6,7 @@ const PRECACHE_PATHS = [
     "./manifest.webmanifest",
     "./css/variables.css",
     "./css/base.css",
+    "./css/splash.css",
     "./css/layout.css",
     "./css/components.css",
     "./css/cards.css",
@@ -20,10 +21,12 @@ const PRECACHE_PATHS = [
     "./js/utils/time.js",
     "./js/services/firebaseSync.js",
     "./js/services/userActions.js",
+    "./js/templates/splashTemplate.js",
     "./js/templates/headerTemplate.js",
     "./js/templates/modalsTemplate.js",
     "./js/templates/workspaceTemplate.js",
     "./js/templates/mountLayout.js",
+    "./js/ui/splash.js",
     "./js/ui/favicon.js",
     "./js/ui/pwa.js",
     "./js/ui/header.js",

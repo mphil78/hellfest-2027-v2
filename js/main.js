@@ -1,6 +1,7 @@
 import { mountAppLayout } from "./templates/mountLayout.js";
 import { registerUiHooks } from "./state/store.js";
 import { initFirebaseSync } from "./services/firebaseSync.js";
+import { initSplash, setSplashStatus, hideSplash } from "./ui/splash.js";
 import { initFaviconFallback } from "./ui/favicon.js";
 import { initPwa } from "./ui/pwa.js";
 import { initHeader } from "./ui/header.js";
@@ -43,6 +44,7 @@ function updateUI() {
 
 initFaviconFallback();
 mountAppLayout();
+initSplash();
 
 registerUiHooks({
     onUpdateUI: updateUI,
@@ -76,6 +78,8 @@ initPwa();
 
 updateUI();
 initFirebaseSync({
+    onSyncStep: setSplashStatus,
+    onInitialSyncSettled: () => hideSplash(),
     onSnapshotAfterUsersUpdate: () => {
         if (isUserModalOpen()) {
             renderExistingUsersInModal();

@@ -1,14 +1,32 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
 import { firebaseConfig, appId } from "../config/firebase.js";
 import { state, persistUsersCache, notifyUiUpdate } from "../state/store.js";
 import { getUserDocId } from "../utils/helpers.js";
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+let authInstance = null;
+let dbInstance = null;
+let docFn = null;
+let setDocFn = null;
+let sdkPromise = null;
+
+async function ensureFirebaseSdk() {
+    if (sdkPromise) return sdkPromise;
+    sdkPromise = Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+    ]).then(([appMod, authMod, firestoreMod]) => {
+        const app = appMod.initializeApp(firebaseConfig);
+        authInstance = authMod.getAuth(app);
+        dbInstance = firestoreMod.getFirestore(app);
+        docFn = firestoreMod.doc;
+        setDocFn = firestoreMod.setDoc;
+        return { authMod, firestoreMod };
+    }).catch((err) => {
+        sdkPromise = null;
+        throw err;
+    });
+    return sdkPromise;
+}
 
 export function setSyncBadge(status, title) {
     const syncDotEl = document.getElementById("sync-dot");
@@ -29,7 +47,7 @@ export function setSyncBadge(status, title) {
 export async function saveCurrentUserData() {
     if (!state.currentUser) return;
     persistUsersCache();
-    if (!state.firebaseReady || !auth.currentUser) return;
+    if (!state.firebaseReady || !authInstance?.currentUser || !dbInstance || !docFn || !setDocFn) return;
 
     const docId = getUserDocId(state.currentUser);
     const userPayload = state.allUsersData[docId] || {
@@ -42,8 +60,8 @@ export async function saveCurrentUserData() {
         comments: {}
     };
     try {
-        const ref = doc(db, "artifacts", appId, "public", "data", "festivaliers", docId);
-        await setDoc(ref, {
+        const ref = docFn(dbInstance, "artifacts", appId, "public", "data", "festivaliers", docId);
+        await setDocFn(ref, {
             nickname: userPayload.nickname,
             ratings: userPayload.ratings || {},
             runningOrder: userPayload.runningOrder || {},
@@ -58,34 +76,71 @@ export async function saveCurrentUserData() {
     }
 }
 
-export async function initFirebaseSync({ onSnapshotAfterUsersUpdate } = {}) {
-    setSyncBadge("sync", "Connexion temps réel en cours...");
+export async function initFirebaseSync({ onSnapshotAfterUsersUpdate, onSyncStep, onInitialSyncSettled } = {}) {
+    let settled = false;
+    const settleOnce = () => {
+        if (settled) return;
+        settled = true;
+        if (onInitialSyncSettled) onInitialSyncSettled();
+    };
+
+    if (navigator.onLine === false) {
+        setSyncBadge("error", "Mode hors-ligne (cache local)");
+        if (onSyncStep) onSyncStep("Mode hors-ligne • Chargement du cache local…");
+        settleOnce();
+    } else {
+        setSyncBadge("sync", "Connexion temps réel en cours...");
+        if (onSyncStep) onSyncStep("Connexion et récupération des profils…");
+    }
+
+    let authMod;
+    let firestoreMod;
     try {
-        await signInAnonymously(auth);
+        ({ authMod, firestoreMod } = await ensureFirebaseSdk());
     } catch (err) {
-        console.error("Erreur Auth Anonyme:", err);
-        setSyncBadge("error", "Authentification Firebase impossible");
+        console.error("Erreur chargement SDK Firebase:", err);
+        setSyncBadge("error", "Mode local (SDK hors-ligne)");
+        settleOnce();
+        window.addEventListener("online", () => initFirebaseSync({ onSnapshotAfterUsersUpdate }), { once: true });
         return;
     }
 
-    onAuthStateChanged(auth, (user) => {
+    try {
+        await authMod.signInAnonymously(authInstance);
+    } catch (err) {
+        console.error("Erreur Auth Anonyme:", err);
+        setSyncBadge("error", "Authentification Firebase impossible");
+        settleOnce();
+        window.addEventListener("online", () => initFirebaseSync({ onSnapshotAfterUsersUpdate }), { once: true });
+        return;
+    }
+
+    authMod.onAuthStateChanged(authInstance, (user) => {
         if (!user) return;
         state.firebaseReady = true;
-        setSyncBadge("live", "Synchronisé en temps réel avec la bande");
+        if (!settled && onSyncStep) {
+            onSyncStep("Synchronisation des Running Orders…");
+        }
 
-        const colRef = collection(db, "artifacts", appId, "public", "data", "festivaliers");
-        onSnapshot(colRef, (snapshot) => {
+        const colRef = firestoreMod.collection(dbInstance, "artifacts", appId, "public", "data", "festivaliers");
+        firestoreMod.onSnapshot(colRef, (snapshot) => {
             const updatedMap = {};
             snapshot.forEach((docSnap) => {
                 updatedMap[docSnap.id] = docSnap.data();
             });
             state.allUsersData = updatedMap;
             persistUsersCache();
+            setSyncBadge("live", "Synchronisé en temps réel avec la bande");
+            if (!settled && onSyncStep) {
+                onSyncStep("Profils synchronisés • Ouverture du Line-Up…");
+            }
             if (onSnapshotAfterUsersUpdate) onSnapshotAfterUsersUpdate();
             notifyUiUpdate();
+            settleOnce();
         }, (error) => {
             console.error("Erreur écoute temps réel:", error);
             setSyncBadge("error", "Erreur de lecture Firestore");
+            settleOnce();
         });
     });
 }
