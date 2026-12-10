@@ -18,7 +18,11 @@ export function applyEditionFavicon() {
         const url = candidates[idx++];
         const img = new Image();
         img.onload = () => {
-            link.type = url.endsWith(".png") ? "image/png" : "image/jpeg";
+            link.type = url.endsWith(".svg")
+                ? "image/svg+xml"
+                : url.endsWith(".png")
+                    ? "image/png"
+                    : "image/jpeg";
             link.href = url;
         };
         img.onerror = tryNext;

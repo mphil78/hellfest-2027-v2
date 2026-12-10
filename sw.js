@@ -1,4 +1,4 @@
-const CACHE_NAME = "festival-ro-pwa-v9";
+const CACHE_NAME = "festival-ro-pwa-v10";
 
 const PRECACHE_PATHS = [
     "./",
@@ -20,6 +20,8 @@ const PRECACHE_PATHS = [
     "./js/festivals/hellfest-2027/lineup.js",
     "./js/festivals/hellfest-2026/config.js",
     "./js/festivals/hellfest-2026/lineup.js",
+    "./js/festivals/motocultor-2027/config.js",
+    "./js/festivals/motocultor-2027/lineup.js",
     "./js/state/edition.js",
     "./js/state/store.js",
     "./js/utils/helpers.js",
@@ -47,7 +49,9 @@ const PRECACHE_PATHS = [
     "./icons/icon-192.png",
     "./icons/icon-512.png",
     "./icons/icon-maskable-512.png",
-    "./icons/apple-touch-icon.png"
+    "./icons/apple-touch-icon.png",
+    "./icons/motocultor-logo.svg",
+    "./icons/motocultor-emblem.svg"
 ];
 
 const EXTERNAL_CACHE_HOSTS = new Set([

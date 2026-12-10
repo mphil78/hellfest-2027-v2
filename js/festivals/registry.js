@@ -9,10 +9,10 @@
 
 export const EDITIONS = [
     { id: "hellfest-2027", festivalId: "hellfest", festival: "Hellfest", year: 2027, folder: "hellfest-2027" },
-    { id: "hellfest-2026", festivalId: "hellfest", festival: "Hellfest", year: 2026, folder: "hellfest-2026" }
-    // Exemples d'autres festivals possibles :
-    // { id: "motocultor-2026", festivalId: "motocultor", festival: "Motocultor", year: 2026, folder: "motocultor-2026" },
-    // { id: "graspop-2026", festivalId: "graspop", festival: "Graspop Metal Meeting", year: 2026, folder: "graspop-2026" },
+    { id: "hellfest-2026", festivalId: "hellfest", festival: "Hellfest", year: 2026, folder: "hellfest-2026" },
+    { id: "motocultor-2027", festivalId: "motocultor", festival: "Motocultor", year: 2027, folder: "motocultor-2027" }
+    // Exemple d'autre festival possible :
+    // { id: "graspop-2027", festivalId: "graspop", festival: "Graspop Metal Meeting", year: 2027, folder: "graspop-2027" },
 ];
 
 export const DEFAULT_EDITION_ID = "hellfest-2027";
