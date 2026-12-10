@@ -1,5 +1,5 @@
 // Configuration de l'édition Motocultor Festival 2027 (18e édition — 19 au 22 août 2027 à Carhaix, 4 scènes).
-// Les groupes annoncés et créneaux indicatifs sont dans ./lineup.js.
+// Thème couleur et logos officiels issus de motocultor-festival.com.
 
 export const FESTIVAL_CONFIG = {
     id: "motocultor-2027",
@@ -7,6 +7,8 @@ export const FESTIVAL_CONFIG = {
     firestoreAppId: "motocultor-2027",
     name: "Motocultor",
     year: 2027,
+    theme: "motocultor",
+    themeColor: "#1a0f0b",
     subtitle: "Carhaix • Running Order",
     startDate: "2027-08-19T15:30:00+02:00",
     dayRolloverHour: 6,
@@ -14,20 +16,17 @@ export const FESTIVAL_CONFIG = {
     days: ["Jeudi 19 août", "Vendredi 20 août", "Samedi 21 août", "Dimanche 22 août"],
 
     stages: [
-        { name: "DAVE MUSTAGE", shortName: "DAVE", palette: "red" },
+        { name: "DAVE MUSTAGE", shortName: "DAVE", palette: "orange" },
         { name: "MASSEY FERGUSCÈNE", shortName: "MASSEY", palette: "amber" },
-        { name: "BRUCE DICKINSCÈNE", shortName: "BRUCE", palette: "sky" },
-        { name: "SUPOSITOR STAGE", shortName: "SUPOSITOR", palette: "purple" }
+        { name: "BRUCE DICKINSCÈNE", shortName: "BRUCE", palette: "emerald" },
+        { name: "SUPOSITOR STAGE", shortName: "SUPOSITOR", palette: "red" }
     ],
 
     assets: {
-        emblem: "./icons/motocultor-emblem.svg",
-        artistIcon: "./icons/motocultor-emblem.svg",
-        logo: "./icons/motocultor-logo.svg",
-        logoFallback: "./icons/motocultor-logo.svg",
-        favicons: [
-            "./icons/motocultor-emblem.svg"
-        ]
+        emblem: "./icons/motocultor-m.webp",
+        artistIcon: "./icons/motocultor-m.webp",
+        logo: "./icons/motocultor-logo.webp",
+        logoFallback: "./icons/motocultor-logo.webp"
     },
 
     links: {

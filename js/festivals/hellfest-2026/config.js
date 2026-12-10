@@ -7,6 +7,8 @@ export const FESTIVAL_CONFIG = {
     firestoreAppId: "hellfest-2026",
     name: "Hellfest",
     year: 2026,
+    theme: "hellfest",
+    themeColor: "#09090b",
     subtitle: "Clisson • Édition 2026",
     startDate: "2026-06-18T16:00:00+02:00",
     dayRolloverHour: 6,

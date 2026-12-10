@@ -1,6 +1,7 @@
-/* Jetons de design (couleurs, surfaces, typographie) et thèmes des 10 scènes */
+/* Jetons de design (thèmes par festival, surfaces, typographie) et palettes des scènes */
 
-:root {
+:root,
+[data-festival-theme="hellfest"] {
     --zinc-950: #09090b;
     --zinc-900: #18181b;
     --zinc-800: #27272a;
@@ -17,6 +18,9 @@
     --red-500: #ef4444;
     --red-400: #f87171;
     --red-300: #fca5a5;
+
+    --bg-glow-1: rgba(185, 28, 28, 0.15);
+    --bg-glow-2: rgba(127, 29, 29, 0.11);
 
     --amber-500: #f59e0b;
     --amber-400: #fbbf24;
@@ -38,6 +42,29 @@
     --rose-500: #f43f5e;
     --rose-300: #fda4af;
     --rose-200: #fecdd3;
+}
+
+/* Thème officiel Motocultor Festival (issu de motocultor-festival.com : encre #22140f, brun #4b3c23, sable #ffe4a9, orange #e6982c, rouge braise #d43724) */
+[data-festival-theme="motocultor"] {
+    --zinc-950: #1a0f0b;
+    --zinc-900: #261710;
+    --zinc-800: #4b3c23;
+    --zinc-700: #634f2f;
+    --zinc-600: #7d643d;
+    --zinc-500: #a58b5e;
+    --zinc-400: #cbb080;
+    --zinc-300: #e8cda0;
+    --zinc-200: #f5ddb0;
+    --zinc-100: #ffe4a9;
+
+    --red-950: #4d220a;
+    --red-600: #d9821e;
+    --red-500: #e6982c;
+    --red-400: #f3b14e;
+    --red-300: #ffe4a9;
+
+    --bg-glow-1: rgba(230, 152, 44, 0.20);
+    --bg-glow-2: rgba(212, 55, 36, 0.14);
 }
 
 /* Palettes couleurs des scènes (génériques, choisies dans la config de chaque édition) */

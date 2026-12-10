@@ -220,7 +220,7 @@
     gap: 12px;
     padding: 10px 12px;
     border-radius: 12px;
-    background-color: rgba(24, 24, 27, 0.9);
+    background-color: color-mix(in srgb, var(--zinc-900) 90%, transparent);
     border: 1px solid var(--zinc-800);
     cursor: pointer;
     user-select: none;
@@ -271,7 +271,7 @@
 
 .crew-feedback-section {
     padding-top: 12px;
-    border-top: 1px solid rgba(39, 39, 42, 0.85);
+    border-top: 1px solid color-mix(in srgb, var(--zinc-800) 85%, transparent);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -294,13 +294,13 @@
 .crew-feedback-card {
     border-radius: 8px;
     border: 1px solid var(--zinc-800);
-    background-color: rgba(24, 24, 27, 0.85);
+    background-color: color-mix(in srgb, var(--zinc-900) 85%, transparent);
     padding: 8px 12px;
 }
 
 .crew-feedback-card.is-me {
-    background-color: rgba(69, 10, 10, 0.25);
-    border-color: rgba(239, 68, 68, 0.4);
+    background-color: color-mix(in srgb, var(--red-950) 25%, transparent);
+    border-color: color-mix(in srgb, var(--red-500) 40%, transparent);
 }
 
 .crew-feedback-header {
@@ -377,9 +377,9 @@
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 999px;
-    background-color: rgba(220, 38, 38, 0.2);
+    background-color: color-mix(in srgb, var(--red-600) 20%, transparent);
     color: var(--red-300);
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: 1px solid color-mix(in srgb, var(--red-500) 30%, transparent);
     font-variant-numeric: tabular-nums;
 }
 
@@ -453,7 +453,7 @@
     flex: 1 1 0%;
     overflow: auto;
     padding: 16px;
-    background-color: rgba(24, 24, 27, 0.92);
+    background-color: color-mix(in srgb, var(--zinc-900) 92%, transparent);
 }
 
 .print-empty-card {

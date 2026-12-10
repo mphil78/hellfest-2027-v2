@@ -24,8 +24,9 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-image:
-        radial-gradient(circle at 15% 0%, rgba(185, 28, 28, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 85% 15%, rgba(127, 29, 29, 0.1) 0%, transparent 40%);
+        radial-gradient(circle at 15% 0%, var(--bg-glow-1) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, var(--bg-glow-2) 0%, transparent 40%);
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 ::selection {

@@ -1,28 +1,32 @@
-import { getEditionConfig } from "../state/edition.js";
+const APP_FAVICONS = [
+    "./icons/favicon-32.png",
+    "./icons/icon-192.png"
+];
 
-const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307140d'/%3E%3Cpath d='M16 10 L27 11 L26 24 L38 24 L37 11 L48 10 L46 25 L56 23 L54 39 L46 37 L48 54 L37 53 L38 38 L26 38 L27 53 L16 54 L18 37 L10 39 L8 23 L18 25 Z' fill='%23050505' stroke='%23050505' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M18 12 L25 13 L24 25.5 L40 25.5 L39 13 L46 12 L44.5 26.5 L54 25 L52.5 37 L44.5 35.5 L46 52 L39 51 L40 36.5 L24 36.5 L25 51 L18 52 L19.5 35.5 L11.5 37 L10 25 L19.5 26.5 Z' fill='%23cef716'/%3E%3Cpath d='M21 15 L23 23 M42 15 L41 23 M14 31 L50 31 M21 41 L23 49 M42 41 L41 49' stroke='%230a180e' stroke-width='2.4' stroke-linecap='round' stroke-dasharray='3 4'/%3E%3C/svg%3E";
+const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Cpath d='M32 8 L54 18 L50 44 L32 56 L14 44 L10 18 Z' fill='%2318181b' stroke='%23ef4444' stroke-width='3'/%3E%3Cpath d='M23 42 V20 L27 20 L27 32 L37 32 L37 20 L41 20 L41 42 L37 42 L37 36 L27 36 L27 42 Z' fill='%23f4f4f5'/%3E%3C/svg%3E";
 
 export function applyEditionFavicon() {
-    const candidates = getEditionConfig()?.assets?.favicons || [];
     let idx = 0;
 
     function tryNext() {
         const link = document.getElementById("app-favicon");
         if (!link) return;
 
-        if (idx >= candidates.length) {
+        if (idx >= APP_FAVICONS.length) {
             link.type = "image/svg+xml";
             link.href = FALLBACK_SVG;
             return;
         }
-        const url = candidates[idx++];
+        const url = APP_FAVICONS[idx++];
         const img = new Image();
         img.onload = () => {
             link.type = url.endsWith(".svg")
                 ? "image/svg+xml"
-                : url.endsWith(".png")
-                    ? "image/png"
-                    : "image/jpeg";
+                : url.endsWith(".webp")
+                    ? "image/webp"
+                    : url.endsWith(".png")
+                        ? "image/png"
+                        : "image/jpeg";
             link.href = url;
         };
         img.onerror = tryNext;

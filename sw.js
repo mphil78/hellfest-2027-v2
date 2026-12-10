@@ -1,4 +1,4 @@
-const CACHE_NAME = "festival-ro-pwa-v10";
+const CACHE_NAME = "festival-ro-pwa-v11";
 
 const PRECACHE_PATHS = [
     "./",
@@ -50,8 +50,9 @@ const PRECACHE_PATHS = [
     "./icons/icon-512.png",
     "./icons/icon-maskable-512.png",
     "./icons/apple-touch-icon.png",
-    "./icons/motocultor-logo.svg",
-    "./icons/motocultor-emblem.svg"
+    "./icons/favicon-32.png",
+    "./icons/motocultor-logo.webp",
+    "./icons/motocultor-m.webp"
 ];
 
 const EXTERNAL_CACHE_HOSTS = new Set([

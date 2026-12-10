@@ -1,6 +1,5 @@
 import { mountAppLayout } from "./templates/mountLayout.js";
 import { registerUiHooks } from "./state/store.js";
-import { findEdition, getEditionLabel } from "./festivals/registry.js";
 import { resolveInitialEditionId, loadEdition } from "./services/editionLoader.js";
 import { initFirebaseSync } from "./services/firebaseSync.js";
 import { initSplash, setSplashStatus, hideSplash } from "./ui/splash.js";
@@ -51,13 +50,6 @@ function updateUI() {
 async function bootstrapApp() {
     const initialEditionId = resolveInitialEditionId();
     mountAppLayout();
-
-    const initialEntry = findEdition(initialEditionId);
-    const splashTitleEl = document.getElementById("splash-title");
-    if (initialEntry && splashTitleEl) {
-        splashTitleEl.textContent = getEditionLabel(initialEntry);
-    }
-
     initSplash();
 
     await loadEdition(initialEditionId);

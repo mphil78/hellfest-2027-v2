@@ -14,31 +14,38 @@ import { escapeHtml } from "../utils/helpers.js";
 
 let editionChangedCallback = null;
 let isSwitching = false;
+let appliedCustomTokens = [];
+
+function applyFestivalTheme(cfg) {
+    const rootEl = document.documentElement;
+    appliedCustomTokens.forEach(token => rootEl.style.removeProperty(token));
+    appliedCustomTokens = [];
+
+    rootEl.dataset.festivalTheme = cfg.theme || "hellfest";
+
+    if (cfg.themeTokens && typeof cfg.themeTokens === "object") {
+        Object.entries(cfg.themeTokens).forEach(([token, value]) => {
+            rootEl.style.setProperty(token, value);
+            appliedCustomTokens.push(token);
+        });
+    }
+
+    const themeMetaEl = document.querySelector('meta[name="theme-color"]');
+    if (themeMetaEl) {
+        themeMetaEl.setAttribute("content", cfg.themeColor || "#09090b");
+    }
+}
 
 export function applyEditionBranding() {
     const cfg = getEditionConfig();
     if (!cfg) return;
 
+    applyFestivalTheme(cfg);
+
     const editionTitle = getEditionTitle();
-    document.title = `${editionTitle} - Line-Up`;
+    document.title = `${editionTitle} • Festival RO`;
 
-    // Splash Screen
-    const splashTitleEl = document.getElementById("splash-title");
-    const splashSubtitleEl = document.getElementById("splash-subtitle");
-    const splashEmblemEl = document.getElementById("splash-emblem");
-    if (splashTitleEl) splashTitleEl.textContent = editionTitle;
-    if (splashSubtitleEl) splashSubtitleEl.textContent = cfg.subtitle || "Running Order";
-    if (splashEmblemEl) {
-        if (cfg.assets?.emblem) {
-            splashEmblemEl.src = cfg.assets.emblem;
-            splashEmblemEl.alt = cfg.name || editionTitle;
-            splashEmblemEl.classList.remove("hidden");
-        } else {
-            splashEmblemEl.classList.add("hidden");
-        }
-    }
-
-    // Header : logo + pastille d'année en bas à droite
+    // Header : logo du festival actif + année en bas à droite (sans bordure)
     const logoLinkEl = document.getElementById("header-logo-link");
     const logoImgEl = document.getElementById("header-logo-img");
     const headerYearBadgeEl = document.getElementById("header-year-badge");
