@@ -883,6 +883,11 @@
     }
 }
 
+[data-festival-theme="motocultor"] .logo-year-badge {
+    right: 4px;
+    bottom: -1px;
+}
+
 /* Sélecteurs Festival + Année (barre latérale de filtres) */
 .edition-select {
     width: 100%;

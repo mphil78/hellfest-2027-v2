@@ -8,7 +8,7 @@ export const FESTIVAL_CONFIG = {
     name: "Motocultor",
     year: 2027,
     theme: "motocultor",
-    themeColor: "#1a0f0b",
+    themeColor: "#0c0a09",
     subtitle: "Carhaix • Running Order",
     startDate: "2027-08-19T15:30:00+02:00",
     dayRolloverHour: 6,
