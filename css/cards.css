@@ -23,8 +23,6 @@
 }
 
 .band-card.is-headliner {
-    border-color: var(--stage-hl-border);
-    border-left-color: var(--stage-dot);
     background-image: var(--stage-hl-bg);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }

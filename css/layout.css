@@ -45,27 +45,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 78px;
+    width: 108px;
+    height: 40px;
     flex-shrink: 0;
 }
 
 .header-logo-img {
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 34px;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     transition: transform 0.25s ease;
-}
-
-[data-festival-theme="motocultor"] .header-logo-link {
-    width: 108px;
-}
-
-[data-festival-theme="motocultor"] .header-logo-img {
-    width: 100%;
-    max-height: 46px;
-    margin: -4px 0;
 }
 
 .header-logo-link:hover .header-logo-img {
@@ -105,20 +94,8 @@
     }
 
     .header-logo-link {
-        width: 128px;
-    }
-
-    .header-logo-img {
-        max-height: 44px;
-    }
-
-    [data-festival-theme="motocultor"] .header-logo-link {
         width: 172px;
-    }
-
-    [data-festival-theme="motocultor"] .header-logo-img {
-        max-height: 72px;
-        margin: -6px 0;
+        height: 56px;
     }
 
     .header-actions-group {
@@ -141,16 +118,8 @@
     }
 
     .header-logo-link {
-        width: 156px;
-    }
-
-    [data-festival-theme="motocultor"] .header-logo-link {
         width: 208px;
-    }
-
-    [data-festival-theme="motocultor"] .header-logo-img {
-        max-height: 86px;
-        margin: -8px 0;
+        height: 64px;
     }
 
     .header-search-row {
@@ -167,12 +136,9 @@
         width: 240px;
     }
 
-    [data-festival-theme="motocultor"] .header-logo-link {
+    .header-logo-link {
         width: 224px;
-    }
-
-    [data-festival-theme="motocultor"] .header-logo-img {
-        max-height: 92px;
+        height: 68px;
     }
 
     .header-search-row {
