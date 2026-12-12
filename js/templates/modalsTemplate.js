@@ -73,11 +73,6 @@ export function getModalsHtml() {
                         <option value="chrono">📋 Liste</option>
                     </select>
 
-                    <div class="segmented-control" role="group" aria-label="Format d'affichage">
-                        <button type="button" data-print-size="phone" class="print-size-btn segmented-btn" title="Adapter à la largeur du téléphone">📱 Tél</button>
-                        <button type="button" data-print-size="a4" class="print-size-btn segmented-btn" title="Format page A4 pour impression PDF">📄 A4</button>
-                    </div>
-
                     <div class="print-options-dropdown">
                         <button
                             type="button"

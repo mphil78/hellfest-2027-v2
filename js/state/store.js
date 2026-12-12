@@ -47,7 +47,6 @@ export const printState = {
     scope: "active", // "active" | "my-ro" | "group-ro" | "all"
     dayOverride: "active", // "active" | "Tous" | dayName
     layout: "grid-portrait", // "grid-portrait" | "chrono"
-    sizeMode: typeof window !== "undefined" && window.innerWidth < 640 ? "phone" : "a4", // "phone" | "a4"
     hideEmptyStages: true,
     showHearts: true,
     showRatings: true,

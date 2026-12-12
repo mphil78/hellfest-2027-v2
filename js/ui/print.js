@@ -107,7 +107,7 @@ function renderPrintHeartStampHtml(heartColor, mode = "grid", isDense = false, b
     return `<span title="${escapeHtml(hCfg.label)}" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);padding:${pad};border:2px solid ${color};box-shadow:inset 0 0 0 1px ${color};border-radius:4px;background:transparent;color:${color};opacity:${stampOpacity};font-size:${fontSize};font-weight:900;letter-spacing:0.05em;line-height:1.1;text-transform:uppercase;white-space:nowrap;pointer-events:none;z-index:1;">${label}</span>`;
 }
 
-function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, myUserObj, allUsersList, isPhone = false) {
+function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, myUserObj, allUsersList) {
     const stageOrder = getStageOrder();
     const stagesToShow = printState.hideEmptyStages
         ? stageOrder.filter(s => dayBands.some(b => b.stage === s))
@@ -127,10 +127,10 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
     }
 
     const totalSpanMin = maxEnd - minStart;
-    const GRID_HEIGHT = isPhone ? 680 : 860;
+    const GRID_HEIGHT = 860;
     const pxPerMin = GRID_HEIGHT / totalSpanMin;
-    const axisWidth = isPhone ? 25 : 31;
-    const isDenseCols = isPhone ? stagesToShow.length >= 4 : stagesToShow.length >= 8;
+    const axisWidth = 31;
+    const isDenseCols = stagesToShow.length >= 8;
 
     let axisLabelsHtml = "";
     let gridLinesHtml = "";
@@ -139,7 +139,7 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
         const isFullHour = t % 60 === 0;
         gridLinesHtml += `<div style="position:absolute;left:0;right:0;top:${topPx}px;border-top:${isFullHour ? "1px solid #d4d4d8" : "1px dashed #ececef"};pointer-events:none;"></div>`;
         if (isFullHour && topPx <= GRID_HEIGHT - 8) {
-            axisLabelsHtml += `<div style="position:absolute;left:0;right:2px;top:${Math.max(0, topPx - 6)}px;text-align:right;font-size:${isPhone ? "7px" : "8px"};font-weight:700;color:#52525b;font-variant-numeric:tabular-nums;">${formatMinutesLabel(t)}</div>`;
+            axisLabelsHtml += `<div style="position:absolute;left:0;right:2px;top:${Math.max(0, topPx - 6)}px;text-align:right;font-size:8px;font-weight:700;color:#52525b;font-variant-numeric:tabular-nums;">${formatMinutesLabel(t)}</div>`;
         }
     }
 
@@ -155,7 +155,7 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
             ? getStage(stageName).shortName
             : `${stageName} (${count})`;
         return `
-            <div style="border-top:${borderTop};border-left:1px solid #d4d4d8;background:${bg};color:${txt};padding:3px 2px;text-align:center;font-size:${isPhone ? "7px" : isDenseCols ? "7.5px" : "8.5px"};font-weight:800;letter-spacing:0.02em;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+            <div style="border-top:${borderTop};border-left:1px solid #d4d4d8;background:${bg};color:${txt};padding:3px 2px;text-align:center;font-size:${isDenseCols ? "7.5px" : "8.5px"};font-weight:800;letter-spacing:0.02em;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
                 ${escapeHtml(headerLabel)}
             </div>
         `;
@@ -194,34 +194,14 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
                     ? `1px solid ${printState.useColors ? pColor.accent : "#18181b"}`
                     : "1px solid #d4d4d8";
 
-            const heartStampHtml = isPhone && isDenseCols
-                ? ""
-                : renderPrintHeartStampHtml(myHeart, "grid", isDenseCols, heightPx);
+            const heartStampHtml = renderPrintHeartStampHtml(myHeart, "grid", isDenseCols, heightPx);
             const starsText = printState.showRatings && myRating > 0 ? `${myRating}★` : "";
-            const heartMini = isPhone && isDenseCols && printState.showHearts && myHeart
-                ? `<span style="color:${printState.useColors ? HEART_STAMPS[myHeart].printColor : "#111827"};font-weight:900;">♥${myHeart === "red" ? "1" : myHeart === "pink" ? "2" : "3"}</span>`
-                : "";
             const seenBadge = isSeenByMe ? `<span style="color:${printState.useColors ? "#059669" : "#111827"};font-weight:900;">✓</span>` : "";
             const conflictIcon = hasConflict ? `<span title="Conflit avec : ${escapeHtml(conflicts.join(", "))}" style="color:${printState.useColors ? "#b45309" : "#000"};font-weight:900;">⚡</span>` : "";
             const timeStr = item.start && item.end ? `${item.start}–${item.end}` : "";
             const compactMode = heightPx < 28;
-            const showCrewLine = !isPhone && printState.showCrew && roFans.length > 0 && heightPx >= 33;
-            const showStyleLine = !isPhone && printState.showStyles && heightPx >= 28;
-
-            if (isPhone) {
-                const microBadges = [heartMini, seenBadge, conflictIcon, starsText].filter(Boolean).join(" ");
-                const showFullTime = heightPx >= 38 && item.start && item.end;
-                const timeLabel = showFullTime ? `${item.start}–${item.end}` : (item.start || "");
-                return `
-                    <div data-band-key="${bKey}" style="position:absolute;left:0px;right:0px;top:${topPx.toFixed(1)}px;height:${heightPx.toFixed(1)}px;background:${bg};border:${outline};border-left:${leftBorder};border-radius:2px;padding:1.5px 2px;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;line-height:1.05;cursor:pointer;">
-                        <div style="font-size:${isDenseCols ? "7.4px" : "8.5px"};font-weight:800;color:#111827;white-space:normal;word-break:break-word;overflow-wrap:anywhere;line-height:1.05;">${escapeHtml(item.band)}</div>
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:6.5px;font-weight:600;color:#3f3f46;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;">
-                            <span>${escapeHtml(timeLabel)}</span>
-                            ${microBadges ? `<span style="flex-shrink:0;">${microBadges}</span>` : ""}
-                        </div>
-                    </div>
-                `;
-            }
+            const showCrewLine = printState.showCrew && roFans.length > 0 && heightPx >= 33;
+            const showStyleLine = printState.showStyles && heightPx >= 28;
 
             const blockPad = isDenseCols ? "1.5px 2px" : "2px 3px";
             const titleSize = isDenseCols ? "8px" : heightPx >= 32 ? "9.5px" : "8.5px";
@@ -258,21 +238,20 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
     const officialLabel = getEditionConfig()?.links?.officialLabel || getEditionTitle();
 
     return `
-        <section class="print-page ${isPhone ? "print-page--phone" : "print-page-portrait-grid"}">
+        <section class="print-page print-page-portrait-grid">
             <div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #18181b;padding-bottom:4px;margin-bottom:5px;gap:8px;">
                 <div>
-                    <div style="font-size:${isPhone ? "11.5px" : "13.5px"};font-weight:900;letter-spacing:0.04em;text-transform:uppercase;color:#111827;line-height:1.1;">
+                    <div style="font-size:13.5px;font-weight:900;letter-spacing:0.04em;text-transform:uppercase;color:#111827;line-height:1.1;">
                         ${escapeHtml(editionTitleUpper)} — ${escapeHtml(dayName)}
                     </div>
-                    <div style="font-size:${isPhone ? "8px" : "9px"};color:#52525b;margin-top:2px;font-weight:600;">
+                    <div style="font-size:9px;color:#52525b;margin-top:2px;font-weight:600;">
                         ${escapeHtml(scopeLabel)} • ${dayBands.length} gr. • ${stagesToShow.length} sc.${conflictCount > 0 ? ` • <span style="color:${printState.useColors ? "#b45309" : "#111827"};font-weight:800;">⚡ ${conflictCount} conflit${conflictCount > 1 ? "s" : ""}</span>` : ""}
                     </div>
                 </div>
-                ${isPhone ? "" : `
                 <div style="text-align:right;font-size:8px;color:#71717a;font-weight:600;">
                     Grille Portrait collée (${formatMinutesLabel(minStart)} → ${formatMinutesLabel(maxEnd)})<br>
                     Programme personnel
-                </div>`}
+                </div>
             </div>
 
             <div style="border:1px solid #d4d4d8;border-radius:4px;overflow:hidden;">
@@ -297,7 +276,7 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
     `;
 }
 
-function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUsersList, isPhone = false) {
+function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUsersList) {
     const stageOrder = getStageOrder();
     const sorted = [...dayBands].sort((a, b) => {
         const sa = parseFestivalTimeToMinutes(a.start) ?? 0;
@@ -310,7 +289,7 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
         Array.from(conflictsMap.values()).reduce((sum, arr) => sum + arr.length, 0) / 2
     );
     const scopeLabel = getPrintScopeLabel();
-    const useTwoCols = !isPhone && sorted.length > 14;
+    const useTwoCols = sorted.length > 14;
 
     const rowsHtml = sorted.map(item => {
         const bKey = getBandKey(item);
@@ -330,7 +309,7 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
         const heartStampHtml = renderPrintHeartStampHtml(myHeart, "chrono");
 
         return `
-            <div data-band-key="${bKey}" style="position:relative;overflow:hidden;break-inside:avoid;border:1px solid ${hasConflict ? "#f59e0b" : "#e4e4e7"};border-left:${borderLeft};border-radius:4px;padding:5px 7px;background:${hasConflict && printState.useColors ? "#fffbeb" : "#ffffff"};margin-bottom:4px;${isPhone ? "cursor:pointer;" : ""}">
+            <div data-band-key="${bKey}" style="position:relative;overflow:hidden;break-inside:avoid;border:1px solid ${hasConflict ? "#f59e0b" : "#e4e4e7"};border-left:${borderLeft};border-radius:4px;padding:5px 7px;background:${hasConflict && printState.useColors ? "#fffbeb" : "#ffffff"};margin-bottom:4px;">
                 ${heartStampHtml}
                 <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;">
                     <div style="display:flex;align-items:center;gap:6px;min-width:0;">
@@ -356,10 +335,10 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
     const editionTitleUpper = getEditionTitle().toUpperCase();
 
     return `
-        <section class="print-page ${isPhone ? "print-page--phone" : "print-page-portrait"}">
+        <section class="print-page print-page-portrait">
             <div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #18181b;padding-bottom:6px;margin-bottom:8px;gap:12px;">
                 <div>
-                    <div style="font-size:${isPhone ? "13px" : "16px"};font-weight:900;letter-spacing:0.04em;text-transform:uppercase;color:#111827;line-height:1.1;">
+                    <div style="font-size:16px;font-weight:900;letter-spacing:0.04em;text-transform:uppercase;color:#111827;line-height:1.1;">
                         ${escapeHtml(editionTitleUpper)} — ${escapeHtml(dayName)}
                     </div>
                     <div style="font-size:10px;color:#52525b;margin-top:2px;font-weight:600;">
@@ -393,7 +372,7 @@ function updatePrintOptionsCount() {
     countEl.textContent = String(count);
 }
 
-function buildPrintPagesHtml({ days, filtered, allVisibleStages, myUserObj, allUsersList, isPhone }) {
+function buildPrintPagesHtml({ days, filtered, allVisibleStages, myUserObj, allUsersList }) {
     let pagesHtml = "";
     days.forEach(dayName => {
         const dayBands = filtered.filter(b => b.day === dayName);
@@ -401,9 +380,9 @@ function buildPrintPagesHtml({ days, filtered, allVisibleStages, myUserObj, allU
         const conflictsMap = getDayConflicts(dayBands);
 
         if (printState.layout === "chrono") {
-            pagesHtml += renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUsersList, isPhone);
+            pagesHtml += renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUsersList);
         } else {
-            pagesHtml += renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, myUserObj, allUsersList, isPhone);
+            pagesHtml += renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, myUserObj, allUsersList);
         }
     });
     return pagesHtml;
@@ -434,19 +413,10 @@ export function renderPrintOutput() {
     if (printDaySelectEl) printDaySelectEl.value = printState.dayOverride;
     if (printLayoutSelectEl) printLayoutSelectEl.value = printState.layout;
 
-    document.querySelectorAll(".print-size-btn").forEach(btn => {
-        const active = btn.getAttribute("data-print-size") === printState.sizeMode;
-        btn.classList.toggle("is-active-light", active);
-    });
     updatePrintOptionsCount();
 
     if (printSummaryBadgeEl) {
         printSummaryBadgeEl.textContent = `${filtered.length} gr.`;
-    }
-
-    const isPhonePreview = printState.sizeMode === "phone";
-    if (printPreviewAreaEl) {
-        printPreviewAreaEl.classList.toggle("is-phone-size", isPhonePreview);
     }
 
     const allVisibleStages = getStageOrder().filter(s => filtered.some(item => item.stage === s));
@@ -455,8 +425,7 @@ export function renderPrintOutput() {
         filtered,
         allVisibleStages,
         myUserObj,
-        allUsersList,
-        isPhone: isPhonePreview
+        allUsersList
     });
 
     if (!previewHtml) {
@@ -481,11 +450,7 @@ export function renderPrintOutput() {
         confirmPrintBtn.style.opacity = "";
     }
     if (printPreviewAreaEl) printPreviewAreaEl.innerHTML = previewHtml;
-    if (printRootEl) {
-        printRootEl.innerHTML = isPhonePreview
-            ? buildPrintPagesHtml({ days, filtered, allVisibleStages, myUserObj, allUsersList, isPhone: false })
-            : previewHtml;
-    }
+    if (printRootEl) printRootEl.innerHTML = previewHtml;
 }
 
 function closePrintOptionsPopover() {
@@ -500,7 +465,6 @@ export function openPrintModal() {
     if (!printModalEl) return;
     printState.scope = "active";
     printState.dayOverride = "active";
-    printState.sizeMode = window.innerWidth < 640 ? "phone" : "a4";
     closePrintOptionsPopover();
     printModalEl.classList.remove("hidden");
     document.body.classList.add("body-lock");
@@ -571,13 +535,6 @@ export function initPrintEvents() {
             renderPrintOutput();
         });
     }
-
-    document.querySelectorAll(".print-size-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            printState.sizeMode = btn.getAttribute("data-print-size");
-            renderPrintOutput();
-        });
-    });
 
     if (printOptionsToggleEl && printOptionsPopoverEl) {
         printOptionsToggleEl.addEventListener("click", (e) => {

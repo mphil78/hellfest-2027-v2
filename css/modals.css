@@ -523,10 +523,6 @@
     background-color: color-mix(in srgb, var(--zinc-900) 92%, transparent);
 }
 
-.print-preview-area.is-phone-size {
-    padding: 8px;
-}
-
 .print-empty-card {
     max-width: 28rem;
     margin: 48px auto;

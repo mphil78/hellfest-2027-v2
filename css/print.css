@@ -21,14 +21,6 @@
     min-width: 680px;
 }
 
-.print-page--phone {
-    width: 100%;
-    min-width: 0;
-    max-width: 440px;
-    padding: 8px 9px;
-    margin-bottom: 12px;
-}
-
 @media print {
     html, body {
         background: #ffffff !important;
