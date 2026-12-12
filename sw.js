@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v29";
+const CACHE_NAME = "festivall-pwa-v30";
 
 const PRECACHE_PATHS = [
     "./",
@@ -65,8 +65,10 @@ const EXTERNAL_CACHE_HOSTS = new Set([
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            const urls = PRECACHE_PATHS.map((p) => new URL(p, self.registration.scope).toString());
-            return cache.addAll(urls);
+            const requests = PRECACHE_PATHS.map(
+                (p) => new Request(new URL(p, self.registration.scope).toString(), { cache: "no-cache" })
+            );
+            return cache.addAll(requests);
         }).then(() => self.skipWaiting())
     );
 });
@@ -104,10 +106,10 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // Fichiers locaux de l'application : réseau d'abord (mise à jour immédiate), repli sur le cache hors-ligne
+    // Fichiers locaux de l'application : réseau sans cache HTTP périmé, repli sur le cache hors-ligne
     if (url.origin === self.location.origin) {
         event.respondWith(
-            fetch(request)
+            fetch(request.url, { cache: "no-cache" })
                 .then((response) => {
                     if (response && response.ok) {
                         const clone = response.clone();

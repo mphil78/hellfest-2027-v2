@@ -5,10 +5,28 @@ export function initPwa() {
             window.location.hostname === "localhost" ||
             window.location.hostname === "127.0.0.1")
     ) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let reloading = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (!hadController || reloading) return;
+            reloading = true;
+            window.location.reload();
+        });
+
         window.addEventListener("load", () => {
-            navigator.serviceWorker.register("./sw.js").catch((err) => {
-                console.warn("Enregistrement Service Worker impossible:", err);
-            });
+            navigator.serviceWorker
+                .register("./sw.js", { updateViaCache: "none" })
+                .then((registration) => {
+                    registration.update().catch(() => {});
+                    document.addEventListener("visibilitychange", () => {
+                        if (document.visibilityState === "visible") {
+                            registration.update().catch(() => {});
+                        }
+                    });
+                })
+                .catch((err) => {
+                    console.warn("Enregistrement Service Worker impossible:", err);
+                });
         });
     }
 
