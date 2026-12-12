@@ -571,12 +571,12 @@
     padding: 8px 0;
 }
 
-.card-action-link--wiki   { color: var(--zinc-300); }
+.card-action-link--wiki   { color: #d4d4d8; }
 .card-action-link--wiki:hover { color: #ffffff; }
-.card-action-link--deezer { color: var(--purple-300); }
-.card-action-link--deezer:hover { color: var(--purple-200); }
-.card-action-link--yt     { color: var(--red-400); }
-.card-action-link--yt:hover { color: var(--red-300); }
+.card-action-link--deezer { color: #d8b4fe; }
+.card-action-link--deezer:hover { color: #e9d5ff; }
+.card-action-link--yt     { color: #f87171; }
+.card-action-link--yt:hover { color: #fca5a5; }
 
 .card-hf-icon {
     width: 14px;

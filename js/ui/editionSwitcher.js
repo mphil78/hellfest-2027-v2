@@ -43,7 +43,7 @@ export function applyEditionBranding() {
     applyFestivalTheme(cfg);
 
     const editionTitle = getEditionTitle();
-    document.title = `${editionTitle} • Festival RO`;
+    document.title = `${editionTitle} • Festiv'All`;
 
     // Header : logo du festival actif + année en bas à droite (sans bordure)
     const logoLinkEl = document.getElementById("header-logo-link");

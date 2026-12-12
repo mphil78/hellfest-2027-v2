@@ -134,13 +134,15 @@
 /* Compte à rebours (tablette & bureau) */
 .countdown-box {
     display: none;
+    width: 204px;
     height: var(--header-control-h);
     align-items: center;
+    justify-content: center;
     gap: 8px;
     background-color: color-mix(in srgb, var(--zinc-900) 90%, transparent);
     border: 1px solid var(--zinc-800);
     border-radius: 8px;
-    padding: 0 12px;
+    padding: 0 10px;
     text-align: center;
     flex-shrink: 0;
 }
@@ -261,9 +263,9 @@
 /* Bouton profil & compteur de groupes */
 .profile-btn {
     height: var(--header-control-h);
-    flex: 0 1 auto;
+    flex: 1 1 0%;
     min-width: 0;
-    max-width: 9rem;
+    max-width: 9.5rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -330,13 +332,15 @@
 }
 
 .group-counter-box {
+    width: 74px;
     height: var(--header-control-h);
     background-color: color-mix(in srgb, var(--zinc-900) 90%, transparent);
     border: 1px solid var(--zinc-800);
     border-radius: 8px;
-    padding: 0 8px;
+    padding: 0 6px;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     flex-shrink: 0;
 }
@@ -380,10 +384,18 @@
     }
 
     .profile-btn {
-        max-width: 11.5rem;
+        flex: 0 0 168px;
+        width: 168px;
+        max-width: 168px;
+        justify-content: flex-start;
         gap: 7px;
         padding: 0 10px;
         font-size: 12px;
+    }
+
+    .profile-username {
+        flex: 1 1 0%;
+        text-align: left;
     }
 
     .sync-status-label {
@@ -391,7 +403,8 @@
     }
 
     .group-counter-box {
-        padding: 0 12px;
+        width: 96px;
+        padding: 0 10px;
     }
 
     .group-counter-numbers {
@@ -404,6 +417,12 @@
 }
 
 @media (min-width: 768px) {
+    .group-counter-box {
+        width: 214px;
+        justify-content: space-between;
+        padding: 0 12px;
+    }
+
     .group-counter-caption {
         display: inline;
     }
@@ -881,11 +900,6 @@
         bottom: -3px;
         font-size: 11px;
     }
-}
-
-[data-festival-theme="motocultor"] .logo-year-badge {
-    right: 4px;
-    bottom: -1px;
 }
 
 /* Sélecteurs Festival + Année (barre latérale de filtres) */
