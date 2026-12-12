@@ -89,18 +89,19 @@ export function getHeaderHtml() {
                 <button
                     type="button"
                     id="view-mode-toggle"
-                    title="Basculer entre vue condensée et vue timeline"
+                    title="Changer le mode d'affichage (Cartes / Timeline / Épuré)"
                     class="icon-square-btn view-mode-btn"
                 >
                     <svg id="view-mode-icon-cards" class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
                     <svg id="view-mode-icon-timeline" class="icon-md hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10h6m-6 0H3m12 0V7m0 10h6M9 7h6M9 7H3m12 0h6"></path></svg>
+                    <svg id="view-mode-icon-compact" class="icon-md hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path></svg>
                 </button>
 
                 <button
                     id="open-print-btn"
                     type="button"
-                    title="Organiser et imprimer le Running Order / PDF"
-                    aria-label="Organiser et imprimer le Running Order / PDF"
+                    title="Imprimer / Enregistrer en PDF"
+                    aria-label="Imprimer / Enregistrer en PDF"
                     class="btn btn-primary header-pdf-btn"
                 >
                     <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>

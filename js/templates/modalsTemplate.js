@@ -37,66 +37,86 @@ export function getModalsHtml() {
             </div>
         </div>
 
-        <!-- MODALE APERÇU & ORGANISATION IMPRESSION / PDF -->
+        <!-- MODALE IMPRESSION / PDF -->
         <div id="print-modal" class="hidden modal-backdrop modal-backdrop--print">
             <div class="print-toolbar">
-                <div class="print-toolbar-group">
+                <div class="print-toolbar-top">
                     <div class="print-title-wrap">
                         <span class="font-metal print-title">Imprimer / PDF</span>
-                        <span id="print-summary-badge" class="print-summary-badge">0 groupe</span>
-                    </div>
-
-                    <div class="segmented-control">
-                        <button type="button" data-print-scope="active" class="print-scope-btn segmented-btn">Filtres actifs</button>
-                        <button type="button" data-print-scope="my-ro" class="print-scope-btn segmented-btn">🔥 Mon RO</button>
-                        <button type="button" data-print-scope="group-ro" class="print-scope-btn segmented-btn">👥 Bande</button>
-                        <button type="button" data-print-scope="all" class="print-scope-btn segmented-btn">Tout</button>
-                    </div>
-
-                    <select id="print-day-select" aria-label="Jour à imprimer" class="print-day-select"></select>
-
-                    <div class="segmented-control">
-                        <button type="button" data-print-layout="grid-portrait" class="print-layout-btn segmented-btn">📱 Grille Portrait (collée)</button>
-                        <button type="button" data-print-layout="chrono" class="print-layout-btn segmented-btn">📋 Liste chrono</button>
-                    </div>
-                </div>
-
-                <div class="print-toolbar-group">
-                    <div class="print-options-list">
-                        <label class="print-option-label">
-                            <input type="checkbox" id="print-opt-hide-empty" class="print-option-checkbox" checked>
-                            <span>Masquer scènes vides</span>
-                        </label>
-                        <label class="print-option-label">
-                            <input type="checkbox" id="print-opt-hearts" class="print-option-checkbox" checked>
-                            <span>Tampons ♥</span>
-                        </label>
-                        <label class="print-option-label">
-                            <input type="checkbox" id="print-opt-ratings" class="print-option-checkbox" checked>
-                            <span>Notes ★</span>
-                        </label>
-                        <label class="print-option-label">
-                            <input type="checkbox" id="print-opt-crew" class="print-option-checkbox" checked>
-                            <span>Bande</span>
-                        </label>
-                        <label class="print-option-label">
-                            <input type="checkbox" id="print-opt-styles" class="print-option-checkbox" checked>
-                            <span>Styles</span>
-                        </label>
-                        <label class="print-option-label">
-                            <input type="checkbox" id="print-opt-colors" class="print-option-checkbox" checked>
-                            <span>Couleurs</span>
-                        </label>
+                        <span id="print-summary-badge" class="print-summary-badge">0 gr.</span>
                     </div>
 
                     <div class="sidebar-top-actions">
-                        <button type="button" id="confirm-print-btn" class="btn btn-primary">
-                            <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                            <span>Imprimer / Enregistrer PDF</span>
+                        <button type="button" id="confirm-print-btn" class="btn btn-primary print-confirm-btn" title="Imprimer ou enregistrer en PDF A4">
+                            <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span class="print-confirm-label-desktop">Imprimer / PDF</span>
+                            <span class="print-confirm-label-mobile">PDF</span>
                         </button>
                         <button type="button" id="close-print-modal-btn" title="Fermer l'aperçu" class="icon-square-btn">
                             <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
+                    </div>
+                </div>
+
+                <div class="print-toolbar-controls">
+                    <select id="print-scope-select" aria-label="Source des groupes" class="print-select">
+                        <option value="active">Filtres actifs</option>
+                        <option value="my-ro">🔥 Mon RO</option>
+                        <option value="group-ro">👥 Bande</option>
+                        <option value="all">Tout</option>
+                    </select>
+
+                    <select id="print-day-select" aria-label="Jour à afficher" class="print-select"></select>
+
+                    <select id="print-layout-select" aria-label="Disposition" class="print-select">
+                        <option value="grid-portrait">📱 Grille</option>
+                        <option value="chrono">📋 Liste</option>
+                    </select>
+
+                    <div class="segmented-control" role="group" aria-label="Format d'affichage">
+                        <button type="button" data-print-size="phone" class="print-size-btn segmented-btn" title="Adapter à la largeur du téléphone">📱 Tél</button>
+                        <button type="button" data-print-size="a4" class="print-size-btn segmented-btn" title="Format page A4 pour impression PDF">📄 A4</button>
+                    </div>
+
+                    <div class="print-options-dropdown">
+                        <button
+                            type="button"
+                            id="print-options-toggle"
+                            aria-expanded="false"
+                            aria-controls="print-options-popover"
+                            class="print-options-toggle-btn"
+                        >
+                            <span>⚙ Options</span>
+                            <span id="print-options-count" class="print-options-count">6</span>
+                            <svg class="icon-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+
+                        <div id="print-options-popover" class="hidden print-options-popover">
+                            <label class="print-option-label">
+                                <input type="checkbox" id="print-opt-hide-empty" class="print-option-checkbox" checked>
+                                <span>Masquer scènes vides</span>
+                            </label>
+                            <label class="print-option-label">
+                                <input type="checkbox" id="print-opt-hearts" class="print-option-checkbox" checked>
+                                <span>Tampons ♥</span>
+                            </label>
+                            <label class="print-option-label">
+                                <input type="checkbox" id="print-opt-ratings" class="print-option-checkbox" checked>
+                                <span>Notes ★</span>
+                            </label>
+                            <label class="print-option-label">
+                                <input type="checkbox" id="print-opt-crew" class="print-option-checkbox" checked>
+                                <span>Bande</span>
+                            </label>
+                            <label class="print-option-label">
+                                <input type="checkbox" id="print-opt-styles" class="print-option-checkbox" checked>
+                                <span>Styles</span>
+                            </label>
+                            <label class="print-option-label">
+                                <input type="checkbox" id="print-opt-colors" class="print-option-checkbox" checked>
+                                <span>Couleurs</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>

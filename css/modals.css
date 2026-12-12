@@ -13,7 +13,7 @@
 }
 
 .modal-backdrop--zoom {
-    z-index: 45;
+    z-index: 65;
 }
 
 .modal-backdrop--print {
@@ -22,12 +22,6 @@
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-}
-
-@media (min-width: 640px) {
-    .modal-backdrop--zoom {
-        display: none !important;
-    }
 }
 
 .modal-dialog {
@@ -342,71 +336,85 @@
 .print-toolbar {
     background-color: var(--zinc-950);
     border-bottom: 1px solid var(--zinc-800);
-    padding: 10px 12px;
+    padding: 8px 10px;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    gap: 6px;
     flex-shrink: 0;
 }
 
-.print-toolbar-group {
+.print-toolbar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.print-toolbar-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
 }
 
 .print-title-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    min-width: 0;
 }
 
 .print-title {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 900;
     color: #ffffff;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    white-space: nowrap;
 }
 
 .print-summary-badge {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 999px;
     background-color: color-mix(in srgb, var(--red-600) 20%, transparent);
     color: var(--red-300);
     border: 1px solid color-mix(in srgb, var(--red-500) 30%, transparent);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.print-confirm-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+}
+
+.print-confirm-label-desktop {
+    display: none;
 }
 
 .segmented-control {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     background-color: var(--zinc-900);
     padding: 2px;
     border-radius: 8px;
     border: 1px solid var(--zinc-800);
+    flex-shrink: 0;
 }
 
 .segmented-btn {
-    padding: 4px 8px;
+    padding: 4px 7px;
     border-radius: 6px;
     font-size: 11px;
     font-weight: 700;
     color: var(--zinc-400);
+    white-space: nowrap;
 }
 
 .segmented-btn:hover {
-    color: #ffffff;
-}
-
-.segmented-btn.is-active-red {
-    background-color: var(--red-600);
     color: #ffffff;
 }
 
@@ -415,36 +423,95 @@
     color: var(--zinc-950);
 }
 
-.print-day-select {
+.print-select {
+    height: 28px;
     background-color: var(--zinc-900);
     border: 1px solid var(--zinc-700);
     border-radius: 8px;
-    padding: 4px 8px;
+    padding: 0 7px;
     font-size: 11px;
     font-weight: 600;
     color: var(--zinc-200);
     outline: none;
     cursor: pointer;
+    max-width: 100%;
 }
 
-.print-options-list {
-    display: flex;
-    flex-wrap: wrap;
+.print-select:focus {
+    border-color: var(--red-500);
+}
+
+.print-select option {
+    background-color: var(--zinc-900);
+    color: #ffffff;
+}
+
+.print-options-dropdown {
+    position: relative;
+}
+
+.print-options-toggle-btn {
+    height: 28px;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background-color: var(--zinc-900);
+    border: 1px solid var(--zinc-700);
     font-size: 11px;
-    color: var(--zinc-300);
+    font-weight: 700;
+    color: var(--zinc-200);
+    white-space: nowrap;
+}
+
+.print-options-toggle-btn:hover,
+.print-options-toggle-btn[aria-expanded="true"] {
+    background-color: var(--zinc-800);
+    border-color: var(--red-500);
+    color: #ffffff;
+}
+
+.print-options-count {
+    padding: 0 5px;
+    border-radius: 999px;
+    background-color: var(--red-600);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.print-options-popover {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 60;
+    min-width: 196px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: var(--zinc-950);
+    border: 1px solid var(--zinc-700);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--zinc-200);
 }
 
 .print-option-label {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     cursor: pointer;
     user-select: none;
+    padding: 2px 0;
 }
 
 .print-option-checkbox {
+    width: 14px;
+    height: 14px;
     accent-color: var(--red-600);
     cursor: pointer;
 }
@@ -452,8 +519,12 @@
 .print-preview-area {
     flex: 1 1 0%;
     overflow: auto;
-    padding: 16px;
+    padding: 10px;
     background-color: color-mix(in srgb, var(--zinc-900) 92%, transparent);
+}
+
+.print-preview-area.is-phone-size {
+    padding: 8px;
 }
 
 .print-empty-card {
@@ -483,9 +554,38 @@
 @media (min-width: 640px) {
     .print-toolbar {
         padding: 10px 20px;
+        gap: 8px;
+    }
+
+    .print-title {
+        font-size: 15px;
+    }
+
+    .print-confirm-label-desktop {
+        display: inline;
+    }
+
+    .print-confirm-label-mobile {
+        display: none;
     }
 
     .print-preview-area {
         padding: 24px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .print-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .print-toolbar-top {
+        order: 2;
+    }
+
+    .print-toolbar-controls {
+        order: 1;
     }
 }

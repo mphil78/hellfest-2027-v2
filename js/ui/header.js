@@ -73,19 +73,28 @@ export function initHeader({ onRenderLineup }) {
         });
     }
 
-    // Bascule vue condensée / vue horaires
+    // Bascule entre les 3 vues : condensée -> timeline -> épurée
+    const VIEW_MODES = ["condensed", "timeline", "compact"];
     function applyViewModeButton() {
         if (!viewModeToggleBtn) return;
-        const isTimeline = state.viewMode === "timeline";
-        document.getElementById("view-mode-icon-cards")?.classList.toggle("hidden", !isTimeline);
-        document.getElementById("view-mode-icon-timeline")?.classList.toggle("hidden", isTimeline);
-        viewModeToggleBtn.title = isTimeline ? "Passer en vue condensée" : "Passer en vue horaires";
-        viewModeToggleBtn.classList.toggle("is-active", isTimeline);
+        const mode = state.viewMode;
+        document.getElementById("view-mode-icon-cards")?.classList.toggle("hidden", mode !== "condensed");
+        document.getElementById("view-mode-icon-timeline")?.classList.toggle("hidden", mode !== "timeline");
+        document.getElementById("view-mode-icon-compact")?.classList.toggle("hidden", mode !== "compact");
+
+        const titles = {
+            condensed: "Vue Cartes (cliquer pour Vue Timeline)",
+            timeline: "Vue Timeline / Running Order (cliquer pour Vue Épurée)",
+            compact: "Vue Épurée globale (cliquer pour Vue Cartes)"
+        };
+        viewModeToggleBtn.title = titles[mode] || titles.condensed;
+        viewModeToggleBtn.classList.toggle("is-active", mode !== "condensed");
     }
 
     if (viewModeToggleBtn) {
         viewModeToggleBtn.addEventListener("click", () => {
-            state.viewMode = state.viewMode === "timeline" ? "condensed" : "timeline";
+            const idx = VIEW_MODES.indexOf(state.viewMode);
+            state.viewMode = VIEW_MODES[(idx + 1) % VIEW_MODES.length];
             saveViewMode(state.viewMode);
             applyViewModeButton();
             onRenderLineup();

@@ -276,6 +276,133 @@ function initStageNavigation() {
     requestAnimationFrame(() => updateJumpBarState(true));
 }
 
+function shouldKeepZoomModalOpen() {
+    return state.viewMode === "compact" || (state.viewMode === "timeline" && window.innerWidth < 640);
+}
+
+function renderCompactDaySection(dayName, dayBands, visibleStages, myUserObj) {
+    const stagesToShow = visibleStages.filter(stageName => dayBands.some(b => b.stage === stageName));
+    if (stagesToShow.length === 0) return "";
+
+    const timed = dayBands
+        .map(b => ({ s: parseFestivalTimeToMinutes(b.start), e: parseFestivalTimeToMinutes(b.end) }))
+        .filter(t => t.s !== null && t.e !== null);
+
+    const rawMin = timed.length > 0 ? Math.min(...timed.map(t => t.s)) : 16 * 60;
+    const rawMax = timed.length > 0 ? Math.max(...timed.map(t => t.e)) : 26 * 60;
+    let minStart = Math.floor(rawMin / 30) * 30;
+    let maxEnd = Math.ceil(rawMax / 30) * 30;
+    if (maxEnd - minStart < 120) maxEnd = minStart + 120;
+
+    const totalSpanMin = maxEnd - minStart;
+    const gridHeight = window.innerWidth < 640 ? 820 : 840;
+    const pxPerMin = gridHeight / totalSpanMin;
+    const axisWidth = window.innerWidth < 640 ? 28 : 34;
+    const colsTemplate = `${axisWidth}px repeat(${stagesToShow.length}, minmax(0, 1fr))`;
+
+    let axisLabelsHtml = "";
+    let gridLinesHtml = "";
+    for (let t = Math.ceil(minStart / 30) * 30; t <= maxEnd; t += 30) {
+        const topPx = (t - minStart) * pxPerMin;
+        const isFullHour = t % 60 === 0;
+        gridLinesHtml += `<div class="compact-grid-line ${isFullHour ? "is-hour" : ""}" style="top:${topPx.toFixed(1)}px"></div>`;
+        if (isFullHour && topPx <= gridHeight - 8) {
+            axisLabelsHtml += `<div class="compact-hour-label" style="top:${Math.max(6, topPx).toFixed(1)}px">${formatMinutesLabel(t)}</div>`;
+        }
+    }
+
+    const stageHeadersHtml = stagesToShow.map(stageName => {
+        const cfg = getStage(stageName);
+        const label = stagesToShow.length >= 4 && window.innerWidth < 640 ? cfg.shortName : stageName;
+        return `<div class="compact-stage-header ${cfg.theme}" title="${escapeHtml(stageName)}">${escapeHtml(label)}</div>`;
+    }).join("");
+
+    const stageColsHtml = stagesToShow.map(stageName => {
+        const cfg = getStage(stageName);
+        const stageBands = dayBands
+            .filter(b => b.stage === stageName)
+            .sort((a, b) => (parseFestivalTimeToMinutes(a.start) ?? 0) - (parseFestivalTimeToMinutes(b.start) ?? 0));
+
+        const tilesHtml = stageBands.map((item, idx) => {
+            const bKey = getBandKey(item);
+            const sMin = parseFestivalTimeToMinutes(item.start);
+            const eMin = parseFestivalTimeToMinutes(item.end);
+            const topPx = sMin !== null ? (sMin - minStart) * pxPerMin : idx * 36;
+            const rawH = (sMin !== null && eMin !== null) ? (eMin - sMin) * pxPerMin : 34;
+            const heightPx = Math.max(28, rawH - 1.5);
+
+            const myRating = myUserObj?.ratings?.[bKey] || 0;
+            const myHeart = myUserObj?.hearts?.[bKey] || "";
+            const isInMyRo = Boolean(myUserObj?.runningOrder?.[bKey]);
+            const isHiddenByMe = Boolean(myUserObj?.hiddenBands?.[bKey]);
+
+            const heartNum = myHeart === "red" ? "1" : myHeart === "pink" ? "2" : myHeart === "gray" ? "3" : "";
+            const heartHtml = heartNum
+                ? `<span class="compact-mark-heart--${myHeart}">♥${heartNum}</span>`
+                : "";
+            const starHtml = myRating > 0
+                ? `<span class="compact-mark-star">${myRating}★</span>`
+                : "";
+            const marksHtml = [heartHtml, starHtml].filter(Boolean).join("");
+
+            const stateClasses = [
+                cfg.theme,
+                isHiddenByMe ? "is-trashed" : "",
+                !isHiddenByMe && item.headliner ? "is-headliner" : "",
+                !isHiddenByMe && isInMyRo ? "is-in-ro" : ""
+            ].filter(Boolean).join(" ");
+
+            return `
+                <button
+                    type="button"
+                    data-zoom-band="${bKey}"
+                    class="compact-band-tile ${stateClasses}"
+                    style="top:${topPx.toFixed(1)}px;height:${heightPx.toFixed(1)}px"
+                    title="${escapeHtml(item.band)} (${escapeHtml(item.start || "")}–${escapeHtml(item.end || "")})"
+                >
+                    <span class="compact-band-name">${escapeHtml(item.band)}</span>
+                    ${marksHtml ? `<span class="compact-band-foot">${marksHtml}</span>` : ""}
+                </button>
+            `;
+        }).join("");
+
+        return `
+            <div class="compact-stage-col" style="height:${gridHeight}px">
+                ${gridLinesHtml}
+                ${tilesHtml}
+            </div>
+        `;
+    }).join("");
+
+    return `
+        <section class="stage-day-section">
+            <div class="day-section-header">
+                <h2 class="font-metal day-section-title">
+                    <span class="day-section-accent"></span>
+                    ${escapeHtml(dayName)}
+                </h2>
+                <span class="day-section-count">
+                    ${dayBands.length} groupe${dayBands.length > 1 ? "s" : ""}
+                </span>
+            </div>
+
+            <div class="compact-grid-shell">
+                <div class="compact-grid-header" style="grid-template-columns:${colsTemplate}">
+                    <div class="compact-axis-corner">H</div>
+                    ${stageHeadersHtml}
+                </div>
+                <div class="compact-grid-body" style="grid-template-columns:${colsTemplate}">
+                    <div class="compact-axis-col" style="height:${gridHeight}px">
+                        ${gridLinesHtml}
+                        ${axisLabelsHtml}
+                    </div>
+                    ${stageColsHtml}
+                </div>
+            </div>
+        </section>
+    `;
+}
+
 export function renderLineup() {
     const lineupContainerEl = document.getElementById("lineup-container");
     const trashBannerEl = document.getElementById("trash-banner");
@@ -349,7 +476,7 @@ export function renderLineup() {
         }
 
         if (zoomedBandKey) {
-            if (state.viewMode !== "timeline" || window.innerWidth >= 640) {
+            if (!shouldKeepZoomModalOpen()) {
                 closeTileZoomModal();
             } else {
                 renderTileZoomModal();
@@ -358,9 +485,10 @@ export function renderLineup() {
         return;
     }
 
+    const isCompact = state.viewMode === "compact";
     if (emptyStateEl) emptyStateEl.classList.add("hidden");
     lineupContainerEl.classList.remove("hidden");
-    if (stageJumpBarEl) stageJumpBarEl.classList.remove("hidden");
+    if (stageJumpBarEl) stageJumpBarEl.classList.toggle("hidden", isCompact);
 
     const lineup = getLineup();
     const daysToRender = state.selectedDay === "Tous"
@@ -377,6 +505,15 @@ export function renderLineup() {
         const dayBands = filtered.filter(b => b.day === dayName);
         if (dayBands.length === 0) return;
 
+        const myRoClashes = getDayConflicts(
+            lineup.filter(b => b.day === dayName && myUserObj?.runningOrder?.[getBandKey(b)])
+        );
+
+        if (isCompact) {
+            htmlOutput += renderCompactDaySection(dayName, dayBands, visibleStages, myUserObj);
+            return;
+        }
+
         let stagesHtml = "";
         const isTimeline = state.viewMode === "timeline";
         const timedDayBands = dayBands.filter(b =>
@@ -389,10 +526,6 @@ export function renderLineup() {
             ? Math.ceil(Math.max(...timedDayBands.map(b => parseFestivalTimeToMinutes(b.end))) / 60) * 60
             : 0;
         const timelineHeight = (dayEndMin - dayStartMin) * TIMELINE_PX_PER_MIN;
-
-        const myRoClashes = getDayConflicts(
-            lineup.filter(b => b.day === dayName && myUserObj?.runningOrder?.[getBandKey(b)])
-        );
 
         visibleStages.forEach(stageName => {
             const stageBands = dayBands.filter(b => b.stage === stageName && (!isTimeline || timedDayBands.includes(b)));
@@ -457,26 +590,34 @@ export function renderLineup() {
 
     lineupContainerEl.innerHTML = htmlOutput;
 
-    const newTracks = lineupContainerEl.querySelectorAll(".stages-track");
-    newTracks.forEach(track => {
-        track.scrollLeft = previousScrollLeft;
-    });
-
-    initStageNavigation();
-
-    requestAnimationFrame(() => {
+    if (isCompact) {
+        lineupContainerEl.querySelectorAll(".compact-band-tile[data-zoom-band]").forEach(tile => {
+            tile.addEventListener("click", () => {
+                openTileZoomModal(tile.getAttribute("data-zoom-band"));
+            });
+        });
+    } else {
+        const newTracks = lineupContainerEl.querySelectorAll(".stages-track");
         newTracks.forEach(track => {
             track.scrollLeft = previousScrollLeft;
         });
-        updateJumpBarState(true);
-    });
 
-    bindCardActionListeners(lineupContainerEl, {
-        onOpenTileZoom: openTileZoomModal
-    });
+        initStageNavigation();
+
+        requestAnimationFrame(() => {
+            newTracks.forEach(track => {
+                track.scrollLeft = previousScrollLeft;
+            });
+            updateJumpBarState(true);
+        });
+
+        bindCardActionListeners(lineupContainerEl, {
+            onOpenTileZoom: openTileZoomModal
+        });
+    }
 
     if (zoomedBandKey) {
-        if (state.viewMode !== "timeline" || window.innerWidth >= 640) {
+        if (!shouldKeepZoomModalOpen()) {
             closeTileZoomModal();
         } else {
             renderTileZoomModal();
@@ -540,6 +681,6 @@ export function initLineupEvents() {
 
     window.addEventListener("resize", () => {
         updateJumpBarState(true);
-        if (zoomedBandKey && window.innerWidth >= 640) closeTileZoomModal();
+        if (zoomedBandKey && !shouldKeepZoomModalOpen()) closeTileZoomModal();
     }, { passive: true });
 }
