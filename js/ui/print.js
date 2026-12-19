@@ -358,7 +358,31 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
     `;
 }
 
+function syncPrintOptionsUi() {
+    const nativeEl = document.getElementById("print-options-native");
+    if (nativeEl) {
+        Array.from(nativeEl.options).forEach(opt => {
+            if (opt.value in printState) {
+                opt.selected = Boolean(printState[opt.value]);
+            }
+        });
+    }
+    const checkboxMap = {
+        hideEmptyStages: "print-opt-hide-empty",
+        showHearts: "print-opt-hearts",
+        showRatings: "print-opt-ratings",
+        showCrew: "print-opt-crew",
+        showStyles: "print-opt-styles",
+        useColors: "print-opt-colors"
+    };
+    Object.entries(checkboxMap).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(printState[key]);
+    });
+}
+
 function updatePrintOptionsCount() {
+    syncPrintOptionsUi();
     const countEl = document.getElementById("print-options-count");
     if (!countEl) return;
     const count = [
@@ -453,10 +477,17 @@ export function renderPrintOutput() {
     if (printRootEl) printRootEl.innerHTML = previewHtml;
 }
 
-function closePrintOptionsPopover() {
-    const popoverEl = document.getElementById("print-options-popover");
+function openPrintOptionsModal() {
+    const modalEl = document.getElementById("print-options-modal");
     const toggleBtn = document.getElementById("print-options-toggle");
-    if (popoverEl) popoverEl.classList.add("hidden");
+    if (modalEl) modalEl.classList.remove("hidden");
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
+}
+
+function closePrintOptionsModal() {
+    const modalEl = document.getElementById("print-options-modal");
+    const toggleBtn = document.getElementById("print-options-toggle");
+    if (modalEl) modalEl.classList.add("hidden");
     if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
 }
 
@@ -465,7 +496,7 @@ export function openPrintModal() {
     if (!printModalEl) return;
     printState.scope = "active";
     printState.dayOverride = "active";
-    closePrintOptionsPopover();
+    closePrintOptionsModal();
     printModalEl.classList.remove("hidden");
     document.body.classList.add("body-lock");
     renderPrintOutput();
@@ -474,7 +505,7 @@ export function openPrintModal() {
 export function closePrintModal() {
     const printModalEl = document.getElementById("print-modal");
     if (!printModalEl) return;
-    closePrintOptionsPopover();
+    closePrintOptionsModal();
     printModalEl.classList.add("hidden");
     document.body.classList.remove("body-lock");
 }
@@ -488,7 +519,10 @@ export function initPrintEvents() {
     const printDaySelectEl = document.getElementById("print-day-select");
     const printLayoutSelectEl = document.getElementById("print-layout-select");
     const printOptionsToggleEl = document.getElementById("print-options-toggle");
-    const printOptionsPopoverEl = document.getElementById("print-options-popover");
+    const printOptionsNativeEl = document.getElementById("print-options-native");
+    const printOptionsModalEl = document.getElementById("print-options-modal");
+    const closePrintOptionsBtn = document.getElementById("close-print-options-btn");
+    const confirmPrintOptionsBtn = document.getElementById("confirm-print-options-btn");
     const printOptHideEmptyEl = document.getElementById("print-opt-hide-empty");
     const printOptHeartsEl = document.getElementById("print-opt-hearts");
     const printOptRatingsEl = document.getElementById("print-opt-ratings");
@@ -536,16 +570,24 @@ export function initPrintEvents() {
         });
     }
 
-    if (printOptionsToggleEl && printOptionsPopoverEl) {
-        printOptionsToggleEl.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const isHidden = printOptionsPopoverEl.classList.toggle("hidden");
-            printOptionsToggleEl.setAttribute("aria-expanded", String(!isHidden));
+    if (printOptionsNativeEl) {
+        printOptionsNativeEl.addEventListener("change", () => {
+            Array.from(printOptionsNativeEl.options).forEach(opt => {
+                if (opt.value in printState) {
+                    printState[opt.value] = opt.selected;
+                }
+            });
+            renderPrintOutput();
         });
+    }
 
-        document.addEventListener("click", (e) => {
-            if (!e.target.closest(".print-options-dropdown")) {
-                closePrintOptionsPopover();
+    if (printOptionsToggleEl && printOptionsModalEl) {
+        printOptionsToggleEl.addEventListener("click", openPrintOptionsModal);
+        if (closePrintOptionsBtn) closePrintOptionsBtn.addEventListener("click", closePrintOptionsModal);
+        if (confirmPrintOptionsBtn) confirmPrintOptionsBtn.addEventListener("click", closePrintOptionsModal);
+        printOptionsModalEl.addEventListener("click", (e) => {
+            if (e.target === printOptionsModalEl) {
+                closePrintOptionsModal();
             }
         });
     }

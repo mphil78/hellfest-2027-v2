@@ -149,50 +149,78 @@ export function getModalsHtml() {
                         <option value="chrono">📋 Liste</option>
                     </select>
 
+                    <select id="print-options-native" multiple aria-label="Options d'impression" class="print-select print-options-native">
+                        <option value="hideEmptyStages" selected>Masquer scènes vides</option>
+                        <option value="showHearts" selected>Tampons ♥</option>
+                        <option value="showRatings" selected>Notes ★</option>
+                        <option value="showCrew" selected>Bande</option>
+                        <option value="showStyles" selected>Styles</option>
+                        <option value="useColors" selected>Couleurs</option>
+                    </select>
+
                     <div class="print-options-dropdown">
                         <button
                             type="button"
                             id="print-options-toggle"
                             aria-expanded="false"
-                            aria-controls="print-options-popover"
+                            aria-controls="print-options-modal"
                             class="print-options-toggle-btn"
                         >
                             <span>⚙ Options</span>
                             <span id="print-options-count" class="print-options-count">6</span>
                             <svg class="icon-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                         </button>
-
-                        <div id="print-options-popover" class="hidden print-options-popover">
-                            <label class="print-option-label">
-                                <input type="checkbox" id="print-opt-hide-empty" class="print-option-checkbox" checked>
-                                <span>Masquer scènes vides</span>
-                            </label>
-                            <label class="print-option-label">
-                                <input type="checkbox" id="print-opt-hearts" class="print-option-checkbox" checked>
-                                <span>Tampons ♥</span>
-                            </label>
-                            <label class="print-option-label">
-                                <input type="checkbox" id="print-opt-ratings" class="print-option-checkbox" checked>
-                                <span>Notes ★</span>
-                            </label>
-                            <label class="print-option-label">
-                                <input type="checkbox" id="print-opt-crew" class="print-option-checkbox" checked>
-                                <span>Bande</span>
-                            </label>
-                            <label class="print-option-label">
-                                <input type="checkbox" id="print-opt-styles" class="print-option-checkbox" checked>
-                                <span>Styles</span>
-                            </label>
-                            <label class="print-option-label">
-                                <input type="checkbox" id="print-opt-colors" class="print-option-checkbox" checked>
-                                <span>Couleurs</span>
-                            </label>
-                        </div>
                     </div>
                 </div>
             </div>
 
             <div id="print-preview-area" class="print-preview-area"></div>
+        </div>
+
+        <!-- MODALE OPTIONS D'IMPRESSION -->
+        <div id="print-options-modal" class="hidden modal-backdrop modal-backdrop--zoom">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <div>
+                        <h3 class="font-metal modal-title">Options d'impression</h3>
+                        <p class="modal-subtitle">Choisis les éléments à afficher sur le PDF.</p>
+                    </div>
+                    <button id="close-print-options-btn" type="button" class="modal-close-btn">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div class="print-options-list">
+                    <label class="print-option-label">
+                        <input type="checkbox" id="print-opt-hide-empty" class="print-option-checkbox" checked>
+                        <span>Masquer scènes vides</span>
+                    </label>
+                    <label class="print-option-label">
+                        <input type="checkbox" id="print-opt-hearts" class="print-option-checkbox" checked>
+                        <span>Tampons ♥</span>
+                    </label>
+                    <label class="print-option-label">
+                        <input type="checkbox" id="print-opt-ratings" class="print-option-checkbox" checked>
+                        <span>Notes ★</span>
+                    </label>
+                    <label class="print-option-label">
+                        <input type="checkbox" id="print-opt-crew" class="print-option-checkbox" checked>
+                        <span>Bande</span>
+                    </label>
+                    <label class="print-option-label">
+                        <input type="checkbox" id="print-opt-styles" class="print-option-checkbox" checked>
+                        <span>Styles</span>
+                    </label>
+                    <label class="print-option-label">
+                        <input type="checkbox" id="print-opt-colors" class="print-option-checkbox" checked>
+                        <span>Couleurs</span>
+                    </label>
+                </div>
+
+                <button type="button" id="confirm-print-options-btn" class="btn btn-primary btn-block">
+                    Valider
+                </button>
+            </div>
         </div>
 
         <!-- MODALE ZOOM TUILE MOBILE (MODE TIMELINE / RUNNING ORDER) -->

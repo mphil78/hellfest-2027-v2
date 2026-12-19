@@ -488,6 +488,20 @@
     flex: 0 0 auto;
 }
 
+.print-options-native {
+    display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .print-options-native {
+        display: block;
+    }
+
+    .print-options-dropdown {
+        display: none;
+    }
+}
+
 .print-options-toggle-btn {
     height: 28px;
     display: inline-flex;
@@ -538,13 +552,29 @@
     color: var(--zinc-200);
 }
 
+.print-options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
 .print-option-label {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     cursor: pointer;
     user-select: none;
-    padding: 2px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--zinc-900);
+    border: 1px solid var(--zinc-800);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--zinc-100);
+}
+
+.print-option-label:hover {
+    background-color: var(--zinc-800);
 }
 
 .print-option-checkbox {
