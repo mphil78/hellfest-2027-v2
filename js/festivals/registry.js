@@ -10,7 +10,8 @@
 export const EDITIONS = [
     { id: "hellfest-2027", festivalId: "hellfest", festival: "Hellfest", year: 2027, folder: "hellfest-2027" },
     { id: "hellfest-2026", festivalId: "hellfest", festival: "Hellfest", year: 2026, folder: "hellfest-2026" },
-    { id: "motocultor-2027", festivalId: "motocultor", festival: "Motocultor", year: 2027, folder: "motocultor-2027" }
+    { id: "motocultor-2027", festivalId: "motocultor", festival: "Motocultor", year: 2027, folder: "motocultor-2027" },
+    { id: "welovegreen-2027", festivalId: "welovegreen", festival: "We Love Green", year: 2027, folder: "welovegreen-2027" }
     // Exemple d'autre festival possible :
     // { id: "graspop-2027", festivalId: "graspop", festival: "Graspop Metal Meeting", year: 2027, folder: "graspop-2027" },
 ];

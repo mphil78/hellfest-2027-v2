@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v31";
+const CACHE_NAME = "festivall-pwa-v32";
 
 const PRECACHE_PATHS = [
     "./",
@@ -22,6 +22,8 @@ const PRECACHE_PATHS = [
     "./js/festivals/hellfest-2026/lineup.js",
     "./js/festivals/motocultor-2027/config.js",
     "./js/festivals/motocultor-2027/lineup.js",
+    "./js/festivals/welovegreen-2027/config.js",
+    "./js/festivals/welovegreen-2027/lineup.js",
     "./js/state/edition.js",
     "./js/state/store.js",
     "./js/utils/helpers.js",
@@ -52,7 +54,9 @@ const PRECACHE_PATHS = [
     "./icons/apple-touch-icon.png",
     "./icons/favicon-32.png",
     "./icons/motocultor-logo.webp",
-    "./icons/motocultor-m.webp"
+    "./icons/motocultor-m.webp",
+    "./icons/welovegreen-logo.webp",
+    "./icons/welovegreen-icon.png"
 ];
 
 const EXTERNAL_CACHE_HOSTS = new Set([

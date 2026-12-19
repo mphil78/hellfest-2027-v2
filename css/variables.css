@@ -67,6 +67,29 @@
     --bg-glow-2: rgba(160, 45, 25, 0.03);
 }
 
+/* Thème We Love Green 2027 : indigo/nuit profonde (#22202F / #332F5B) + accents vert acide (#D4F53B) */
+[data-festival-theme="welovegreen"] {
+    --zinc-950: #171524;
+    --zinc-900: #22202f;
+    --zinc-800: #332f5b;
+    --zinc-700: #464175;
+    --zinc-600: #5c5691;
+    --zinc-500: #7f7aa8;
+    --zinc-400: #a5a1c4;
+    --zinc-300: #cbc8de;
+    --zinc-200: #e4e2ee;
+    --zinc-100: #f4f3f9;
+
+    --red-950: #1f3309;
+    --red-600: #4d7c0f;
+    --red-500: #65a30d;
+    --red-400: #a3e635;
+    --red-300: #d4f53b;
+
+    --bg-glow-1: rgba(212, 245, 59, 0.08);
+    --bg-glow-2: rgba(51, 47, 91, 0.28);
+}
+
 /* Palettes couleurs des scènes (génériques, choisies dans la config de chaque édition) */
 .stage-palette-red {
     --stage-dot: #ef4444;
