@@ -135,28 +135,35 @@ export function getModalsHtml() {
                 </div>
 
                 <div class="print-toolbar-controls">
-                    <select id="print-scope-select" aria-label="Source des groupes" class="print-select">
-                        <option value="active">Filtres actifs</option>
-                        <option value="my-ro">🔥 Mon RO</option>
-                        <option value="group-ro">👥 Bande</option>
-                        <option value="all">Tout</option>
-                    </select>
+                    <button
+                        type="button"
+                        id="print-scope-btn"
+                        aria-label="Source des groupes"
+                        class="print-select print-select-btn"
+                    >
+                        <span id="print-scope-btn-label" class="print-select-btn-label">Filtres actifs</span>
+                        <svg class="icon-xs print-select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
 
-                    <select id="print-day-select" aria-label="Jour à afficher" class="print-select"></select>
+                    <button
+                        type="button"
+                        id="print-day-btn"
+                        aria-label="Jour à afficher"
+                        class="print-select print-select-btn"
+                    >
+                        <span id="print-day-btn-label" class="print-select-btn-label">Jour : Selon filtres</span>
+                        <svg class="icon-xs print-select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
 
-                    <select id="print-layout-select" aria-label="Disposition" class="print-select">
-                        <option value="grid-portrait">📱 Grille</option>
-                        <option value="chrono">📋 Liste</option>
-                    </select>
-
-                    <select id="print-options-native" multiple aria-label="Options d'impression" class="print-select print-options-native">
-                        <option value="hideEmptyStages" selected>Masquer scènes vides</option>
-                        <option value="showHearts" selected>Tampons ♥</option>
-                        <option value="showRatings" selected>Notes ★</option>
-                        <option value="showCrew" selected>Bande</option>
-                        <option value="showStyles" selected>Styles</option>
-                        <option value="useColors" selected>Couleurs</option>
-                    </select>
+                    <button
+                        type="button"
+                        id="print-layout-btn"
+                        aria-label="Disposition"
+                        class="print-select print-select-btn"
+                    >
+                        <span id="print-layout-btn-label" class="print-select-btn-label">📱 Grille</span>
+                        <svg class="icon-xs print-select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
 
                     <div class="print-options-dropdown">
                         <button
@@ -220,6 +227,20 @@ export function getModalsHtml() {
                 <button type="button" id="confirm-print-options-btn" class="btn btn-primary btn-block">
                     Valider
                 </button>
+            </div>
+        </div>
+
+        <!-- MODALE SÉLECTEUR D'IMPRESSION (FILTRES / JOUR / AFFICHAGE) -->
+        <div id="print-select-modal" class="hidden modal-backdrop modal-backdrop--zoom">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3 id="print-select-modal-title" class="font-metal modal-title">Choisir</h3>
+                    <button id="close-print-select-btn" type="button" class="modal-close-btn">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div id="print-select-options-list" class="print-options-list"></div>
             </div>
         </div>
 

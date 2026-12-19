@@ -73,21 +73,37 @@ function getPrintConfigAndBands() {
     return { effectiveDay, days, filtered };
 }
 
-export function populatePrintDaySelect() {
-    const printDaySelectEl = document.getElementById("print-day-select");
-    if (!printDaySelectEl) return;
+const PRINT_SCOPE_OPTIONS = [
+    { value: "active", label: "Filtres actifs" },
+    { value: "my-ro", label: "🔥 Mon RO" },
+    { value: "group-ro", label: "👥 Bande" },
+    { value: "all", label: "Tout" }
+];
 
+const PRINT_LAYOUT_OPTIONS = [
+    { value: "grid-portrait", label: "📱 Grille" },
+    { value: "chrono", label: "📋 Liste" }
+];
+
+function getPrintDayOptions() {
+    const days = getDays();
+    return [
+        { value: "active", label: "Jour : Selon filtres" },
+        { value: "Tous", label: "Tous les jours (1/page)" },
+        ...days.map(day => ({ value: day, label: day }))
+    ];
+}
+
+export function populatePrintDaySelect() {
     const days = getDays();
     if (printState.dayOverride !== "active" && printState.dayOverride !== "Tous" && !days.includes(printState.dayOverride)) {
         printState.dayOverride = "active";
     }
-
-    printDaySelectEl.innerHTML = [
-        `<option value="active">Jour : Selon filtres</option>`,
-        `<option value="Tous">Tous les jours (1/page)</option>`,
-        ...days.map(day => `<option value="${escapeHtml(day)}">${escapeHtml(day)}</option>`)
-    ].join("");
-    printDaySelectEl.value = printState.dayOverride;
+    const dayLabelEl = document.getElementById("print-day-btn-label");
+    if (dayLabelEl) {
+        const match = getPrintDayOptions().find(opt => opt.value === printState.dayOverride);
+        dayLabelEl.textContent = match ? match.label : "Jour : Selon filtres";
+    }
 }
 
 function renderPrintHeartStampHtml(heartColor, mode = "grid", isDense = false, blockHeight = 40) {
@@ -358,31 +374,7 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
     `;
 }
 
-function syncPrintOptionsUi() {
-    const nativeEl = document.getElementById("print-options-native");
-    if (nativeEl) {
-        Array.from(nativeEl.options).forEach(opt => {
-            if (opt.value in printState) {
-                opt.selected = Boolean(printState[opt.value]);
-            }
-        });
-    }
-    const checkboxMap = {
-        hideEmptyStages: "print-opt-hide-empty",
-        showHearts: "print-opt-hearts",
-        showRatings: "print-opt-ratings",
-        showCrew: "print-opt-crew",
-        showStyles: "print-opt-styles",
-        useColors: "print-opt-colors"
-    };
-    Object.entries(checkboxMap).forEach(([key, id]) => {
-        const el = document.getElementById(id);
-        if (el) el.checked = Boolean(printState[key]);
-    });
-}
-
 function updatePrintOptionsCount() {
-    syncPrintOptionsUi();
     const countEl = document.getElementById("print-options-count");
     if (!countEl) return;
     const count = [
@@ -414,9 +406,9 @@ function buildPrintPagesHtml({ days, filtered, allVisibleStages, myUserObj, allU
 
 export function renderPrintOutput() {
     const dynamicPrintPageStyleEl = document.getElementById("dynamic-print-page-style");
-    const printScopeSelectEl = document.getElementById("print-scope-select");
-    const printDaySelectEl = document.getElementById("print-day-select");
-    const printLayoutSelectEl = document.getElementById("print-layout-select");
+    const printScopeLabelEl = document.getElementById("print-scope-btn-label");
+    const printDayLabelEl = document.getElementById("print-day-btn-label");
+    const printLayoutLabelEl = document.getElementById("print-layout-btn-label");
     const printSummaryBadgeEl = document.getElementById("print-summary-badge");
     const printPreviewAreaEl = document.getElementById("print-preview-area");
     const printRootEl = document.getElementById("print-root");
@@ -433,9 +425,18 @@ export function renderPrintOutput() {
             : "@page { size: A4 portrait; margin: 9mm; }";
     }
 
-    if (printScopeSelectEl) printScopeSelectEl.value = printState.scope;
-    if (printDaySelectEl) printDaySelectEl.value = printState.dayOverride;
-    if (printLayoutSelectEl) printLayoutSelectEl.value = printState.layout;
+    if (printScopeLabelEl) {
+        const match = PRINT_SCOPE_OPTIONS.find(opt => opt.value === printState.scope);
+        printScopeLabelEl.textContent = match ? match.label : "Filtres actifs";
+    }
+    if (printDayLabelEl) {
+        const match = getPrintDayOptions().find(opt => opt.value === printState.dayOverride);
+        printDayLabelEl.textContent = match ? match.label : "Jour : Selon filtres";
+    }
+    if (printLayoutLabelEl) {
+        const match = PRINT_LAYOUT_OPTIONS.find(opt => opt.value === printState.layout);
+        printLayoutLabelEl.textContent = match ? match.label : "📱 Grille";
+    }
 
     updatePrintOptionsCount();
 
@@ -491,12 +492,49 @@ function closePrintOptionsModal() {
     if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
 }
 
+function openPrintSelectModal({ title, options, currentValue, onSelect }) {
+    const modalEl = document.getElementById("print-select-modal");
+    const titleEl = document.getElementById("print-select-modal-title");
+    const listEl = document.getElementById("print-select-options-list");
+    if (!modalEl || !listEl) return;
+
+    if (titleEl) titleEl.textContent = title;
+    listEl.innerHTML = options.map(opt => {
+        const isActive = opt.value === currentValue;
+        return `
+            <button
+                type="button"
+                data-print-select-val="${escapeHtml(opt.value)}"
+                class="print-select-option-btn ${isActive ? "is-active" : ""}"
+            >
+                <span>${escapeHtml(opt.label)}</span>
+                ${isActive ? `<span>✓</span>` : ""}
+            </button>
+        `;
+    }).join("");
+
+    listEl.querySelectorAll("[data-print-select-val]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-print-select-val");
+            closePrintSelectModal();
+            onSelect(val);
+        });
+    });
+
+    modalEl.classList.remove("hidden");
+}
+
+function closePrintSelectModal() {
+    document.getElementById("print-select-modal")?.classList.add("hidden");
+}
+
 export function openPrintModal() {
     const printModalEl = document.getElementById("print-modal");
     if (!printModalEl) return;
     printState.scope = "active";
     printState.dayOverride = "active";
     closePrintOptionsModal();
+    closePrintSelectModal();
     printModalEl.classList.remove("hidden");
     document.body.classList.add("body-lock");
     renderPrintOutput();
@@ -506,6 +544,7 @@ export function closePrintModal() {
     const printModalEl = document.getElementById("print-modal");
     if (!printModalEl) return;
     closePrintOptionsModal();
+    closePrintSelectModal();
     printModalEl.classList.add("hidden");
     document.body.classList.remove("body-lock");
 }
@@ -515,11 +554,12 @@ export function initPrintEvents() {
     const closePrintModalBtn = document.getElementById("close-print-modal-btn");
     const confirmPrintBtn = document.getElementById("confirm-print-btn");
     const printPreviewAreaEl = document.getElementById("print-preview-area");
-    const printScopeSelectEl = document.getElementById("print-scope-select");
-    const printDaySelectEl = document.getElementById("print-day-select");
-    const printLayoutSelectEl = document.getElementById("print-layout-select");
+    const printScopeBtnEl = document.getElementById("print-scope-btn");
+    const printDayBtnEl = document.getElementById("print-day-btn");
+    const printLayoutBtnEl = document.getElementById("print-layout-btn");
+    const printSelectModalEl = document.getElementById("print-select-modal");
+    const closePrintSelectBtn = document.getElementById("close-print-select-btn");
     const printOptionsToggleEl = document.getElementById("print-options-toggle");
-    const printOptionsNativeEl = document.getElementById("print-options-native");
     const printOptionsModalEl = document.getElementById("print-options-modal");
     const closePrintOptionsBtn = document.getElementById("close-print-options-btn");
     const confirmPrintOptionsBtn = document.getElementById("confirm-print-options-btn");
@@ -547,37 +587,55 @@ export function initPrintEvents() {
         });
     }
 
-    if (printScopeSelectEl) {
-        printScopeSelectEl.addEventListener("change", (e) => {
-            const sc = e.target.value;
-            if (sc === "my-ro" && !state.currentUser) openAuthPromptIfNeeded();
-            printState.scope = sc;
-            renderPrintOutput();
-        });
-    }
-
-    if (printDaySelectEl) {
-        printDaySelectEl.addEventListener("change", (e) => {
-            printState.dayOverride = e.target.value;
-            renderPrintOutput();
-        });
-    }
-
-    if (printLayoutSelectEl) {
-        printLayoutSelectEl.addEventListener("change", (e) => {
-            printState.layout = e.target.value;
-            renderPrintOutput();
-        });
-    }
-
-    if (printOptionsNativeEl) {
-        printOptionsNativeEl.addEventListener("change", () => {
-            Array.from(printOptionsNativeEl.options).forEach(opt => {
-                if (opt.value in printState) {
-                    printState[opt.value] = opt.selected;
+    if (printScopeBtnEl) {
+        printScopeBtnEl.addEventListener("click", () => {
+            openPrintSelectModal({
+                title: "Source des groupes",
+                options: PRINT_SCOPE_OPTIONS,
+                currentValue: printState.scope,
+                onSelect: (sc) => {
+                    if (sc === "my-ro" && !state.currentUser) openAuthPromptIfNeeded();
+                    printState.scope = sc;
+                    renderPrintOutput();
                 }
             });
-            renderPrintOutput();
+        });
+    }
+
+    if (printDayBtnEl) {
+        printDayBtnEl.addEventListener("click", () => {
+            openPrintSelectModal({
+                title: "Jour à afficher",
+                options: getPrintDayOptions(),
+                currentValue: printState.dayOverride,
+                onSelect: (day) => {
+                    printState.dayOverride = day;
+                    renderPrintOutput();
+                }
+            });
+        });
+    }
+
+    if (printLayoutBtnEl) {
+        printLayoutBtnEl.addEventListener("click", () => {
+            openPrintSelectModal({
+                title: "Disposition",
+                options: PRINT_LAYOUT_OPTIONS,
+                currentValue: printState.layout,
+                onSelect: (layout) => {
+                    printState.layout = layout;
+                    renderPrintOutput();
+                }
+            });
+        });
+    }
+
+    if (closePrintSelectBtn) closePrintSelectBtn.addEventListener("click", closePrintSelectModal);
+    if (printSelectModalEl) {
+        printSelectModalEl.addEventListener("click", (e) => {
+            if (e.target === printSelectModalEl) {
+                closePrintSelectModal();
+            }
         });
     }
 
