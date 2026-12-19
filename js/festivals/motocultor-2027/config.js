@@ -11,6 +11,7 @@ export const FESTIVAL_CONFIG = {
     themeColor: "#0c0a09",
     subtitle: "Carhaix • Running Order",
     startDate: "2027-08-19T15:30:00+02:00",
+    scheduleEstimated: true,
     dayRolloverHour: 6,
 
     days: ["Jeudi 19 août", "Vendredi 20 août", "Samedi 21 août", "Dimanche 22 août"],

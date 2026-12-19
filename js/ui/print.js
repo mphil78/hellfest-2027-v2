@@ -250,7 +250,7 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
                 </div>
                 <div style="text-align:right;font-size:8px;color:#71717a;font-weight:600;">
                     Grille Portrait collée (${formatMinutesLabel(minStart)} → ${formatMinutesLabel(maxEnd)})<br>
-                    Programme personnel
+                    ${getEditionConfig()?.scheduleEstimated ? "Horaires simulés (non officiels)" : "Programme personnel"}
                 </div>
             </div>
 
@@ -347,7 +347,7 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
                 </div>
                 <div style="text-align:right;font-size:8.5px;color:#71717a;font-weight:600;">
                     Planning chronologique<br>
-                    Programme personnel
+                    ${getEditionConfig()?.scheduleEstimated ? "Horaires simulés (non officiels)" : "Programme personnel"}
                 </div>
             </div>
 

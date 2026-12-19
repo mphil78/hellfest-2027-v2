@@ -1,7 +1,13 @@
-import { getLineup } from "../state/edition.js";
-import { state, ensureCurrentUserRecord, notifyUiUpdate } from "../state/store.js";
+import { STORAGE_KEYS } from "../config/uiConstants.js";
+import { getEditionId, getLineup } from "../state/edition.js";
+import { state, ensureCurrentUserRecord, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
 import { saveCurrentUserData } from "../services/firebaseSync.js";
-import { selectUserProfile } from "../services/userActions.js";
+import {
+    selectUserProfile,
+    changeCurrentUserPassword,
+    logoutUserProfile
+} from "../services/userActions.js";
+import { activateEdition } from "./editionSwitcher.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 
 let activeCommentBandKey = null;
@@ -9,6 +15,11 @@ let activeCommentBandKey = null;
 export function isUserModalOpen() {
     const userModalEl = document.getElementById("user-modal");
     return Boolean(userModalEl && !userModalEl.classList.contains("hidden"));
+}
+
+export function isAccountModalOpen() {
+    const accountModalEl = document.getElementById("account-modal");
+    return Boolean(accountModalEl && !accountModalEl.classList.contains("hidden"));
 }
 
 export function isCommentModalOpen() {
@@ -40,27 +51,84 @@ export function renderExistingUsersInModal() {
     }).join("");
 
     existingUsersListEl.querySelectorAll("[data-pick-user]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-            const chosen = btn.getAttribute("data-pick-user");
-            await selectUserProfile(chosen);
-            closeUserModal();
+        btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-pick-user") || "";
+            const nicknameInputEl = document.getElementById("nickname-input");
+            const passwordInputEl = document.getElementById("password-input");
+            const authErrorEl = document.getElementById("auth-error-msg");
+            if (nicknameInputEl) nicknameInputEl.value = chosen;
+            if (passwordInputEl) {
+                passwordInputEl.value = "";
+                passwordInputEl.focus();
+            }
+            if (authErrorEl) authErrorEl.classList.add("hidden");
         });
     });
+}
+
+function setAuthFeedback(el, message, isError) {
+    if (!el) return;
+    if (!message) {
+        el.textContent = "";
+        el.classList.add("hidden");
+        return;
+    }
+    el.textContent = message;
+    el.classList.remove("hidden", "is-error", "is-success");
+    el.classList.add(isError ? "is-error" : "is-success");
 }
 
 export function openUserModal() {
     const userModalEl = document.getElementById("user-modal");
     const nicknameInputEl = document.getElementById("nickname-input");
+    const passwordInputEl = document.getElementById("password-input");
+    const authErrorEl = document.getElementById("auth-error-msg");
     if (!userModalEl) return;
 
     renderExistingUsersInModal();
     if (nicknameInputEl) nicknameInputEl.value = state.currentUser || "";
+    if (passwordInputEl) passwordInputEl.value = "";
+    setAuthFeedback(authErrorEl, "", true);
+
     userModalEl.classList.remove("hidden");
-    setTimeout(() => nicknameInputEl?.focus(), 50);
+    setTimeout(() => (state.currentUser ? passwordInputEl : nicknameInputEl)?.focus(), 50);
 }
 
 export function closeUserModal() {
     document.getElementById("user-modal")?.classList.add("hidden");
+}
+
+export function openAccountModal() {
+    const accountModalEl = document.getElementById("account-modal");
+    const subtitleEl = document.getElementById("account-modal-subtitle");
+    const defaultSelectEl = document.getElementById("account-default-edition-select");
+    const loggedOutBoxEl = document.getElementById("account-logged-out-box");
+    const changePwdSectionEl = document.getElementById("change-password-section");
+    const currentPwdInputEl = document.getElementById("current-password-input");
+    const newPwdInputEl = document.getElementById("new-password-input");
+    const pwdMsgEl = document.getElementById("password-change-msg");
+    if (!accountModalEl) return;
+
+    const isLoggedIn = Boolean(state.currentUser);
+    if (subtitleEl) {
+        subtitleEl.textContent = isLoggedIn
+            ? `Connecté en tant que ${state.currentUser} (session 5 jours).`
+            : "Préférences du festival par défaut et connexion.";
+    }
+    if (defaultSelectEl) {
+        defaultSelectEl.value = readStorage(STORAGE_KEYS.defaultEdition) || getEditionId() || "";
+    }
+    if (loggedOutBoxEl) loggedOutBoxEl.classList.toggle("hidden", isLoggedIn);
+    if (changePwdSectionEl) changePwdSectionEl.classList.toggle("hidden", !isLoggedIn);
+    if (currentPwdInputEl) currentPwdInputEl.value = "";
+    if (newPwdInputEl) newPwdInputEl.value = "";
+    setAuthFeedback(pwdMsgEl, "", false);
+
+    accountModalEl.classList.remove("hidden");
+}
+
+export function closeAccountModal() {
+    document.getElementById("account-modal")?.classList.add("hidden");
 }
 
 function renderCommentCrewList(bandKey) {
@@ -143,10 +211,23 @@ export function closeCommentModal() {
 
 export function initModalsEvents() {
     const profileBtn = document.getElementById("profile-btn");
+    const accountSettingsBtn = document.getElementById("account-settings-btn");
     const userModalEl = document.getElementById("user-modal");
     const closeModalBtn = document.getElementById("close-modal-btn");
     const userFormEl = document.getElementById("user-form");
     const nicknameInputEl = document.getElementById("nickname-input");
+    const passwordInputEl = document.getElementById("password-input");
+    const authErrorEl = document.getElementById("auth-error-msg");
+
+    const accountModalEl = document.getElementById("account-modal");
+    const closeAccountModalBtn = document.getElementById("close-account-modal-btn");
+    const accountDefaultSelectEl = document.getElementById("account-default-edition-select");
+    const accountOpenLoginBtn = document.getElementById("account-open-login-btn");
+    const logoutBtn = document.getElementById("logout-user-btn");
+    const changePwdFormEl = document.getElementById("change-password-form");
+    const currentPwdInputEl = document.getElementById("current-password-input");
+    const newPwdInputEl = document.getElementById("new-password-input");
+    const pwdMsgEl = document.getElementById("password-change-msg");
 
     const commentModalEl = document.getElementById("comment-modal");
     const closeCommentModalBtn = document.getElementById("close-comment-modal-btn");
@@ -157,17 +238,70 @@ export function initModalsEvents() {
     const clearCommentBtn = document.getElementById("clear-comment-btn");
 
     if (profileBtn) profileBtn.addEventListener("click", openUserModal);
+    if (accountSettingsBtn) accountSettingsBtn.addEventListener("click", openAccountModal);
     if (closeModalBtn) closeModalBtn.addEventListener("click", closeUserModal);
     if (userModalEl) {
         userModalEl.addEventListener("click", (e) => {
             if (e.target === userModalEl) closeUserModal();
         });
     }
+    if (closeAccountModalBtn) closeAccountModalBtn.addEventListener("click", closeAccountModal);
+    if (accountModalEl) {
+        accountModalEl.addEventListener("click", (e) => {
+            if (e.target === accountModalEl) closeAccountModal();
+        });
+    }
+    if (accountDefaultSelectEl) {
+        accountDefaultSelectEl.addEventListener("change", (e) => {
+            const chosenId = e.target.value;
+            writeStorage(STORAGE_KEYS.defaultEdition, chosenId);
+            activateEdition(chosenId);
+        });
+    }
+    if (accountOpenLoginBtn) {
+        accountOpenLoginBtn.addEventListener("click", () => {
+            closeAccountModal();
+            openUserModal();
+        });
+    }
     if (userFormEl) {
         userFormEl.addEventListener("submit", async (e) => {
             e.preventDefault();
-            await selectUserProfile(nicknameInputEl?.value || "");
+            setAuthFeedback(authErrorEl, "", true);
+            const res = await selectUserProfile(
+                nicknameInputEl?.value || "",
+                passwordInputEl?.value || ""
+            );
+            if (!res.ok) {
+                setAuthFeedback(authErrorEl, res.error || "Connexion impossible.", true);
+                passwordInputEl?.focus();
+                return;
+            }
             closeUserModal();
+        });
+    }
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+            logoutUserProfile();
+            closeAccountModal();
+            openUserModal();
+        });
+    }
+    if (changePwdFormEl) {
+        changePwdFormEl.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            setAuthFeedback(pwdMsgEl, "", false);
+            const res = await changeCurrentUserPassword(
+                currentPwdInputEl?.value || "",
+                newPwdInputEl?.value || ""
+            );
+            if (!res.ok) {
+                setAuthFeedback(pwdMsgEl, res.error || "Impossible de modifier le mot de passe.", true);
+                return;
+            }
+            if (currentPwdInputEl) currentPwdInputEl.value = "";
+            if (newPwdInputEl) newPwdInputEl.value = "";
+            setAuthFeedback(pwdMsgEl, "Mot de passe mis à jour !", false);
         });
     }
 

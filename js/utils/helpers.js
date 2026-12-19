@@ -19,6 +19,23 @@ export function normalizeText(str) {
         .replace(/[\u0300-\u036f]/g, "");
 }
 
+export async function hashPassword(password) {
+    const text = String(password ?? "");
+    if (typeof window !== "undefined" && window.crypto?.subtle && typeof TextEncoder !== "undefined") {
+        const bytes = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(digest))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return `fnv1a_${(h >>> 0).toString(16)}`;
+}
+
 function slugify(str) {
     return normalizeText(str)
         .replace(/&/g, "and")

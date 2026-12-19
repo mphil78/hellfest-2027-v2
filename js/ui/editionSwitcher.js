@@ -1,10 +1,13 @@
 import {
+    EDITIONS,
     findEdition,
     getFestivalsList,
-    getEditionsForFestival
+    getEditionsForFestival,
+    getEditionLabel
 } from "../festivals/registry.js";
+import { STORAGE_KEYS } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId, getEditionTitle, getLineup } from "../state/edition.js";
-import { state, printState } from "../state/store.js";
+import { state, printState, readStorage } from "../state/store.js";
 import { loadEdition } from "../services/editionLoader.js";
 import { switchFirebaseEdition } from "../services/firebaseSync.js";
 import { applyEditionFavicon } from "./favicon.js";
@@ -72,6 +75,11 @@ export function applyEditionBranding() {
         headerYearBadgeEl.textContent = cfg.year ? String(cfg.year) : "";
     }
 
+    const estimatedBannerEl = document.getElementById("estimated-schedule-banner");
+    if (estimatedBannerEl) {
+        estimatedBannerEl.classList.toggle("hidden", !cfg.scheduleEstimated);
+    }
+
     // Compteur total & modale profil
     const totalCountEl = document.getElementById("total-count");
     if (totalCountEl) totalCountEl.textContent = String(getLineup().length);
@@ -104,7 +112,7 @@ export function applyEditionBranding() {
     applyEditionFavicon();
 }
 
-async function activateEdition(nextEditionId) {
+export async function activateEdition(nextEditionId) {
     if (!nextEditionId || nextEditionId === getEditionId() || isSwitching) return;
     isSwitching = true;
 
@@ -130,6 +138,7 @@ async function activateEdition(nextEditionId) {
 export function renderEditionSelector() {
     const festivalSelectEl = document.getElementById("festival-select");
     const yearPillsEl = document.getElementById("edition-year-pills");
+    const accountDefaultSelectEl = document.getElementById("account-default-edition-select");
 
     const currentId = getEditionId();
     const currentEntry = findEdition(currentId);
@@ -143,6 +152,13 @@ export function renderEditionSelector() {
             `<option value="${escapeHtml(f.festivalId)}">${escapeHtml(f.festival)}</option>`
         ).join("");
         festivalSelectEl.value = currentEntry.festivalId;
+    }
+
+    if (accountDefaultSelectEl) {
+        accountDefaultSelectEl.innerHTML = EDITIONS.map(ed =>
+            `<option value="${escapeHtml(ed.id)}">${escapeHtml(getEditionLabel(ed))}</option>`
+        ).join("");
+        accountDefaultSelectEl.value = readStorage(STORAGE_KEYS.defaultEdition) || currentId;
     }
 
     if (yearPillsEl) {

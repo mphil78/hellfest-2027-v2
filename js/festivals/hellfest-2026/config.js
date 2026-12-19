@@ -11,6 +11,7 @@ export const FESTIVAL_CONFIG = {
     themeColor: "#09090b",
     subtitle: "Clisson • Édition 2026",
     startDate: "2026-06-18T16:00:00+02:00",
+    scheduleEstimated: false,
     dayRolloverHour: 6,
 
     days: ["Jeudi 18 juin", "Vendredi 19 juin", "Samedi 20 juin", "Dimanche 21 juin"],

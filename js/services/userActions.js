@@ -1,26 +1,89 @@
 import {
     state,
-    saveCurrentUserName,
+    saveUserSession,
+    clearUserSession,
     createEmptyUserRecord,
     ensureCurrentUserRecord,
     notifyUiUpdate
 } from "../state/store.js";
 import { saveCurrentUserData } from "./firebaseSync.js";
-import { getUserDocId } from "../utils/helpers.js";
+import { getUserDocId, hashPassword } from "../utils/helpers.js";
 
-export async function selectUserProfile(rawNickname) {
-    const cleanName = rawNickname.trim();
-    if (!cleanName) return;
-    state.currentUser = cleanName;
-    saveCurrentUserName(cleanName);
+function updateCurrentUserHeaderLabel(labelText) {
     const currentUserLabelEl = document.getElementById("current-user-label");
-    if (currentUserLabelEl) currentUserLabelEl.textContent = cleanName;
+    if (currentUserLabelEl) currentUserLabelEl.textContent = labelText;
+}
+
+export async function selectUserProfile(rawNickname, rawPassword = "") {
+    const cleanName = String(rawNickname || "").trim();
+    if (!cleanName) {
+        return { ok: false, error: "Entre ton prénom ou pseudo." };
+    }
 
     const docId = getUserDocId(cleanName);
-    if (!state.allUsersData[docId]) {
-        state.allUsersData[docId] = createEmptyUserRecord(cleanName);
+    const existing = state.allUsersData[docId];
+    const enteredPassword = String(rawPassword ?? "");
+    const candidatePassword = enteredPassword !== "" ? enteredPassword : cleanName;
+    const candidateHash = await hashPassword(candidatePassword);
+
+    if (existing) {
+        const expectedHash = existing.passwordHash || await hashPassword(existing.nickname || cleanName);
+        if (candidateHash !== expectedHash) {
+            return { ok: false, error: "Mot de passe incorrect (par défaut : le pseudo)." };
+        }
+        state.currentUser = existing.nickname || cleanName;
+        if (!existing.passwordHash) {
+            existing.passwordHash = expectedHash;
+            saveUserSession(state.currentUser);
+            updateCurrentUserHeaderLabel(state.currentUser);
+            await saveCurrentUserData();
+        } else {
+            saveUserSession(state.currentUser);
+            updateCurrentUserHeaderLabel(state.currentUser);
+        }
+    } else {
+        state.currentUser = cleanName;
+        const record = createEmptyUserRecord(cleanName);
+        record.passwordHash = candidateHash;
+        state.allUsersData[docId] = record;
+        saveUserSession(cleanName);
+        updateCurrentUserHeaderLabel(cleanName);
         await saveCurrentUserData();
     }
+
+    notifyUiUpdate();
+    return { ok: true };
+}
+
+export async function changeCurrentUserPassword(currentPassword, newPassword) {
+    if (!state.currentUser) {
+        return { ok: false, error: "Aucun profil connecté." };
+    }
+    const nextPwd = String(newPassword ?? "").trim();
+    if (nextPwd.length < 2) {
+        return { ok: false, error: "Le nouveau mot de passe doit contenir au moins 2 caractères." };
+    }
+
+    const docId = getUserDocId(state.currentUser);
+    const userRecord = state.allUsersData[docId] || createEmptyUserRecord(state.currentUser);
+    const expectedHash = userRecord.passwordHash || await hashPassword(userRecord.nickname || state.currentUser);
+    const enteredCurrent = String(currentPassword ?? "") !== "" ? String(currentPassword) : state.currentUser;
+    const enteredHash = await hashPassword(enteredCurrent);
+
+    if (enteredHash !== expectedHash) {
+        return { ok: false, error: "Mot de passe actuel incorrect." };
+    }
+
+    userRecord.passwordHash = await hashPassword(nextPwd);
+    state.allUsersData[docId] = userRecord;
+    saveUserSession(state.currentUser);
+    await saveCurrentUserData();
+    return { ok: true };
+}
+
+export function logoutUserProfile() {
+    clearUserSession();
+    updateCurrentUserHeaderLabel("Connexion");
     notifyUiUpdate();
 }
 

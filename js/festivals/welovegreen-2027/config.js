@@ -11,6 +11,7 @@ export const FESTIVAL_CONFIG = {
     themeColor: "#22202F",
     subtitle: "Bois de Vincennes • Running Order",
     startDate: "2027-06-04T17:00:00+02:00",
+    scheduleEstimated: true,
     dayRolloverHour: 6,
 
     days: ["Vendredi 4 juin", "Samedi 5 juin", "Dimanche 6 juin"],

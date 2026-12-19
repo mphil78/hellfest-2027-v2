@@ -1,4 +1,4 @@
-import { STORAGE_KEYS, LEGACY_STORAGE_KEYS } from "../config/uiConstants.js";
+import { STORAGE_KEYS, LEGACY_STORAGE_KEYS, SESSION_DURATION_MS } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId } from "./edition.js";
 import { getUserDocId } from "../utils/helpers.js";
 
@@ -23,6 +23,26 @@ export function writeStorage(key, value) {
     } catch { /* stockage plein ou indisponible */ }
 }
 
+export function removeStorage(key) {
+    try {
+        localStorage.removeItem(key);
+    } catch { /* stockage indisponible */ }
+}
+
+function loadActiveUserSession() {
+    const raw = readStorage(STORAGE_KEYS.userSession);
+    if (!raw) return null;
+    try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.nickname === "string" && parsed.nickname.trim() && Number(parsed.expiresAt) > Date.now()) {
+            return parsed.nickname.trim();
+        }
+    } catch { /* session invalide */ }
+    removeStorage(STORAGE_KEYS.userSession);
+    removeStorage(STORAGE_KEYS.currentUser);
+    return null;
+}
+
 function loadSavedViewMode() {
     const saved = readStorage(STORAGE_KEYS.viewMode, LEGACY_STORAGE_KEYS.viewMode);
     if (saved === "timeline" || saved === "compact") return saved;
@@ -38,7 +58,7 @@ export const state = {
     showTrashInline: false,
     searchQuery: "",
     viewMode: loadSavedViewMode(),
-    currentUser: readStorage(STORAGE_KEYS.currentUser, LEGACY_STORAGE_KEYS.currentUser),
+    currentUser: loadActiveUserSession(),
     firebaseReady: false,
     allUsersData: {}
 };
@@ -58,6 +78,7 @@ export const printState = {
 export function createEmptyUserRecord(nickname) {
     return {
         nickname,
+        passwordHash: "",
         ratings: {},
         runningOrder: {},
         hiddenBands: {},
@@ -67,8 +88,23 @@ export function createEmptyUserRecord(nickname) {
     };
 }
 
-export function saveCurrentUserName(nickname) {
+export function saveUserSession(nickname) {
+    const payload = {
+        nickname,
+        expiresAt: Date.now() + SESSION_DURATION_MS
+    };
+    writeStorage(STORAGE_KEYS.userSession, JSON.stringify(payload));
     writeStorage(STORAGE_KEYS.currentUser, nickname);
+}
+
+export function clearUserSession() {
+    removeStorage(STORAGE_KEYS.userSession);
+    removeStorage(STORAGE_KEYS.currentUser);
+    state.currentUser = null;
+}
+
+export function saveCurrentUserName(nickname) {
+    saveUserSession(nickname);
 }
 
 export function saveViewMode(mode) {

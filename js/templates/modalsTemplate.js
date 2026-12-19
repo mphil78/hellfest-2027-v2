@@ -1,12 +1,12 @@
 export function getModalsHtml() {
     return `
-        <!-- MODALE CHOIX DU PSEUDO (MULTI-UTILISATEUR) -->
+        <!-- MODALE CONNEXION (PSEUDO + MOT DE PASSE UNIQUEMENT) -->
         <div id="user-modal" class="hidden modal-backdrop">
             <div class="modal-dialog">
                 <div class="modal-header">
                     <div>
-                        <h3 id="user-modal-title" class="font-metal modal-title">Qui prépare son festival ?</h3>
-                        <p class="modal-subtitle">Choisis ton prénom/pseudo pour noter les groupes et synchroniser ton Running Order avec la bande.</p>
+                        <h3 id="user-modal-title" class="font-metal modal-title">Connexion</h3>
+                        <p class="modal-subtitle">Choisis ton pseudo et entre ton mot de passe (session valable 5 jours).</p>
                     </div>
                     <button id="close-modal-btn" type="button" class="modal-close-btn">
                         <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -14,26 +14,102 @@ export function getModalsHtml() {
                 </div>
 
                 <div id="existing-users-section" class="hidden existing-users-block">
-                    <div class="section-micro-label">Reprendre un profil existant :</div>
+                    <div class="section-micro-label">Profils existants (cliquer pour pré-remplir) :</div>
                     <div id="existing-users-list" class="existing-users-list"></div>
                 </div>
 
                 <form id="user-form" class="modal-form">
                     <div>
-                        <label for="nickname-input" class="form-label">Ton prénom ou pseudo</label>
+                        <label for="nickname-input" class="form-label">Pseudo</label>
                         <input
                             type="text"
                             id="nickname-input"
                             maxlength="20"
                             placeholder="Ex: Alex, Marie, Tom..."
                             class="form-input"
+                            autocomplete="username"
                             required
                         >
                     </div>
+                    <div>
+                        <label for="password-input" class="form-label">Mot de passe <span class="auth-hint-inline">(par défaut : ton pseudo)</span></label>
+                        <input
+                            type="password"
+                            id="password-input"
+                            maxlength="64"
+                            placeholder="Laisse vide ou tape ton pseudo par défaut"
+                            class="form-input"
+                            autocomplete="current-password"
+                        >
+                    </div>
+                    <div id="auth-error-msg" class="hidden auth-feedback is-error"></div>
                     <button type="submit" class="btn btn-primary btn-block">
-                        Valider mon profil
+                        Se connecter
                     </button>
                 </form>
+            </div>
+        </div>
+
+        <!-- MODALE GESTION DU PROFIL (MOT DE PASSE & FESTIVAL PAR DÉFAUT) -->
+        <div id="account-modal" class="hidden modal-backdrop">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <div>
+                        <h3 class="font-metal modal-title">Gestion du profil</h3>
+                        <p id="account-modal-subtitle" class="modal-subtitle">Paramètres du compte et festival par défaut.</p>
+                    </div>
+                    <button id="close-account-modal-btn" type="button" class="modal-close-btn">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div>
+                    <label for="account-default-edition-select" class="form-label">Festival à afficher à la connexion <span class="auth-hint-inline">(si aucun en mémoire)</span></label>
+                    <select id="account-default-edition-select" class="form-input"></select>
+                </div>
+
+                <div id="account-logged-out-box" class="hidden auth-change-pwd-box">
+                    <p class="modal-subtitle">Aucun profil connecté actuellement.</p>
+                    <button type="button" id="account-open-login-btn" class="btn btn-primary btn-block">
+                        Se connecter
+                    </button>
+                </div>
+
+                <div id="change-password-section" class="hidden auth-change-pwd-box">
+                    <div class="section-micro-label">Changer mon mot de passe</div>
+                    <form id="change-password-form" class="modal-form">
+                        <div>
+                            <label for="current-password-input" class="form-label">Mot de passe actuel</label>
+                            <input
+                                type="password"
+                                id="current-password-input"
+                                maxlength="64"
+                                placeholder="Par défaut : ton pseudo"
+                                class="form-input"
+                                autocomplete="current-password"
+                            >
+                        </div>
+                        <div>
+                            <label for="new-password-input" class="form-label">Nouveau mot de passe</label>
+                            <input
+                                type="password"
+                                id="new-password-input"
+                                maxlength="64"
+                                placeholder="Nouveau mot de passe (min. 2 car.)"
+                                class="form-input"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+                        <div id="password-change-msg" class="hidden auth-feedback"></div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Enregistrer le mot de passe
+                        </button>
+                    </form>
+                    <button type="button" id="logout-user-btn" class="btn btn-secondary btn-block">
+                        Se déconnecter / Changer de compte
+                    </button>
+                </div>
             </div>
         </div>
 

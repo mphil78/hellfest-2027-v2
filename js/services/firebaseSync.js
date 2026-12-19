@@ -128,6 +128,7 @@ export async function saveCurrentUserData() {
         const ref = firestoreMod.doc(dbInstance, ...usersCollectionPath(appId), docId);
         await firestoreMod.setDoc(ref, {
             nickname: userPayload.nickname,
+            passwordHash: userPayload.passwordHash || "",
             ratings: userPayload.ratings || {},
             runningOrder: userPayload.runningOrder || {},
             hiddenBands: userPayload.hiddenBands || {},

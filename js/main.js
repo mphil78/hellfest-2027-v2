@@ -1,5 +1,5 @@
 import { mountAppLayout } from "./templates/mountLayout.js";
-import { registerUiHooks } from "./state/store.js";
+import { state, registerUiHooks } from "./state/store.js";
 import { resolveInitialEditionId, loadEdition } from "./services/editionLoader.js";
 import { initFirebaseSync } from "./services/firebaseSync.js";
 import { initSplash, setSplashStatus, hideSplash } from "./ui/splash.js";
@@ -19,6 +19,8 @@ import {
 import {
     openUserModal,
     isUserModalOpen,
+    isAccountModalOpen,
+    closeAccountModal,
     renderExistingUsersInModal,
     isCommentModalOpen,
     closeCommentModal,
@@ -70,7 +72,9 @@ async function bootstrapApp() {
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
-        if (isCommentModalOpen()) {
+        if (isAccountModalOpen()) {
+            closeAccountModal();
+        } else if (isCommentModalOpen()) {
             closeCommentModal();
         } else if (isPrintModalOpen()) {
             closePrintModal();
@@ -97,7 +101,12 @@ async function bootstrapApp() {
     updateUI();
     initFirebaseSync({
         onSyncStep: setSplashStatus,
-        onInitialSyncSettled: () => hideSplash(),
+        onInitialSyncSettled: () => {
+            hideSplash();
+            if (!state.currentUser) {
+                openUserModal();
+            }
+        },
         onSnapshotAfterUsersUpdate: () => {
             if (isUserModalOpen()) {
                 renderExistingUsersInModal();

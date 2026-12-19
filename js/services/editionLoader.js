@@ -3,13 +3,18 @@ import { EDITIONS, DEFAULT_EDITION_ID, findEdition, importEditionData } from "..
 import { setEditionContext } from "../state/edition.js";
 import { writeStorage, readStorage, loadUsersCacheForCurrentEdition } from "../state/store.js";
 
-// Édition au démarrage : ?edition=<id> dans l'URL, sinon la dernière consultée, sinon celle par défaut.
+// Édition au démarrage : ?edition=<id> dans l'URL, sinon la dernière consultée, sinon le festival par défaut choisi, sinon DEFAULT_EDITION_ID.
 export function resolveInitialEditionId() {
     let fromUrl = null;
     try {
         fromUrl = new URLSearchParams(window.location.search).get("edition");
     } catch { /* URL non lisible */ }
-    const candidates = [fromUrl, readStorage(STORAGE_KEYS.edition), DEFAULT_EDITION_ID];
+    const candidates = [
+        fromUrl,
+        readStorage(STORAGE_KEYS.edition),
+        readStorage(STORAGE_KEYS.defaultEdition),
+        DEFAULT_EDITION_ID
+    ];
     const valid = candidates.find(id => id && findEdition(id));
     return valid || EDITIONS[0]?.id;
 }

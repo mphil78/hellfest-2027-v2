@@ -206,6 +206,40 @@
     box-shadow: 0 0 0 1px var(--red-500);
 }
 
+.auth-hint-inline {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--zinc-500);
+}
+
+.auth-feedback {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.auth-feedback.is-error {
+    background-color: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: var(--red-300);
+}
+
+.auth-feedback.is-success {
+    background-color: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--emerald-300);
+}
+
+.auth-change-pwd-box {
+    border-top: 1px solid var(--zinc-800);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
 /* Modale commentaire / concert vu */
 .seen-check-card {
     display: flex;
