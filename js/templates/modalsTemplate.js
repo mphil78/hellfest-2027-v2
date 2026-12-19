@@ -244,6 +244,33 @@ export function getModalsHtml() {
             </div>
         </div>
 
+        <!-- MODALE MENU ACTIONS MOBILE -->
+        <div id="mobile-actions-modal" class="hidden modal-backdrop modal-backdrop--zoom">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3 class="font-metal modal-title">Menu</h3>
+                    <button id="close-mobile-actions-btn" type="button" class="modal-close-btn">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div class="print-options-list">
+                    <button type="button" id="mobile-menu-view-btn" class="print-select-option-btn">
+                        <span>Affichage</span>
+                        <span id="mobile-menu-view-label" class="auth-hint-inline">Cartes</span>
+                    </button>
+                    <button type="button" id="mobile-menu-print-btn" class="print-select-option-btn">
+                        <span>Imprimer / PDF</span>
+                        <span>🖨️</span>
+                    </button>
+                    <button type="button" id="mobile-menu-account-btn" class="print-select-option-btn">
+                        <span>Gestion du profil</span>
+                        <span>⚙️</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- MODALE ZOOM TUILE MOBILE (MODE TIMELINE / RUNNING ORDER) -->
         <div id="tile-zoom-modal" class="hidden modal-backdrop modal-backdrop--zoom">
             <div class="zoom-modal-shell">

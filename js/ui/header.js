@@ -87,8 +87,17 @@ export function initHeader({ onRenderLineup }) {
             timeline: "Vue Timeline / Running Order (cliquer pour Vue Épurée)",
             compact: "Vue Épurée globale (cliquer pour Vue Cartes)"
         };
+        const shortLabels = {
+            condensed: "Cartes",
+            timeline: "Timeline",
+            compact: "Vue Épurée"
+        };
         viewModeToggleBtn.title = titles[mode] || titles.condensed;
         viewModeToggleBtn.classList.toggle("is-active", mode !== "condensed");
+        const mobileMenuViewLabelEl = document.getElementById("mobile-menu-view-label");
+        if (mobileMenuViewLabelEl) {
+            mobileMenuViewLabelEl.textContent = shortLabels[mode] || shortLabels.condensed;
+        }
     }
 
     if (viewModeToggleBtn) {
@@ -101,6 +110,73 @@ export function initHeader({ onRenderLineup }) {
         });
     }
     applyViewModeButton();
+
+    const mobileActionsBtn = document.getElementById("mobile-actions-menu-btn");
+    const mobileActionsModal = document.getElementById("mobile-actions-modal");
+    const closeMobileActionsBtn = document.getElementById("close-mobile-actions-btn");
+    const mobileMenuViewBtn = document.getElementById("mobile-menu-view-btn");
+    const mobileMenuPrintBtn = document.getElementById("mobile-menu-print-btn");
+    const mobileMenuAccountBtn = document.getElementById("mobile-menu-account-btn");
+
+    const closeMobileActionsModal = () => mobileActionsModal?.classList.add("hidden");
+    if (mobileActionsBtn && mobileActionsModal) {
+        mobileActionsBtn.addEventListener("click", () => mobileActionsModal.classList.remove("hidden"));
+        if (closeMobileActionsBtn) closeMobileActionsBtn.addEventListener("click", closeMobileActionsModal);
+        mobileActionsModal.addEventListener("click", (e) => {
+            if (e.target === mobileActionsModal) closeMobileActionsModal();
+        });
+    }
+    if (mobileMenuViewBtn) {
+        mobileMenuViewBtn.addEventListener("click", () => {
+            closeMobileActionsModal();
+            viewModeToggleBtn?.click();
+        });
+    }
+    if (mobileMenuPrintBtn) {
+        mobileMenuPrintBtn.addEventListener("click", () => {
+            closeMobileActionsModal();
+            document.getElementById("open-print-btn")?.click();
+        });
+    }
+    if (mobileMenuAccountBtn) {
+        mobileMenuAccountBtn.addEventListener("click", () => {
+            closeMobileActionsModal();
+            document.getElementById("account-settings-btn")?.click();
+        });
+    }
+
+    const siteHeaderEl = document.querySelector(".site-header");
+    const headerInnerEl = document.querySelector(".header-inner");
+    const brandGroupEl = document.querySelector(".header-brand-group");
+    const actionsGroupEl = document.querySelector(".header-actions-group");
+
+    function syncHeaderMenuCollapse() {
+        if (!siteHeaderEl || !headerInnerEl || !brandGroupEl || !actionsGroupEl) return;
+        siteHeaderEl.classList.remove("is-actions-menu", "is-hide-countdown");
+
+        if (window.innerWidth < 640) {
+            siteHeaderEl.classList.add("is-actions-menu");
+            return;
+        }
+
+        const isWrapped = () =>
+            actionsGroupEl.getBoundingClientRect().top > brandGroupEl.getBoundingClientRect().top + 10;
+
+        if (isWrapped()) {
+            siteHeaderEl.classList.add("is-actions-menu");
+            if (isWrapped()) {
+                siteHeaderEl.classList.add("is-hide-countdown");
+            }
+        }
+    }
+
+    syncHeaderMenuCollapse();
+    if (typeof ResizeObserver !== "undefined" && headerInnerEl) {
+        const ro = new ResizeObserver(() => syncHeaderMenuCollapse());
+        ro.observe(headerInnerEl);
+    } else {
+        window.addEventListener("resize", syncHeaderMenuCollapse);
+    }
 
     // Bouton retour en haut
     if (scrollTopBtn) {
