@@ -255,10 +255,14 @@ export function getModalsHtml() {
                 </div>
 
                 <div class="print-options-list">
-                    <button type="button" id="mobile-menu-view-btn" class="print-select-option-btn">
-                        <span>Affichage</span>
-                        <span id="mobile-menu-view-label" class="auth-hint-inline">Cartes</span>
-                    </button>
+                    <div>
+                        <label for="mobile-menu-view-select" class="form-label">Affichage</label>
+                        <select id="mobile-menu-view-select" class="form-input">
+                            <option value="condensed">Cartes</option>
+                            <option value="timeline">Timeline / Running Order</option>
+                            <option value="compact">Vue Épurée</option>
+                        </select>
+                    </div>
                     <button type="button" id="mobile-menu-print-btn" class="print-select-option-btn">
                         <span>Imprimer / PDF</span>
                         <span>🖨️</span>

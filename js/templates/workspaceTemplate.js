@@ -99,8 +99,7 @@ export function getWorkspaceHtml() {
 
             <!-- Bandeau Horaires simulés -->
             <div id="estimated-schedule-banner" class="hidden estimated-banner">
-                <span>⏳</span>
-                <span><strong>Horaires simulés (non officiels)</strong> — en attente de la programmation complète.</span>
+                <span>Horaires simulés (non officiels)</span>
             </div>
 
             <!-- Bandeau Poubelle -->

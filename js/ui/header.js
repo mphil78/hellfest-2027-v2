@@ -87,16 +87,11 @@ export function initHeader({ onRenderLineup }) {
             timeline: "Vue Timeline / Running Order (cliquer pour Vue Épurée)",
             compact: "Vue Épurée globale (cliquer pour Vue Cartes)"
         };
-        const shortLabels = {
-            condensed: "Cartes",
-            timeline: "Timeline",
-            compact: "Vue Épurée"
-        };
         viewModeToggleBtn.title = titles[mode] || titles.condensed;
         viewModeToggleBtn.classList.toggle("is-active", mode !== "condensed");
-        const mobileMenuViewLabelEl = document.getElementById("mobile-menu-view-label");
-        if (mobileMenuViewLabelEl) {
-            mobileMenuViewLabelEl.textContent = shortLabels[mode] || shortLabels.condensed;
+        const mobileMenuViewSelectEl = document.getElementById("mobile-menu-view-select");
+        if (mobileMenuViewSelectEl) {
+            mobileMenuViewSelectEl.value = mode;
         }
     }
 
@@ -114,22 +109,27 @@ export function initHeader({ onRenderLineup }) {
     const mobileActionsBtn = document.getElementById("mobile-actions-menu-btn");
     const mobileActionsModal = document.getElementById("mobile-actions-modal");
     const closeMobileActionsBtn = document.getElementById("close-mobile-actions-btn");
-    const mobileMenuViewBtn = document.getElementById("mobile-menu-view-btn");
+    const mobileMenuViewSelectEl = document.getElementById("mobile-menu-view-select");
     const mobileMenuPrintBtn = document.getElementById("mobile-menu-print-btn");
     const mobileMenuAccountBtn = document.getElementById("mobile-menu-account-btn");
 
     const closeMobileActionsModal = () => mobileActionsModal?.classList.add("hidden");
     if (mobileActionsBtn && mobileActionsModal) {
-        mobileActionsBtn.addEventListener("click", () => mobileActionsModal.classList.remove("hidden"));
+        mobileActionsBtn.addEventListener("click", () => {
+            if (mobileMenuViewSelectEl) mobileMenuViewSelectEl.value = state.viewMode;
+            mobileActionsModal.classList.remove("hidden");
+        });
         if (closeMobileActionsBtn) closeMobileActionsBtn.addEventListener("click", closeMobileActionsModal);
         mobileActionsModal.addEventListener("click", (e) => {
             if (e.target === mobileActionsModal) closeMobileActionsModal();
         });
     }
-    if (mobileMenuViewBtn) {
-        mobileMenuViewBtn.addEventListener("click", () => {
-            closeMobileActionsModal();
-            viewModeToggleBtn?.click();
+    if (mobileMenuViewSelectEl) {
+        mobileMenuViewSelectEl.addEventListener("change", (e) => {
+            state.viewMode = e.target.value;
+            saveViewMode(state.viewMode);
+            applyViewModeButton();
+            onRenderLineup();
         });
     }
     if (mobileMenuPrintBtn) {
@@ -160,7 +160,7 @@ export function initHeader({ onRenderLineup }) {
         }
 
         const isWrapped = () =>
-            actionsGroupEl.getBoundingClientRect().top > brandGroupEl.getBoundingClientRect().top + 10;
+            actionsGroupEl.getBoundingClientRect().top >= brandGroupEl.getBoundingClientRect().bottom - 4;
 
         if (isWrapped()) {
             siteHeaderEl.classList.add("is-actions-menu");
