@@ -2,8 +2,7 @@
 
 /* En-tête principal */
 .site-header {
-    --header-control-h: 34px;
-    border-bottom: 1px solid color-mix(in srgb, var(--zinc-800) 85%, transparent);
+    --header-control-h: 30px;
     background-color: color-mix(in srgb, var(--zinc-950) 95%, transparent);
     backdrop-filter: blur(12px);
 }
@@ -11,19 +10,20 @@
 .header-inner {
     width: 100%;
     margin: 0 auto;
-    padding: 6px 8px;
+    padding: 8px 8px 2px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    row-gap: 12px;
+    column-gap: 4px;
 }
 
 .header-brand-group {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 6px;
+    gap: 5px;
     flex: 1 1 auto;
     min-width: 0;
 }
@@ -33,6 +33,7 @@
     align-items: center;
     justify-content: flex-start;
     flex-shrink: 0;
+    margin-right: auto;
 }
 
 .header-logo-wrap {
@@ -45,8 +46,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 90px;
-    height: 34px;
+    width: 74px;
+    height: 32px;
     flex-shrink: 0;
 }
 
@@ -91,6 +92,10 @@
     .header-brand-group {
         flex: 0 1 auto;
         gap: 10px;
+    }
+
+    .header-logo-slot {
+        margin-right: 0;
     }
 
     .header-logo-link {
@@ -315,7 +320,7 @@
 /* Grille principale par jour et colonnes de scènes */
 .lineup-container {
     width: 100%;
-    padding: 10px 8px;
+    padding: 2px 8px 10px;
     display: flex;
     flex-direction: column;
     gap: 24px;
