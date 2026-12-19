@@ -82,7 +82,13 @@ export function applyEditionBranding() {
 
     // Compteur total & modale profil
     const totalCountEl = document.getElementById("total-count");
-    if (totalCountEl) totalCountEl.textContent = String(getLineup().length);
+    const totalLen = getLineup().length;
+    if (totalCountEl) totalCountEl.textContent = String(totalLen);
+    const mobileFilterRatioEl = document.getElementById("mobile-filter-ratio");
+    const visibleCountEl = document.getElementById("visible-count");
+    if (mobileFilterRatioEl) {
+        mobileFilterRatioEl.textContent = `${visibleCountEl?.textContent || totalLen}/${totalLen}`;
+    }
 
     const userModalTitleEl = document.getElementById("user-modal-title");
     if (userModalTitleEl) {

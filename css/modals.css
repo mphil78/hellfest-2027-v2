@@ -386,9 +386,10 @@
 
 .print-toolbar-controls {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
+    width: 100%;
 }
 
 .print-title-wrap {
@@ -458,17 +459,19 @@
 }
 
 .print-select {
+    flex: 1 1 0%;
+    min-width: 0;
     height: 28px;
     background-color: var(--zinc-900);
     border: 1px solid var(--zinc-700);
     border-radius: 8px;
-    padding: 0 7px;
-    font-size: 11px;
+    padding: 0 4px;
+    font-size: 10.5px;
     font-weight: 600;
     color: var(--zinc-200);
     outline: none;
     cursor: pointer;
-    max-width: 100%;
+    text-overflow: ellipsis;
 }
 
 .print-select:focus {
@@ -482,18 +485,19 @@
 
 .print-options-dropdown {
     position: relative;
+    flex: 0 0 auto;
 }
 
 .print-options-toggle-btn {
     height: 28px;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 0 8px;
+    gap: 3px;
+    padding: 0 6px;
     border-radius: 8px;
     background-color: var(--zinc-900);
     border: 1px solid var(--zinc-700);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--zinc-200);
     white-space: nowrap;
@@ -599,6 +603,22 @@
         display: none;
     }
 
+    .print-toolbar-controls {
+        gap: 6px;
+    }
+
+    .print-select {
+        flex: 0 1 auto;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .print-options-toggle-btn {
+        padding: 0 8px;
+        gap: 5px;
+        font-size: 11px;
+    }
+
     .print-preview-area {
         padding: 24px;
     }
@@ -617,5 +637,6 @@
 
     .print-toolbar-controls {
         order: 1;
+        width: auto;
     }
 }

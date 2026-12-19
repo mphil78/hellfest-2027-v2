@@ -113,9 +113,38 @@
     height: var(--header-control-h);
 }
 
+.header-icon-plain {
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--zinc-700) 65%, transparent);
+    color: var(--zinc-200);
+    box-shadow: none;
+}
+
+.header-icon-plain:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--zinc-800) 70%, transparent);
+    border-color: var(--zinc-500);
+    color: #ffffff;
+}
+
+.header-icon-plain.is-active {
+    background-color: transparent;
+    border-color: var(--red-500);
+    color: var(--red-400);
+}
+
 .mobile-filters-btn {
     height: var(--header-control-h);
-    padding: 0 12px;
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 11px;
+}
+
+.mobile-filter-ratio {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--zinc-300);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .mobile-filters-icon {
@@ -265,12 +294,12 @@
     height: var(--header-control-h);
     flex: 1 1 0%;
     min-width: 0;
-    max-width: 9.5rem;
+    max-width: 8.5rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 0 8px;
+    gap: 4px;
+    padding: 0 6px;
     border-radius: 8px;
     background-color: var(--zinc-900);
     border: 1px solid color-mix(in srgb, var(--zinc-700) 85%, transparent);
@@ -338,7 +367,7 @@
     border: 1px solid var(--zinc-800);
     border-radius: 8px;
     padding: 0 6px;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -403,6 +432,7 @@
     }
 
     .group-counter-box {
+        display: flex;
         width: 96px;
         padding: 0 10px;
     }

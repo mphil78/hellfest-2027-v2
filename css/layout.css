@@ -11,19 +11,19 @@
 .header-inner {
     width: 100%;
     margin: 0 auto;
-    padding: 8px;
+    padding: 6px 8px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
 }
 
 .header-brand-group {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
     flex: 1 1 auto;
     min-width: 0;
 }
@@ -45,8 +45,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 108px;
-    height: 40px;
+    width: 90px;
+    height: 34px;
     flex-shrink: 0;
 }
 
@@ -75,7 +75,7 @@
     align-items: center;
     justify-content: flex-end;
     flex: 0 0 auto;
-    gap: 6px;
+    gap: 4px;
 }
 
 @media (min-width: 640px) {

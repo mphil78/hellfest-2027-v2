@@ -430,6 +430,8 @@ export function renderLineup() {
     const filtered = filterLineupBands();
 
     if (visibleCountEl) visibleCountEl.textContent = filtered.length;
+    const mobileFilterRatioEl = document.getElementById("mobile-filter-ratio");
+    if (mobileFilterRatioEl) mobileFilterRatioEl.textContent = `${filtered.length}/${getLineup().length}`;
     if (applyMobileFiltersBtn) {
         applyMobileFiltersBtn.textContent = `Voir les ${filtered.length} groupe${filtered.length > 1 ? "s" : ""}`;
     }

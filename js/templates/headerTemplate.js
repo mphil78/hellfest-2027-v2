@@ -72,6 +72,7 @@ export function getHeaderHtml() {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                     </svg>
                     <span>Filtres</span>
+                    <span id="mobile-filter-ratio" class="mobile-filter-ratio">0/0</span>
                     <span id="mobile-active-filters-badge" class="hidden filter-count-badge">0</span>
                 </button>
             </div>
@@ -90,7 +91,7 @@ export function getHeaderHtml() {
                     type="button"
                     id="view-mode-toggle"
                     title="Changer le mode d'affichage (Cartes / Timeline / Épuré)"
-                    class="icon-square-btn view-mode-btn"
+                    class="icon-square-btn header-icon-plain view-mode-btn"
                 >
                     <svg id="view-mode-icon-cards" class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
                     <svg id="view-mode-icon-timeline" class="icon-md hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10h6m-6 0H3m12 0V7m0 10h6M9 7h6M9 7H3m12 0h6"></path></svg>
@@ -102,7 +103,7 @@ export function getHeaderHtml() {
                     type="button"
                     title="Imprimer / Enregistrer en PDF"
                     aria-label="Imprimer / Enregistrer en PDF"
-                    class="btn btn-primary header-pdf-btn"
+                    class="icon-square-btn header-icon-plain header-pdf-btn"
                 >
                     <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 </button>
@@ -112,7 +113,7 @@ export function getHeaderHtml() {
                     type="button"
                     title="Gestion du profil et du mot de passe"
                     aria-label="Gestion du profil et du mot de passe"
-                    class="icon-square-btn view-mode-btn"
+                    class="icon-square-btn header-icon-plain view-mode-btn"
                 >
                     <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 </button>
