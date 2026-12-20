@@ -5,12 +5,14 @@ export const STORAGE_PREFIX = "festival-planner";
 export const STORAGE_KEYS = {
     currentUser: `${STORAGE_PREFIX}:current-user`,
     userSession: `${STORAGE_PREFIX}:user-session`,
+    accountsCache: `${STORAGE_PREFIX}:accounts-cache`,
     viewMode: `${STORAGE_PREFIX}:view-mode`,
     edition: `${STORAGE_PREFIX}:edition`,
     defaultEdition: `${STORAGE_PREFIX}:default-edition`,
     usersCache: (editionId) => `${STORAGE_PREFIX}:${editionId}:users-cache`
 };
 
+export const GLOBAL_ACCOUNTS_APP_ID = "festivall-accounts";
 export const SESSION_DURATION_MS = 5 * 24 * 60 * 60 * 1000;
 
 // Anciennes clés (version mono-festival) relues une fois pour ne rien perdre lors de la migration.

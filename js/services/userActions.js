@@ -3,10 +3,11 @@ import {
     saveUserSession,
     clearUserSession,
     createEmptyUserRecord,
+    createEmptyAccountRecord,
     ensureCurrentUserRecord,
     notifyUiUpdate
 } from "../state/store.js";
-import { saveCurrentUserData } from "./firebaseSync.js";
+import { saveCurrentUserData, saveCurrentUserAccount } from "./firebaseSync.js";
 import { geocodeAddress } from "./routeService.js";
 import { getUserDocId, hashPassword } from "../utils/helpers.js";
 
@@ -22,34 +23,51 @@ export async function selectUserProfile(rawNickname, rawPassword = "") {
     }
 
     const docId = getUserDocId(cleanName);
-    const existing = state.allUsersData[docId];
+    const existingAccount = state.accountsData[docId];
+    const existingEditionUser = state.allUsersData[docId];
     const enteredPassword = String(rawPassword ?? "");
     const candidatePassword = enteredPassword !== "" ? enteredPassword : cleanName;
     const candidateHash = await hashPassword(candidatePassword);
 
-    if (existing) {
-        const expectedHash = existing.passwordHash || await hashPassword(existing.nickname || cleanName);
+    const displayName = existingAccount?.nickname || existingEditionUser?.nickname || cleanName;
+    const storedHash = existingAccount?.passwordHash || existingEditionUser?.passwordHash || "";
+
+    if (existingAccount || existingEditionUser) {
+        const expectedHash = storedHash || await hashPassword(displayName);
         if (candidateHash !== expectedHash) {
             return { ok: false, error: "Mot de passe incorrect (par défaut : le pseudo)." };
         }
-        state.currentUser = existing.nickname || cleanName;
-        if (!existing.passwordHash) {
-            existing.passwordHash = expectedHash;
-            saveUserSession(state.currentUser);
-            updateCurrentUserHeaderLabel(state.currentUser);
-            await saveCurrentUserData();
+        state.currentUser = displayName;
+        if (!existingAccount || !existingAccount.passwordHash) {
+            const migratedAccount = existingAccount
+                ? { ...existingAccount }
+                : createEmptyAccountRecord(displayName);
+            migratedAccount.passwordHash = expectedHash;
+            if (!migratedAccount.homeLocation && existingEditionUser?.homeLocation) {
+                migratedAccount.homeLocation = existingEditionUser.homeLocation;
+            }
+            state.accountsData[docId] = migratedAccount;
+            saveUserSession(displayName);
+            updateCurrentUserHeaderLabel(displayName);
+            await saveCurrentUserAccount();
         } else {
-            saveUserSession(state.currentUser);
-            updateCurrentUserHeaderLabel(state.currentUser);
+            saveUserSession(displayName);
+            updateCurrentUserHeaderLabel(displayName);
+        }
+
+        if (!existingEditionUser) {
+            state.allUsersData[docId] = createEmptyUserRecord(displayName);
+            await saveCurrentUserData();
         }
     } else {
         state.currentUser = cleanName;
-        const record = createEmptyUserRecord(cleanName);
-        record.passwordHash = candidateHash;
-        state.allUsersData[docId] = record;
+        const accountRecord = createEmptyAccountRecord(cleanName);
+        accountRecord.passwordHash = candidateHash;
+        state.accountsData[docId] = accountRecord;
+        state.allUsersData[docId] = createEmptyUserRecord(cleanName);
         saveUserSession(cleanName);
         updateCurrentUserHeaderLabel(cleanName);
-        await saveCurrentUserData();
+        await Promise.all([saveCurrentUserAccount(), saveCurrentUserData()]);
     }
 
     notifyUiUpdate();
@@ -66,8 +84,11 @@ export async function changeCurrentUserPassword(currentPassword, newPassword) {
     }
 
     const docId = getUserDocId(state.currentUser);
-    const userRecord = state.allUsersData[docId] || createEmptyUserRecord(state.currentUser);
-    const expectedHash = userRecord.passwordHash || await hashPassword(userRecord.nickname || state.currentUser);
+    const accountRecord = state.accountsData[docId] || createEmptyAccountRecord(state.currentUser);
+    const editionRecord = state.allUsersData[docId];
+    const expectedHash = accountRecord.passwordHash
+        || editionRecord?.passwordHash
+        || await hashPassword(accountRecord.nickname || state.currentUser);
     const enteredCurrent = String(currentPassword ?? "") !== "" ? String(currentPassword) : state.currentUser;
     const enteredHash = await hashPassword(enteredCurrent);
 
@@ -75,10 +96,10 @@ export async function changeCurrentUserPassword(currentPassword, newPassword) {
         return { ok: false, error: "Mot de passe actuel incorrect." };
     }
 
-    userRecord.passwordHash = await hashPassword(nextPwd);
-    state.allUsersData[docId] = userRecord;
+    accountRecord.passwordHash = await hashPassword(nextPwd);
+    state.accountsData[docId] = accountRecord;
     saveUserSession(state.currentUser);
-    await saveCurrentUserData();
+    await saveCurrentUserAccount();
     return { ok: true };
 }
 
@@ -94,12 +115,12 @@ export async function updateCurrentUserAddress(rawAddress) {
     }
     const cleanAddr = String(rawAddress || "").trim();
     const docId = getUserDocId(state.currentUser);
-    const userRecord = state.allUsersData[docId] || createEmptyUserRecord(state.currentUser);
+    const accountRecord = state.accountsData[docId] || createEmptyAccountRecord(state.currentUser);
 
     if (!cleanAddr) {
-        userRecord.homeLocation = null;
-        state.allUsersData[docId] = userRecord;
-        await saveCurrentUserData();
+        accountRecord.homeLocation = null;
+        state.accountsData[docId] = accountRecord;
+        await saveCurrentUserAccount();
         notifyUiUpdate();
         return { ok: true, homeLocation: null };
     }
@@ -109,9 +130,9 @@ export async function updateCurrentUserAddress(rawAddress) {
         return { ok: false, error: "Adresse introuvable. Essaie avec une ville ou une adresse plus précise." };
     }
 
-    userRecord.homeLocation = geocoded;
-    state.allUsersData[docId] = userRecord;
-    await saveCurrentUserData();
+    accountRecord.homeLocation = geocoded;
+    state.accountsData[docId] = accountRecord;
+    await saveCurrentUserAccount();
     notifyUiUpdate();
     return { ok: true, homeLocation: geocoded };
 }

@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from "../config/uiConstants.js";
 import { getEditionId, getLineup } from "../state/edition.js";
-import { state, ensureCurrentUserRecord, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
+import { state, ensureCurrentUserRecord, getCurrentUserAccount, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
 import { saveCurrentUserData } from "../services/firebaseSync.js";
 import {
     selectUserProfile,
@@ -33,7 +33,14 @@ export function renderExistingUsersInModal() {
     const existingUsersListEl = document.getElementById("existing-users-list");
     if (!existingUsersSectionEl || !existingUsersListEl) return;
 
-    const users = Object.values(state.allUsersData);
+    const mergedUsers = new Map();
+    Object.values(state.accountsData || {}).forEach(acc => {
+        if (acc?.nickname) mergedUsers.set(getUserDocId(acc.nickname), { nickname: acc.nickname, runningOrder: {} });
+    });
+    Object.values(state.allUsersData || {}).forEach(u => {
+        if (u?.nickname) mergedUsers.set(getUserDocId(u.nickname), u);
+    });
+    const users = Array.from(mergedUsers.values());
     if (users.length === 0) {
         existingUsersSectionEl.classList.add("hidden");
         return;
@@ -114,8 +121,10 @@ export function openAccountModal() {
     if (!accountModalEl) return;
 
     const isLoggedIn = Boolean(state.currentUser);
+    const myAccount = getCurrentUserAccount();
     const myDocId = isLoggedIn ? getUserDocId(state.currentUser) : null;
-    const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
+    const myEditionUser = myDocId ? state.allUsersData[myDocId] : null;
+    const homeAddress = myAccount?.homeLocation?.address || myEditionUser?.homeLocation?.address || "";
     if (subtitleEl) {
         subtitleEl.textContent = isLoggedIn
             ? `Connecté en tant que ${state.currentUser} (session 5 jours).`
@@ -127,7 +136,7 @@ export function openAccountModal() {
     if (loggedOutBoxEl) loggedOutBoxEl.classList.toggle("hidden", isLoggedIn);
     if (addressSectionEl) addressSectionEl.classList.toggle("hidden", !isLoggedIn);
     if (changePwdSectionEl) changePwdSectionEl.classList.toggle("hidden", !isLoggedIn);
-    if (addressInputEl) addressInputEl.value = myUserObj?.homeLocation?.address || "";
+    if (addressInputEl) addressInputEl.value = homeAddress;
     setAuthFeedback(addressMsgEl, "", false);
     if (currentPwdInputEl) currentPwdInputEl.value = "";
     if (newPwdInputEl) newPwdInputEl.value = "";

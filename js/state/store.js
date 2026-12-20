@@ -29,6 +29,15 @@ export function removeStorage(key) {
     } catch { /* stockage indisponible */ }
 }
 
+function loadAccountsCache() {
+    const raw = readStorage(STORAGE_KEYS.accountsCache);
+    try {
+        return raw ? JSON.parse(raw) : {};
+    } catch {
+        return {};
+    }
+}
+
 function loadActiveUserSession() {
     const raw = readStorage(STORAGE_KEYS.userSession);
     if (!raw) return null;
@@ -60,6 +69,7 @@ export const state = {
     viewMode: loadSavedViewMode(),
     currentUser: loadActiveUserSession(),
     firebaseReady: false,
+    accountsData: loadAccountsCache(),
     allUsersData: {}
 };
 
@@ -75,11 +85,17 @@ export const printState = {
     useColors: true
 };
 
-export function createEmptyUserRecord(nickname) {
+export function createEmptyAccountRecord(nickname) {
     return {
         nickname,
         passwordHash: "",
-        homeLocation: null,
+        homeLocation: null
+    };
+}
+
+export function createEmptyUserRecord(nickname) {
+    return {
+        nickname,
         ratings: {},
         runningOrder: {},
         hiddenBands: {},
@@ -87,6 +103,16 @@ export function createEmptyUserRecord(nickname) {
         seen: {},
         comments: {}
     };
+}
+
+export function persistAccountsCache() {
+    writeStorage(STORAGE_KEYS.accountsCache, JSON.stringify(state.accountsData));
+}
+
+export function getCurrentUserAccount() {
+    if (!state.currentUser) return null;
+    const docId = getUserDocId(state.currentUser);
+    return state.accountsData[docId] || null;
 }
 
 export function saveUserSession(nickname) {

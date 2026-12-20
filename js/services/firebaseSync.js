@@ -1,5 +1,13 @@
 import { firebaseConfig } from "../config/firebase.js";
-import { state, persistUsersCache, notifyUiUpdate, createEmptyUserRecord } from "../state/store.js";
+import { GLOBAL_ACCOUNTS_APP_ID } from "../config/uiConstants.js";
+import {
+    state,
+    persistUsersCache,
+    persistAccountsCache,
+    notifyUiUpdate,
+    createEmptyUserRecord,
+    createEmptyAccountRecord
+} from "../state/store.js";
 import { getEditionConfig } from "../state/edition.js";
 import { getUserDocId } from "../utils/helpers.js";
 
@@ -11,6 +19,7 @@ let sdkPromise = null;
 
 let authUser = null;
 let unsubscribeSnapshot = null;
+let unsubscribeAccounts = null;
 let subscribedAppId = null;
 let initStarted = false;
 let initialSettled = false;
@@ -44,6 +53,10 @@ function usersCollectionPath(appId) {
     return ["artifacts", appId, "public", "data", "festivaliers"];
 }
 
+function accountsCollectionPath() {
+    return ["artifacts", GLOBAL_ACCOUNTS_APP_ID, "public", "data", "users"];
+}
+
 function settleInitialSync() {
     if (initialSettled) return;
     initialSettled = true;
@@ -71,6 +84,24 @@ export function setSyncBadge(status, title) {
     }
 }
 
+function subscribeToGlobalAccounts() {
+    if (!authUser || !firestoreMod || !dbInstance) return;
+    if (unsubscribeAccounts) return;
+
+    const colRef = firestoreMod.collection(dbInstance, ...accountsCollectionPath());
+    unsubscribeAccounts = firestoreMod.onSnapshot(colRef, (snapshot) => {
+        const updatedAccounts = {};
+        snapshot.forEach((docSnap) => {
+            updatedAccounts[docSnap.id] = docSnap.data();
+        });
+        state.accountsData = updatedAccounts;
+        persistAccountsCache();
+        notifyUiUpdate();
+    }, (error) => {
+        console.error("Erreur écoute comptes globaux:", error);
+    });
+}
+
 function subscribeToCurrentEdition() {
     if (!authUser || !firestoreMod || !dbInstance) return;
     const appId = getFirestoreAppId();
@@ -92,6 +123,35 @@ function subscribeToCurrentEdition() {
         });
         state.allUsersData = updatedMap;
         persistUsersCache();
+
+        if (state.currentUser) {
+            const myDocId = getUserDocId(state.currentUser);
+            const editionUser = updatedMap[myDocId];
+            if (editionUser && (editionUser.homeLocation || editionUser.passwordHash)) {
+                const globalAcc = state.accountsData[myDocId];
+                let needAccountSave = false;
+                const nextAcc = globalAcc
+                    ? { ...globalAcc }
+                    : createEmptyAccountRecord(editionUser.nickname || state.currentUser);
+                if (editionUser.homeLocation && !nextAcc.homeLocation) {
+                    nextAcc.homeLocation = editionUser.homeLocation;
+                    needAccountSave = true;
+                }
+                if (editionUser.passwordHash && !nextAcc.passwordHash) {
+                    nextAcc.passwordHash = editionUser.passwordHash;
+                    needAccountSave = true;
+                }
+                if (needAccountSave || !globalAcc) {
+                    state.accountsData[myDocId] = nextAcc;
+                    saveCurrentUserAccount();
+                }
+                delete editionUser.homeLocation;
+                delete editionUser.passwordHash;
+                persistUsersCache();
+                saveCurrentUserData();
+            }
+        }
+
         setSyncBadge("live", "Synchronisé en temps réel avec la bande");
         if (!initialSettled && hooks.onSyncStep) {
             hooks.onSyncStep("Profils synchronisés • Ouverture du Line-Up…");
@@ -128,8 +188,6 @@ export async function saveCurrentUserData() {
         const ref = firestoreMod.doc(dbInstance, ...usersCollectionPath(appId), docId);
         await firestoreMod.setDoc(ref, {
             nickname: userPayload.nickname,
-            passwordHash: userPayload.passwordHash || "",
-            homeLocation: userPayload.homeLocation || null,
             ratings: userPayload.ratings || {},
             runningOrder: userPayload.runningOrder || {},
             hiddenBands: userPayload.hiddenBands || {},
@@ -140,6 +198,26 @@ export async function saveCurrentUserData() {
         });
     } catch (err) {
         console.error("Erreur sauvegarde Firestore:", err);
+    }
+}
+
+export async function saveCurrentUserAccount() {
+    if (!state.currentUser) return;
+    persistAccountsCache();
+    if (!state.firebaseReady || !authInstance?.currentUser || !dbInstance || !firestoreMod) return;
+
+    const docId = getUserDocId(state.currentUser);
+    const accountPayload = state.accountsData[docId] || createEmptyAccountRecord(state.currentUser);
+    try {
+        const ref = firestoreMod.doc(dbInstance, ...accountsCollectionPath(), docId);
+        await firestoreMod.setDoc(ref, {
+            nickname: accountPayload.nickname,
+            passwordHash: accountPayload.passwordHash || "",
+            homeLocation: accountPayload.homeLocation || null,
+            updatedAt: Date.now()
+        });
+    } catch (err) {
+        console.error("Erreur sauvegarde compte global Firestore:", err);
     }
 }
 
@@ -185,6 +263,7 @@ export async function initFirebaseSync(options = {}) {
         if (!initialSettled && hooks.onSyncStep) {
             hooks.onSyncStep("Synchronisation des Running Orders…");
         }
+        if (isFirstAuth || !unsubscribeAccounts) subscribeToGlobalAccounts();
         if (isFirstAuth || !unsubscribeSnapshot) subscribeToCurrentEdition();
     });
 }
