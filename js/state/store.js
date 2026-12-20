@@ -79,6 +79,7 @@ export function createEmptyUserRecord(nickname) {
     return {
         nickname,
         passwordHash: "",
+        homeLocation: null,
         ratings: {},
         runningOrder: {},
         hiddenBands: {},

@@ -48,15 +48,14 @@ export function applyEditionBranding() {
     const editionTitle = getEditionTitle();
     document.title = `${editionTitle} • Festiv'All`;
 
-    // Header : logo du festival actif + année en bas à droite (sans bordure)
-    const logoLinkEl = document.getElementById("header-logo-link");
+    // Header : logo du festival actif (clic -> modale festival & itinéraire) + année en bas à droite
+    const logoBtnEl = document.getElementById("header-logo-btn");
     const logoImgEl = document.getElementById("header-logo-img");
     const headerYearBadgeEl = document.getElementById("header-year-badge");
 
-    if (logoLinkEl) {
-        logoLinkEl.href = cfg.links?.official || "#";
-        logoLinkEl.title = `Site officiel ${cfg.name || editionTitle}`;
-        logoLinkEl.style.display = cfg.assets?.logo ? "" : "none";
+    if (logoBtnEl) {
+        logoBtnEl.title = `${cfg.name || editionTitle} — Changer de festival & Itinéraire`;
+        logoBtnEl.style.display = cfg.assets?.logo ? "" : "none";
     }
     if (logoImgEl && cfg.assets?.logo) {
         delete logoImgEl.dataset.triedDirect;
@@ -65,11 +64,28 @@ export function applyEditionBranding() {
             if (!logoImgEl.dataset.triedDirect && cfg.assets?.logoFallback) {
                 logoImgEl.dataset.triedDirect = "1";
                 logoImgEl.src = cfg.assets.logoFallback;
-            } else if (logoLinkEl) {
-                logoLinkEl.style.display = "none";
+            } else if (logoBtnEl) {
+                logoBtnEl.style.display = "none";
             }
         };
         logoImgEl.src = cfg.assets.logo;
+    }
+
+    const festivalModalAddrEl = document.getElementById("festival-modal-address");
+    if (festivalModalAddrEl) {
+        festivalModalAddrEl.textContent = cfg.location?.address || cfg.subtitle || "";
+    }
+    const festivalOfficialLinkEl = document.getElementById("festival-official-link");
+    if (festivalOfficialLinkEl) {
+        const href = cfg.links?.official || cfg.links?.lineup || "";
+        const label = cfg.links?.officialLabel || href.replace(/^https?:\/\//, "");
+        if (href) {
+            festivalOfficialLinkEl.href = href;
+            festivalOfficialLinkEl.textContent = `Site officiel ${label} ↗`;
+            festivalOfficialLinkEl.classList.remove("hidden");
+        } else {
+            festivalOfficialLinkEl.classList.add("hidden");
+        }
     }
     if (headerYearBadgeEl) {
         headerYearBadgeEl.textContent = cfg.year ? String(cfg.year) : "";
@@ -188,8 +204,33 @@ export function renderEditionSelector() {
     }
 }
 
+export function isFestivalModalOpen() {
+    const modalEl = document.getElementById("festival-modal");
+    return Boolean(modalEl && !modalEl.classList.contains("hidden"));
+}
+
+export function openFestivalModal() {
+    document.getElementById("festival-modal")?.classList.remove("hidden");
+}
+
+export function closeFestivalModal() {
+    document.getElementById("festival-modal")?.classList.add("hidden");
+}
+
 export function initEditionSelectorEvents({ onEditionChanged }) {
     editionChangedCallback = onEditionChanged || null;
+
+    const logoBtnEl = document.getElementById("header-logo-btn");
+    const festivalModalEl = document.getElementById("festival-modal");
+    const closeFestivalModalBtn = document.getElementById("close-festival-modal-btn");
+
+    if (logoBtnEl) logoBtnEl.addEventListener("click", openFestivalModal);
+    if (closeFestivalModalBtn) closeFestivalModalBtn.addEventListener("click", closeFestivalModal);
+    if (festivalModalEl) {
+        festivalModalEl.addEventListener("click", (e) => {
+            if (e.target === festivalModalEl) closeFestivalModal();
+        });
+    }
 
     const festivalSelectEl = document.getElementById("festival-select");
     if (festivalSelectEl) {

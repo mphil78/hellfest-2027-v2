@@ -10,6 +10,11 @@ export const FESTIVAL_CONFIG = {
     theme: "welovegreen",
     themeColor: "#22202F",
     subtitle: "Bois de Vincennes • Running Order",
+    location: {
+        address: "Plaine de la Belle Étoile, Bois de Vincennes, 75012 Paris",
+        lat: 48.8315,
+        lng: 2.4395
+    },
     startDate: "2027-06-04T17:00:00+02:00",
     scheduleEstimated: true,
     dayRolloverHour: 6,

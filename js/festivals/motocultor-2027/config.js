@@ -10,6 +10,11 @@ export const FESTIVAL_CONFIG = {
     theme: "motocultor",
     themeColor: "#0c0a09",
     subtitle: "Carhaix • Running Order",
+    location: {
+        address: "Site de Kerampuilh, 29270 Carhaix-Plouguer",
+        lat: 48.2733,
+        lng: -3.5758
+    },
     startDate: "2027-08-19T15:30:00+02:00",
     scheduleEstimated: true,
     dayRolloverHour: 6,

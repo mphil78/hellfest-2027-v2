@@ -129,6 +129,7 @@ export async function saveCurrentUserData() {
         await firestoreMod.setDoc(ref, {
             nickname: userPayload.nickname,
             passwordHash: userPayload.passwordHash || "",
+            homeLocation: userPayload.homeLocation || null,
             ratings: userPayload.ratings || {},
             runningOrder: userPayload.runningOrder || {},
             hiddenBands: userPayload.hiddenBands || {},

@@ -7,6 +7,7 @@ import {
     notifyUiUpdate
 } from "../state/store.js";
 import { saveCurrentUserData } from "./firebaseSync.js";
+import { geocodeAddress } from "./routeService.js";
 import { getUserDocId, hashPassword } from "../utils/helpers.js";
 
 function updateCurrentUserHeaderLabel(labelText) {
@@ -85,6 +86,34 @@ export function logoutUserProfile() {
     clearUserSession();
     updateCurrentUserHeaderLabel("Connexion");
     notifyUiUpdate();
+}
+
+export async function updateCurrentUserAddress(rawAddress) {
+    if (!state.currentUser) {
+        return { ok: false, error: "Aucun profil connecté." };
+    }
+    const cleanAddr = String(rawAddress || "").trim();
+    const docId = getUserDocId(state.currentUser);
+    const userRecord = state.allUsersData[docId] || createEmptyUserRecord(state.currentUser);
+
+    if (!cleanAddr) {
+        userRecord.homeLocation = null;
+        state.allUsersData[docId] = userRecord;
+        await saveCurrentUserData();
+        notifyUiUpdate();
+        return { ok: true, homeLocation: null };
+    }
+
+    const geocoded = await geocodeAddress(cleanAddr);
+    if (!geocoded) {
+        return { ok: false, error: "Adresse introuvable. Essaie avec une ville ou une adresse plus précise." };
+    }
+
+    userRecord.homeLocation = geocoded;
+    state.allUsersData[docId] = userRecord;
+    await saveCurrentUserData();
+    notifyUiUpdate();
+    return { ok: true, homeLocation: geocoded };
 }
 
 export async function handleToggleHeart(bandKey, color) {

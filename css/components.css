@@ -1057,3 +1057,23 @@
     color: #ffffff;
     box-shadow: 0 4px 12px color-mix(in srgb, var(--red-950) 45%, transparent);
 }
+
+.festival-route-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.festival-route-btn {
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+.festival-route-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--zinc-400);
+    text-align: center;
+    line-height: 1.3;
+}

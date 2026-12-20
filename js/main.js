@@ -6,6 +6,8 @@ import { initSplash, setSplashStatus, hideSplash } from "./ui/splash.js";
 import {
     applyEditionBranding,
     renderEditionSelector,
+    isFestivalModalOpen,
+    closeFestivalModal,
     initEditionSelectorEvents
 } from "./ui/editionSwitcher.js";
 import { initPwa } from "./ui/pwa.js";
@@ -14,6 +16,7 @@ import {
     renderDayFilters,
     renderRoFilters,
     renderStageFilters,
+    renderFestivalRouteWidget,
     initFiltersEvents
 } from "./ui/filters.js";
 import {
@@ -43,6 +46,7 @@ function updateUI() {
     renderDayFilters();
     renderRoFilters();
     renderStageFilters();
+    renderFestivalRouteWidget();
     renderLineup();
     if (isPrintModalOpen()) {
         renderPrintOutput();
@@ -72,7 +76,9 @@ async function bootstrapApp() {
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
-        if (isAccountModalOpen()) {
+        if (isFestivalModalOpen()) {
+            closeFestivalModal();
+        } else if (isAccountModalOpen()) {
             closeAccountModal();
         } else if (isCommentModalOpen()) {
             closeCommentModal();

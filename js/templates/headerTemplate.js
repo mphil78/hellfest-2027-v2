@@ -5,9 +5,9 @@ export function getHeaderHtml() {
             <div class="header-brand-group">
                 <div class="header-logo-slot">
                     <div class="header-logo-wrap">
-                        <a id="header-logo-link" href="#" target="_blank" rel="noopener noreferrer" class="header-logo-link">
+                        <button id="header-logo-btn" type="button" title="Changer de festival & Itinéraire" class="header-logo-link">
                             <img id="header-logo-img" src="" alt="" class="header-logo-img">
-                        </a>
+                        </button>
                         <span id="header-year-badge" class="logo-year-badge"></span>
                     </div>
                 </div>

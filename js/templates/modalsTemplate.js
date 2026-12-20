@@ -1,5 +1,41 @@
 export function getModalsHtml() {
     return `
+        <!-- MODALE CHOIX DU FESTIVAL & ITINÉRAIRE -->
+        <div id="festival-modal" class="hidden modal-backdrop">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <div>
+                        <h3 class="font-metal modal-title">Festival & Itinéraire</h3>
+                        <p id="festival-modal-address" class="modal-subtitle"></p>
+                    </div>
+                    <button id="close-festival-modal-btn" type="button" class="modal-close-btn">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div>
+                    <label for="festival-select" class="form-label">Festival</label>
+                    <select id="festival-select" class="edition-select" aria-label="Choisir le festival"></select>
+                </div>
+
+                <div>
+                    <div class="form-label">Année</div>
+                    <div id="edition-year-pills" class="edition-year-pills" role="group" aria-label="Choisir l'année"></div>
+                </div>
+
+                <div id="festival-route-box" class="hidden festival-route-box">
+                    <div id="festival-route-meta" class="festival-route-meta"></div>
+                    <a id="festival-route-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block festival-route-btn">
+                        <span>📍 Itinéraire Maps (depuis ma position)</span>
+                    </a>
+                </div>
+
+                <a id="festival-official-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn btn-secondary btn-block">
+                    Site officiel ↗
+                </a>
+            </div>
+        </div>
+
         <!-- MODALE CONNEXION (PSEUDO + MOT DE PASSE UNIQUEMENT) -->
         <div id="user-modal" class="hidden modal-backdrop">
             <div class="modal-dialog">
@@ -73,6 +109,32 @@ export function getModalsHtml() {
                     <button type="button" id="account-open-login-btn" class="btn btn-primary btn-block">
                         Se connecter
                     </button>
+                </div>
+
+                <div id="account-address-section" class="hidden auth-change-pwd-box">
+                    <div class="section-micro-label">Mon adresse (calcul d'itinéraire)</div>
+                    <form id="account-address-form" class="modal-form">
+                        <div>
+                            <label for="account-address-input" class="form-label">Ville ou adresse du domicile</label>
+                            <input
+                                type="text"
+                                id="account-address-input"
+                                maxlength="120"
+                                placeholder="Ex: Nantes, ou 10 rue de la Paix, Paris"
+                                class="form-input"
+                                autocomplete="street-address"
+                            >
+                        </div>
+                        <div id="account-address-msg" class="hidden auth-feedback"></div>
+                        <div class="form-buttons-row">
+                            <button type="submit" id="account-address-save-btn" class="btn btn-primary btn-block">
+                                Enregistrer l'adresse
+                            </button>
+                            <button type="button" id="account-address-clear-btn" class="btn btn-secondary">
+                                Effacer
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
                 <div id="change-password-section" class="hidden auth-change-pwd-box">

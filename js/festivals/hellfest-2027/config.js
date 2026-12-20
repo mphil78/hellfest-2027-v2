@@ -10,6 +10,11 @@ export const FESTIVAL_CONFIG = {
     theme: "hellfest",
     themeColor: "#09090b",
     subtitle: "Clisson • Running Order",
+    location: {
+        address: "Rue du Champ Louet, 44190 Clisson",
+        lat: 47.0972,
+        lng: -1.2738
+    },
     startDate: "2027-06-17T16:00:00+02:00",
     scheduleEstimated: true,
     // Avant cette heure, un concert est rattaché à la journée de la veille (ex. 01:30 = nuit du jeudi).

@@ -5,7 +5,8 @@ import { saveCurrentUserData } from "../services/firebaseSync.js";
 import {
     selectUserProfile,
     changeCurrentUserPassword,
-    logoutUserProfile
+    logoutUserProfile,
+    updateCurrentUserAddress
 } from "../services/userActions.js";
 import { activateEdition } from "./editionSwitcher.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
@@ -103,6 +104,9 @@ export function openAccountModal() {
     const subtitleEl = document.getElementById("account-modal-subtitle");
     const defaultSelectEl = document.getElementById("account-default-edition-select");
     const loggedOutBoxEl = document.getElementById("account-logged-out-box");
+    const addressSectionEl = document.getElementById("account-address-section");
+    const addressInputEl = document.getElementById("account-address-input");
+    const addressMsgEl = document.getElementById("account-address-msg");
     const changePwdSectionEl = document.getElementById("change-password-section");
     const currentPwdInputEl = document.getElementById("current-password-input");
     const newPwdInputEl = document.getElementById("new-password-input");
@@ -110,6 +114,8 @@ export function openAccountModal() {
     if (!accountModalEl) return;
 
     const isLoggedIn = Boolean(state.currentUser);
+    const myDocId = isLoggedIn ? getUserDocId(state.currentUser) : null;
+    const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
     if (subtitleEl) {
         subtitleEl.textContent = isLoggedIn
             ? `Connecté en tant que ${state.currentUser} (session 5 jours).`
@@ -119,7 +125,10 @@ export function openAccountModal() {
         defaultSelectEl.value = readStorage(STORAGE_KEYS.defaultEdition) || getEditionId() || "";
     }
     if (loggedOutBoxEl) loggedOutBoxEl.classList.toggle("hidden", isLoggedIn);
+    if (addressSectionEl) addressSectionEl.classList.toggle("hidden", !isLoggedIn);
     if (changePwdSectionEl) changePwdSectionEl.classList.toggle("hidden", !isLoggedIn);
+    if (addressInputEl) addressInputEl.value = myUserObj?.homeLocation?.address || "";
+    setAuthFeedback(addressMsgEl, "", false);
     if (currentPwdInputEl) currentPwdInputEl.value = "";
     if (newPwdInputEl) newPwdInputEl.value = "";
     setAuthFeedback(pwdMsgEl, "", false);
@@ -223,6 +232,11 @@ export function initModalsEvents() {
     const closeAccountModalBtn = document.getElementById("close-account-modal-btn");
     const accountDefaultSelectEl = document.getElementById("account-default-edition-select");
     const accountOpenLoginBtn = document.getElementById("account-open-login-btn");
+    const accountAddressFormEl = document.getElementById("account-address-form");
+    const accountAddressInputEl = document.getElementById("account-address-input");
+    const accountAddressSaveBtn = document.getElementById("account-address-save-btn");
+    const accountAddressClearBtn = document.getElementById("account-address-clear-btn");
+    const accountAddressMsgEl = document.getElementById("account-address-msg");
     const logoutBtn = document.getElementById("logout-user-btn");
     const changePwdFormEl = document.getElementById("change-password-form");
     const currentPwdInputEl = document.getElementById("current-password-input");
@@ -262,6 +276,38 @@ export function initModalsEvents() {
         accountOpenLoginBtn.addEventListener("click", () => {
             closeAccountModal();
             openUserModal();
+        });
+    }
+    if (accountAddressFormEl) {
+        accountAddressFormEl.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            setAuthFeedback(accountAddressMsgEl, "", false);
+            if (accountAddressSaveBtn) accountAddressSaveBtn.disabled = true;
+            try {
+                const res = await updateCurrentUserAddress(accountAddressInputEl?.value || "");
+                if (!res.ok) {
+                    setAuthFeedback(accountAddressMsgEl, res.error || "Adresse introuvable.", true);
+                    return;
+                }
+                if (accountAddressInputEl) {
+                    accountAddressInputEl.value = res.homeLocation?.address || "";
+                }
+                setAuthFeedback(
+                    accountAddressMsgEl,
+                    res.homeLocation ? `Adresse enregistrée : ${res.homeLocation.address}` : "Adresse supprimée.",
+                    false
+                );
+            } finally {
+                if (accountAddressSaveBtn) accountAddressSaveBtn.disabled = false;
+            }
+        });
+    }
+    if (accountAddressClearBtn) {
+        accountAddressClearBtn.addEventListener("click", async () => {
+            if (accountAddressInputEl) accountAddressInputEl.value = "";
+            setAuthFeedback(accountAddressMsgEl, "", false);
+            await updateCurrentUserAddress("");
+            setAuthFeedback(accountAddressMsgEl, "Adresse supprimée.", false);
         });
     }
     if (userFormEl) {

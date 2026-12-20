@@ -1,8 +1,52 @@
 import { RO_FILTERS_LIST, HEART_STAMPS, HEART_COLORS } from "../config/uiConstants.js";
-import { getLineup, getDays, getStageOrder, getStage } from "../state/edition.js";
+import { getEditionConfig, getEditionId, getLineup, getDays, getStageOrder, getStage } from "../state/edition.js";
 import { state, notifyUiUpdate, openAuthPromptIfNeeded } from "../state/store.js";
 import { handleRestoreAllTrash } from "../services/userActions.js";
+import {
+    fetchDrivingRoute,
+    formatRouteDuration,
+    buildGoogleMapsDirectionsUrl
+} from "../services/routeService.js";
 import { escapeHtml, normalizeText, getBandKey, getUserDocId } from "../utils/helpers.js";
+
+let activeRouteRequestToken = 0;
+
+export async function renderFestivalRouteWidget() {
+    const boxEl = document.getElementById("festival-route-box");
+    const linkEl = document.getElementById("festival-route-link");
+    const metaEl = document.getElementById("festival-route-meta");
+    if (!boxEl || !linkEl || !metaEl) return;
+
+    const cfg = getEditionConfig();
+    const dest = cfg?.location;
+    if (!dest) {
+        boxEl.classList.add("hidden");
+        return;
+    }
+
+    boxEl.classList.remove("hidden");
+    const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
+    const home = myDocId ? state.allUsersData[myDocId]?.homeLocation : null;
+    linkEl.href = buildGoogleMapsDirectionsUrl(dest);
+
+    if (!home || !Number.isFinite(home.lat) || !Number.isFinite(home.lng)) {
+        metaEl.textContent = "Ajoute ton adresse dans ⚙ pour voir distance et durée";
+        return;
+    }
+
+    const token = ++activeRouteRequestToken;
+    const expectedEditionId = getEditionId();
+    metaEl.textContent = "Calcul du trajet…";
+
+    const route = await fetchDrivingRoute(home, dest);
+    if (token !== activeRouteRequestToken || getEditionId() !== expectedEditionId) return;
+
+    if (!route) {
+        metaEl.textContent = dest.address || "Itinéraire prêt dans Maps";
+        return;
+    }
+    metaEl.textContent = `🚗 ${route.distanceKm} km • ~${formatRouteDuration(route.durationMin)}`;
+}
 
 export function filterLineupBands({
     selectedDay = state.selectedDay,
