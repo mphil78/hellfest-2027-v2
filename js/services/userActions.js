@@ -9,7 +9,7 @@ import {
 } from "../state/store.js";
 import { saveCurrentUserData, saveCurrentUserAccount } from "./firebaseSync.js";
 import { geocodeAddress } from "./routeService.js";
-import { getUserDocId, hashPassword } from "../utils/helpers.js";
+import { getUserDocId, hashPassword, verifyPassword } from "../utils/helpers.js";
 
 function updateCurrentUserHeaderLabel(labelText) {
     const currentUserLabelEl = document.getElementById("current-user-label");
@@ -26,23 +26,22 @@ export async function selectUserProfile(rawNickname, rawPassword = "") {
     const existingAccount = state.accountsData[docId];
     const existingEditionUser = state.allUsersData[docId];
     const enteredPassword = String(rawPassword ?? "");
-    const candidatePassword = enteredPassword !== "" ? enteredPassword : cleanName;
-    const candidateHash = await hashPassword(candidatePassword);
 
     const displayName = existingAccount?.nickname || existingEditionUser?.nickname || cleanName;
     const storedHash = existingAccount?.passwordHash || existingEditionUser?.passwordHash || "";
 
     if (existingAccount || existingEditionUser) {
-        const expectedHash = storedHash || await hashPassword(displayName);
-        if (candidateHash !== expectedHash) {
+        const isValid = await verifyPassword(enteredPassword, storedHash, displayName);
+        if (!isValid) {
             return { ok: false, error: "Mot de passe incorrect (par défaut : le pseudo)." };
         }
+        const canonicalHash = storedHash || await hashPassword(displayName);
         state.currentUser = displayName;
         if (!existingAccount || !existingAccount.passwordHash) {
             const migratedAccount = existingAccount
                 ? { ...existingAccount }
                 : createEmptyAccountRecord(displayName);
-            migratedAccount.passwordHash = expectedHash;
+            migratedAccount.passwordHash = canonicalHash;
             if (!migratedAccount.homeLocation && existingEditionUser?.homeLocation) {
                 migratedAccount.homeLocation = existingEditionUser.homeLocation;
             }
@@ -61,8 +60,9 @@ export async function selectUserProfile(rawNickname, rawPassword = "") {
         }
     } else {
         state.currentUser = cleanName;
+        const candidatePassword = enteredPassword !== "" ? enteredPassword : cleanName;
         const accountRecord = createEmptyAccountRecord(cleanName);
-        accountRecord.passwordHash = candidateHash;
+        accountRecord.passwordHash = await hashPassword(candidatePassword);
         state.accountsData[docId] = accountRecord;
         state.allUsersData[docId] = createEmptyUserRecord(cleanName);
         saveUserSession(cleanName);
@@ -86,13 +86,10 @@ export async function changeCurrentUserPassword(currentPassword, newPassword) {
     const docId = getUserDocId(state.currentUser);
     const accountRecord = state.accountsData[docId] || createEmptyAccountRecord(state.currentUser);
     const editionRecord = state.allUsersData[docId];
-    const expectedHash = accountRecord.passwordHash
-        || editionRecord?.passwordHash
-        || await hashPassword(accountRecord.nickname || state.currentUser);
-    const enteredCurrent = String(currentPassword ?? "") !== "" ? String(currentPassword) : state.currentUser;
-    const enteredHash = await hashPassword(enteredCurrent);
+    const storedHash = accountRecord.passwordHash || editionRecord?.passwordHash || "";
+    const isValid = await verifyPassword(currentPassword, storedHash, accountRecord.nickname || state.currentUser);
 
-    if (enteredHash !== expectedHash) {
+    if (!isValid) {
         return { ok: false, error: "Mot de passe actuel incorrect." };
     }
 
@@ -115,7 +112,12 @@ export async function updateCurrentUserAddress(rawAddress) {
     }
     const cleanAddr = String(rawAddress || "").trim();
     const docId = getUserDocId(state.currentUser);
-    const accountRecord = state.accountsData[docId] || createEmptyAccountRecord(state.currentUser);
+    const accountRecord = state.accountsData[docId]
+        ? { ...state.accountsData[docId] }
+        : createEmptyAccountRecord(state.currentUser);
+    if (!accountRecord.passwordHash && state.allUsersData[docId]?.passwordHash) {
+        accountRecord.passwordHash = state.allUsersData[docId].passwordHash;
+    }
 
     if (!cleanAddr) {
         accountRecord.homeLocation = null;
