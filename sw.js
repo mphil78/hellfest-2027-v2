@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v62";
+const CACHE_NAME = "festivall-pwa-v63";
 
 const PRECACHE_PATHS = [
     "./",
@@ -100,6 +100,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
     const { request } = event;
     if (request.method !== "GET") return;
+    // Flux continus (rechargement automatique des serveurs de développement) : jamais mis en cache.
+    if (request.headers.get("accept")?.includes("text/event-stream")) return;
 
     let url;
     try {
