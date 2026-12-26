@@ -25,7 +25,7 @@ export function getWorkspaceHtml() {
             <div class="filter-section">
                 <div class="filter-section-header">
                     <span class="filter-section-title">Jours</span>
-                    <button type="button" id="reset-day-filters" aria-label="Réinitialiser les jours" class="is-invisible section-reset-btn">Réinitialiser</button>
+                    <button type="button" id="reset-day-filters" aria-label="Réinitialiser les jours" title="Réinitialiser les jours" class="is-invisible section-reset-btn"><svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8m0-5v5h5"></path></svg></button>
                 </div>
                 <div id="day-filters" class="filter-list" role="group" aria-label="Filtrer par jour"></div>
             </div>
@@ -34,10 +34,10 @@ export function getWorkspaceHtml() {
             <div class="filter-section">
                 <div class="filter-section-header">
                     <span class="filter-section-title">Groupes</span>
+                    <button type="button" id="reset-group-filters" aria-label="Réinitialiser les filtres de groupes" title="Réinitialiser les filtres de groupes" class="is-invisible section-reset-btn"><svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8m0-5v5h5"></path></svg></button>
                     <div class="filter-badges-row">
                         <span id="my-ro-count" title="Groupes dans le Running Order" class="ro-count-pill">0</span>
                         <span id="my-trash-count" title="Groupes masqués" class="hidden trash-count-pill">🙈 0</span>
-                        <button type="button" id="reset-group-filters" aria-label="Réinitialiser les filtres de groupes" class="is-invisible section-reset-btn">Réinitialiser</button>
                     </div>
                 </div>
                 <div id="ro-filters" class="filter-list"></div>
@@ -57,7 +57,7 @@ export function getWorkspaceHtml() {
             <div class="filter-section">
                 <div class="filter-section-header">
                     <span class="filter-section-title">Scènes</span>
-                    <button type="button" id="reset-stage-filters" aria-label="Réinitialiser les scènes" class="is-invisible section-reset-btn">Réinitialiser</button>
+                    <button type="button" id="reset-stage-filters" aria-label="Réinitialiser les scènes" title="Réinitialiser les scènes" class="is-invisible section-reset-btn"><svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8m0-5v5h5"></path></svg></button>
                 </div>
                 <div id="stage-filters" class="stage-filter-grid" role="group" aria-label="Filtrer par scène"></div>
             </div>

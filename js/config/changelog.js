@@ -9,7 +9,7 @@ export const CHANGELOG = [
             "Tu peux cocher plusieurs jours, comme pour les scènes. Rien de coché = tout est affiché.",
             "Les filtres de groupes se cumulent : « Running Order » + un tampon rouge ne montre que les groupes qui remplissent les deux.",
             "La poubelle devient « Masqués » : ce filtre montre tous tes groupes masqués.",
-            "Chaque partie des filtres a son bouton « Réinitialiser »."
+            "Chaque partie des filtres a son bouton ↺ pour la réinitialiser."
         ]
     },
     {
