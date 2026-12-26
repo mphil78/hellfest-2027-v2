@@ -21,6 +21,6 @@ export const HOW_TO = [
     "Clique sur l'horaire d'un concert pour poser un tampon de priorité (rouge, rose ou gris).",
     "Après un concert, coche « vu » et laisse un commentaire à la bande.",
     "La corbeille masque un groupe ; tu peux le restaurer depuis le filtre « Poubelle ».",
-    "Le bouton ⚙ donne accès à ton adresse (pour le trajet) et à ton mot de passe.",
+    "Ton pseudo, en haut, ouvre ton profil : adresse (pour le trajet) et mot de passe.",
     "Pour changer de festival, clique sur son logo en haut à gauche."
 ];

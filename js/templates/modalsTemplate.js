@@ -312,10 +312,6 @@ export function getModalsHtml() {
                         <span>Imprimer / PDF</span>
                         <span>🖨️</span>
                     </button>
-                    <button type="button" id="mobile-menu-account-btn" class="print-select-option-btn">
-                        <span>Gestion du profil</span>
-                        <span>⚙️</span>
-                    </button>
                 </div>
             </div>
         </div>

@@ -150,7 +150,6 @@ export function closeCommentModal() {
 
 export function initModalsEvents() {
     const profileBtn = document.getElementById("profile-btn");
-    const accountSettingsBtn = document.getElementById("account-settings-btn");
 
     const accountModalEl = document.getElementById("account-modal");
     const closeAccountModalBtn = document.getElementById("close-account-modal-btn");
@@ -183,7 +182,6 @@ export function initModalsEvents() {
         closeAccountModal();
         openAdminModal();
     });
-    if (accountSettingsBtn) accountSettingsBtn.addEventListener("click", openAccountModal);
     if (closeAccountModalBtn) closeAccountModalBtn.addEventListener("click", closeAccountModal);
     if (accountModalEl) {
         accountModalEl.addEventListener("click", (e) => {

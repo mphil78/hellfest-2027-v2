@@ -111,7 +111,6 @@ export function initHeader({ onRenderLineup }) {
     const closeMobileActionsBtn = document.getElementById("close-mobile-actions-btn");
     const mobileMenuViewSelectEl = document.getElementById("mobile-menu-view-select");
     const mobileMenuPrintBtn = document.getElementById("mobile-menu-print-btn");
-    const mobileMenuAccountBtn = document.getElementById("mobile-menu-account-btn");
 
     const closeMobileActionsModal = () => mobileActionsModal?.classList.add("hidden");
     if (mobileActionsBtn && mobileActionsModal) {
@@ -136,12 +135,6 @@ export function initHeader({ onRenderLineup }) {
         mobileMenuPrintBtn.addEventListener("click", () => {
             closeMobileActionsModal();
             document.getElementById("open-print-btn")?.click();
-        });
-    }
-    if (mobileMenuAccountBtn) {
-        mobileMenuAccountBtn.addEventListener("click", () => {
-            closeMobileActionsModal();
-            document.getElementById("account-settings-btn")?.click();
         });
     }
 

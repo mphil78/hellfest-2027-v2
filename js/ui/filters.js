@@ -29,7 +29,7 @@ export async function renderFestivalRouteWidget() {
     linkEl.href = buildGoogleMapsDirectionsUrl(dest);
 
     if (!home || !Number.isFinite(home.lat) || !Number.isFinite(home.lng)) {
-        metaEl.textContent = "Ajoute ton adresse dans ⚙ pour voir distance et durée";
+        metaEl.textContent = "Ajoute ton adresse dans ton profil (ton pseudo) pour voir distance et durée";
         return;
     }
 
