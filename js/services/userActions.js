@@ -127,7 +127,7 @@ export async function handleRestoreAllTrash() {
     const docId = getUserDocId(state.currentUser);
     if (!state.allUsersData[docId]) return;
     state.allUsersData[docId].hiddenBands = {};
-    state.roFilter = "all";
+    state.showHiddenOnly = false;
     notifyUiUpdate();
     await saveCurrentUserData();
 }

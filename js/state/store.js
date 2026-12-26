@@ -49,9 +49,10 @@ function loadSavedViewMode() {
 }
 
 export const state = {
-    selectedDay: "Tous",
+    selectedDays: new Set(),
     selectedStages: new Set(),
-    roFilter: "all",
+    roFilters: new Set(),
+    showHiddenOnly: false,
     ratingFilters: new Set(),
     heartFilters: new Set(),
     showTrashInline: false,

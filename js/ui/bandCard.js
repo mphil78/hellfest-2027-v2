@@ -111,10 +111,11 @@ export function renderBandCardHtml(
         : `<button
             type="button"
             data-trash-key="${bKey}"
-            title="Masquer ce groupe (envoyer à la poubelle)"
+            title="Masquer ce groupe"
+            aria-label="Masquer ce groupe"
             class="toggle-trash-btn trash-icon-btn ${zoomed ? "trash-icon-btn--zoomed" : ""}"
         >
-            <svg class="${zoomed ? "icon-md" : "icon-xs"}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            <svg class="${zoomed ? "icon-md" : "icon-xs"}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0112 5c5 0 8.5 4 10 7a15 15 0 01-3.2 4.1M6.6 6.6A15.6 15.6 0 002 12c1.5 3 5 7 10 7a10 10 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2"></path></svg>
         </button>`;
 
     const stampRank = myHeart === "red" ? "1" : myHeart === "pink" ? "2" : myHeart === "gray" ? "3" : "";

@@ -25,12 +25,11 @@ function getPrintScopeLabel() {
     if (printState.scope === "all") return "Line-up complet";
 
     const parts = [];
-    if (state.roFilter === "my-ro") parts.push(`Running Order${userSuffix}`);
-    else if (state.roFilter === "group-ro") parts.push("Choix de la bande");
-    else if (state.roFilter === "seen") parts.push(`Concerts vus${userSuffix}`);
-    else if (state.roFilter === "unrated") parts.push("Pas encore notés");
-    else if (state.roFilter === "trash") parts.push("Poubelle");
-    else parts.push("Tous les groupes");
+    if (state.showHiddenOnly) return `Groupes masqués${userSuffix}`;
+    if (state.roFilters.has("my-ro")) parts.push(`Running Order${userSuffix}`);
+    if (state.roFilters.has("group-ro")) parts.push("Choix de la bande");
+    if (state.roFilters.has("seen")) parts.push(`Concerts vus${userSuffix}`);
+    if (state.roFilters.has("unrated")) parts.push("Pas encore notés");
 
     if (state.ratingFilters.size > 0) {
         const stars = Array.from(state.ratingFilters).sort((a, b) => a - b).map(s => `${s}★`).join("/");
@@ -46,22 +45,27 @@ function getPrintScopeLabel() {
     if (state.searchQuery.trim()) {
         parts.push(`"${state.searchQuery.trim()}"`);
     }
-    return parts.join(" • ");
+    return parts.join(" • ") || "Line-up complet";
 }
 
 function getPrintConfigAndBands() {
-    const effectiveDay = printState.dayOverride === "active"
-        ? state.selectedDay
-        : printState.dayOverride;
+    let days = getDays();
+    if (printState.dayOverride === "active") {
+        if (state.selectedDays.size > 0) days = days.filter(day => state.selectedDays.has(day));
+    } else if (printState.dayOverride !== "Tous") {
+        days = [printState.dayOverride];
+    }
+    const selectedDays = new Set(days);
 
     let filtered;
     if (printState.scope === "active") {
-        filtered = filterLineupBands({ selectedDay: effectiveDay });
+        filtered = filterLineupBands({ selectedDays });
     } else {
         filtered = filterLineupBands({
-            selectedDay: effectiveDay,
+            selectedDays,
             selectedStages: new Set(),
-            roFilter: printState.scope === "all" ? "all" : printState.scope,
+            roFilters: new Set(printState.scope === "all" ? [] : [printState.scope]),
+            showHiddenOnly: false,
             ratingFilters: new Set(),
             heartFilters: new Set(),
             showTrashInline: false,
@@ -69,8 +73,8 @@ function getPrintConfigAndBands() {
         });
     }
 
-    const days = effectiveDay === "Tous" ? getDays() : [effectiveDay];
-    return { effectiveDay, days, filtered };
+    // La vue « Masqués » ignore les jours : on les réapplique pour l'impression.
+    return { days, filtered: filtered.filter(item => selectedDays.has(item.day)) };
 }
 
 const PRINT_SCOPE_OPTIONS = [

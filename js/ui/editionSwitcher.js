@@ -137,7 +137,7 @@ export async function activateEdition(nextEditionId) {
     if (festivalSelectEl) festivalSelectEl.disabled = true;
 
     try {
-        state.selectedDay = "Tous";
+        state.selectedDays.clear();
         state.selectedStages.clear();
         printState.dayOverride = "active";
 

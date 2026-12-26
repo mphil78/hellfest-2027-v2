@@ -23,22 +23,26 @@ export function getWorkspaceHtml() {
 
             <!-- Sélecteur de Jours -->
             <div class="filter-section">
-                <div class="filter-section-title">Jours</div>
+                <div class="filter-section-header">
+                    <span class="filter-section-title">Jours</span>
+                    <button type="button" id="reset-day-filters" aria-label="Réinitialiser les jours" class="is-invisible section-reset-btn">Réinitialiser</button>
+                </div>
                 <div id="day-filters" class="filter-list" role="group" aria-label="Filtrer par jour"></div>
             </div>
 
-            <!-- Filtres Running Order, Notes & Poubelle -->
+            <!-- Filtres Running Order, Notes & Masqués -->
             <div class="filter-section">
                 <div class="filter-section-header">
                     <span class="filter-section-title">Groupes</span>
                     <div class="filter-badges-row">
                         <span id="my-ro-count" title="Groupes dans le Running Order" class="ro-count-pill">0</span>
-                        <span id="my-trash-count" title="Groupes masqués dans la poubelle" class="hidden trash-count-pill">🗑 0</span>
+                        <span id="my-trash-count" title="Groupes masqués" class="hidden trash-count-pill">🙈 0</span>
+                        <button type="button" id="reset-group-filters" aria-label="Réinitialiser les filtres de groupes" class="is-invisible section-reset-btn">Réinitialiser</button>
                     </div>
                 </div>
                 <div id="ro-filters" class="filter-list"></div>
                 <button type="button" id="show-trash-inline-wrapper" role="switch" aria-checked="false" class="switch-row-btn">
-                    <span class="switch-row-label">Afficher groupes masqués</span>
+                    <span class="switch-row-label">Inclure les masqués</span>
                     <span id="show-trash-inline-track" class="switch-track">
                         <span id="show-trash-inline-thumb" class="switch-thumb"></span>
                     </span>
@@ -53,6 +57,7 @@ export function getWorkspaceHtml() {
             <div class="filter-section">
                 <div class="filter-section-header">
                     <span class="filter-section-title">Scènes</span>
+                    <button type="button" id="reset-stage-filters" aria-label="Réinitialiser les scènes" class="is-invisible section-reset-btn">Réinitialiser</button>
                 </div>
                 <div id="stage-filters" class="stage-filter-grid" role="group" aria-label="Filtrer par scène"></div>
             </div>
@@ -94,11 +99,11 @@ export function getWorkspaceHtml() {
                 <span>Horaires simulés (non officiels)</span>
             </div>
 
-            <!-- Bandeau Poubelle -->
+            <!-- Bandeau Masqués -->
             <div id="trash-banner" class="hidden trash-banner">
                 <div class="trash-banner-text">
-                    <span>🗑️</span>
-                    <span>Tu consultes la <strong>poubelle personnelle</strong>. Clique sur <strong>Restaurer</strong> sur un groupe pour le réafficher dans le line-up.</span>
+                    <span>🙈</span>
+                    <span>Tu consultes <strong>tes groupes masqués</strong> (les autres filtres sont ignorés). Clique sur <strong>Restaurer</strong> pour réafficher un groupe.</span>
                 </div>
                 <button id="restore-all-btn" type="button" class="btn btn-emerald-soft">
                     Tout restaurer

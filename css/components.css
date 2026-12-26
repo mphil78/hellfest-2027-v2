@@ -563,6 +563,18 @@
     color: #ffffff;
 }
 
+.section-reset-btn {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--zinc-400);
+    text-decoration: underline;
+}
+
+.section-reset-btn:hover {
+    color: var(--red-400);
+}
+
 .sidebar-close-btn {
     padding: 6px;
     border-radius: 8px;
@@ -836,20 +848,7 @@
     color: #ffffff;
 }
 
-.stage-filter-btn--all {
-    grid-column: span 2;
-    justify-content: center;
-    color: var(--zinc-400);
-}
-
-.stage-filter-btn--all.is-active {
-    background-color: var(--zinc-100);
-    border-color: #ffffff;
-    color: var(--zinc-950);
-    font-weight: 700;
-}
-
-.stage-filter-btn.is-active:not(.stage-filter-btn--all) {
+.stage-filter-btn.is-active {
     background-color: var(--stage-pill-bg);
     border-color: var(--stage-pill-border);
     color: #ffffff;

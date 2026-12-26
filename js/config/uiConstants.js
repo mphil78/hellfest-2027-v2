@@ -26,7 +26,6 @@ export const DEFAULT_DAY_ROLLOVER_HOUR = 6;
 export const TIMELINE_PX_PER_MIN = 2;
 
 export const RO_FILTERS_LIST = [
-    { id: "all", label: "Tous les groupes" },
     { id: "my-ro", label: "🔥 Running Order" },
     { id: "group-ro", label: "👥 Choix de la bande" },
     { id: "seen", label: "✅ Concerts vus" },

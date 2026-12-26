@@ -2,6 +2,17 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 2,
+        date: "26 décembre 2026",
+        title: "Des filtres qui se combinent",
+        items: [
+            "Tu peux cocher plusieurs jours, comme pour les scènes. Rien de coché = tout est affiché.",
+            "Les filtres de groupes se cumulent : « Running Order » + un tampon rouge ne montre que les groupes qui remplissent les deux.",
+            "La poubelle devient « Masqués » : ce filtre montre tous tes groupes masqués.",
+            "Chaque partie des filtres a son bouton « Réinitialiser »."
+        ]
+    },
+    {
         id: 1,
         date: "26 décembre 2026",
         title: "Des comptes mieux protégés",
@@ -20,7 +31,7 @@ export const HOW_TO = [
     "Note les groupes avec les étoiles et ajoute-les à ton running order avec « + RO ».",
     "Clique sur l'horaire d'un concert pour poser un tampon de priorité (rouge, rose ou gris).",
     "Après un concert, coche « vu » et laisse un commentaire à la bande.",
-    "La corbeille masque un groupe ; tu peux le restaurer depuis le filtre « Poubelle ».",
+    "L'œil barré masque un groupe ; tu peux le restaurer depuis le filtre « Masqués ».",
     "Ton pseudo, en haut, ouvre ton profil : adresse (pour le trajet) et mot de passe.",
     "Pour changer de festival, clique sur son logo en haut à gauche."
 ];

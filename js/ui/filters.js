@@ -48,9 +48,10 @@ export async function renderFestivalRouteWidget() {
 }
 
 export function filterLineupBands({
-    selectedDay = state.selectedDay,
+    selectedDays = state.selectedDays,
     selectedStages = state.selectedStages,
-    roFilter = state.roFilter,
+    roFilters = state.roFilters,
+    showHiddenOnly = state.showHiddenOnly,
     ratingFilters = state.ratingFilters,
     heartFilters = state.heartFilters,
     showTrashInline = state.showTrashInline,
@@ -60,35 +61,28 @@ export function filterLineupBands({
     const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
     const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
     const allUsersList = Object.values(state.allUsersData);
-    const isTrashView = roFilter === "trash";
 
     return getLineup().filter(item => {
         const bKey = getBandKey(item);
         const isHiddenByMe = Boolean(myUserObj?.hiddenBands?.[bKey]);
 
-        if (isTrashView) {
-            if (!isHiddenByMe) return false;
-        } else if (isHiddenByMe && !showTrashInline) {
-            return false;
-        }
+        // La vue « Masqués » montre tous les groupes masqués, sans tenir compte des autres filtres.
+        if (showHiddenOnly) return isHiddenByMe;
+        if (isHiddenByMe && !showTrashInline) return false;
 
-        const matchDay = selectedDay === "Tous" || item.day === selectedDay;
+        const matchDay = selectedDays.size === 0 || selectedDays.has(item.day);
         const matchStage = selectedStages.size === 0 || selectedStages.has(item.stage);
         const matchQuery = !normQuery ||
             normalizeText(item.band).includes(normQuery) ||
             normalizeText(item.style).includes(normQuery) ||
             normalizeText(item.song).includes(normQuery);
 
-        let matchRo = true;
-        if (roFilter === "my-ro") {
-            matchRo = Boolean(myUserObj?.runningOrder?.[bKey]);
-        } else if (roFilter === "group-ro") {
-            matchRo = allUsersList.some(u => Boolean(u.runningOrder?.[bKey]));
-        } else if (roFilter === "seen") {
-            matchRo = Boolean(myUserObj?.seen?.[bKey]);
-        } else if (roFilter === "unrated") {
-            matchRo = !(myUserObj?.ratings?.[bKey]);
-        }
+        // Les filtres de groupes se cumulent (ET).
+        const matchRo =
+            (!roFilters.has("my-ro") || Boolean(myUserObj?.runningOrder?.[bKey])) &&
+            (!roFilters.has("group-ro") || allUsersList.some(u => Boolean(u.runningOrder?.[bKey]))) &&
+            (!roFilters.has("seen") || Boolean(myUserObj?.seen?.[bKey])) &&
+            (!roFilters.has("unrated") || !myUserObj?.ratings?.[bKey]);
 
         const userRating = myUserObj?.ratings?.[bKey] || 0;
         const matchRating = ratingFilters.size === 0 || ratingFilters.has(userRating);
@@ -124,13 +118,27 @@ export function closeMobileFilters() {
     document.body.classList.remove("body-lock", "body-lock-mobile");
 }
 
-export function resetAllFilters() {
-    state.selectedDay = "Tous";
-    state.selectedStages.clear();
-    state.roFilter = "all";
+function clearGroupFilters() {
+    state.roFilters.clear();
+    state.showHiddenOnly = false;
     state.ratingFilters.clear();
     state.heartFilters.clear();
     state.showTrashInline = false;
+}
+
+function toggleInSet(set, value) {
+    if (set.has(value)) set.delete(value);
+    else set.add(value);
+}
+
+function toggleSectionReset(buttonId, isActive) {
+    document.getElementById(buttonId)?.classList.toggle("is-invisible", !isActive);
+}
+
+export function resetAllFilters() {
+    state.selectedDays.clear();
+    state.selectedStages.clear();
+    clearGroupFilters();
     state.searchQuery = "";
     const searchInputEl = document.getElementById("search-input");
     if (searchInputEl) searchInputEl.value = "";
@@ -141,9 +149,9 @@ export function renderDayFilters() {
     const dayFiltersEl = document.getElementById("day-filters");
     if (!dayFiltersEl) return;
 
-    dayFiltersEl.innerHTML = ["Tous", ...getDays()].map(day => {
-        const isActive = state.selectedDay === day;
-        const label = day === "Tous" ? "Tous les jours" : day;
+    toggleSectionReset("reset-day-filters", state.selectedDays.size > 0);
+    dayFiltersEl.innerHTML = getDays().map(day => {
+        const isActive = state.selectedDays.has(day);
         return `
             <button
                 type="button"
@@ -151,7 +159,7 @@ export function renderDayFilters() {
                 aria-pressed="${isActive}"
                 class="day-btn filter-option-btn ${isActive ? "is-active" : ""}"
             >
-                <span>${escapeHtml(label)}</span>
+                <span>${escapeHtml(day)}</span>
                 ${isActive ? `<span class="filter-active-dot"></span>` : ""}
             </button>
         `;
@@ -159,7 +167,7 @@ export function renderDayFilters() {
 
     dayFiltersEl.querySelectorAll(".day-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-            state.selectedDay = btn.getAttribute("data-day");
+            toggleInSet(state.selectedDays, btn.getAttribute("data-day"));
             notifyUiUpdate();
         });
     });
@@ -181,11 +189,11 @@ export function renderRoFilters() {
     const myTrashObj = myDocId && state.allUsersData[myDocId]?.hiddenBands ? state.allUsersData[myDocId].hiddenBands : {};
     const myTrashTotal = Object.keys(myTrashObj).filter(k => myTrashObj[k]).length;
     if (myTrashCountEl) {
-        myTrashCountEl.textContent = `🗑 ${myTrashTotal}`;
+        myTrashCountEl.textContent = `🙈 ${myTrashTotal}`;
         myTrashCountEl.classList.toggle("hidden", myTrashTotal === 0);
     }
     if (showTrashInlineWrapperEl && showTrashInlineTrackEl) {
-        const isDisabled = myTrashTotal === 0 || state.roFilter === "trash";
+        const isDisabled = myTrashTotal === 0 || state.showHiddenOnly;
         showTrashInlineWrapperEl.disabled = isDisabled;
         showTrashInlineWrapperEl.setAttribute("aria-checked", String(state.showTrashInline));
         showTrashInlineTrackEl.classList.toggle("is-on", state.showTrashInline);
@@ -252,14 +260,16 @@ export function renderRoFilters() {
         </div>
     `;
 
+    toggleSectionReset("reset-group-filters",
+        state.roFilters.size > 0 || hasRatingFilter || hasHeartFilter || state.showHiddenOnly || state.showTrashInline);
+
     const buttonsHtml = RO_FILTERS_LIST.map(f => {
-        const isActive = f.id === "all"
-            ? (state.roFilter === "all" && !hasRatingFilter && !hasHeartFilter)
-            : state.roFilter === f.id;
+        const isActive = state.roFilters.has(f.id);
         return `
             <button
                 type="button"
                 data-ro-filter="${f.id}"
+                aria-pressed="${isActive}"
                 class="ro-filter-btn filter-option-btn ${isActive ? "is-active" : ""}"
             >
                 <span class="text-truncate">${escapeHtml(f.label)}</span>
@@ -267,44 +277,47 @@ export function renderRoFilters() {
         `;
     }).join("");
 
-    const isTrashActive = state.roFilter === "trash";
-    const trashLabelText = myTrashTotal > 0 ? `🗑️ Poubelle (${myTrashTotal})` : "🗑️ Poubelle";
-    const trashBtnHtml = `
+    const hiddenLabelText = myTrashTotal > 0 ? `🙈 Masqués (${myTrashTotal})` : "🙈 Masqués";
+    const hiddenBtnHtml = `
         <button
             type="button"
-            data-ro-filter="trash"
-            class="ro-filter-btn filter-option-btn ${isTrashActive ? "is-active-trash" : ""}"
+            id="hidden-only-btn"
+            aria-pressed="${state.showHiddenOnly}"
+            class="filter-option-btn ${state.showHiddenOnly ? "is-active-trash" : ""}"
         >
-            <span class="text-truncate">${escapeHtml(trashLabelText)}</span>
+            <span class="text-truncate">${escapeHtml(hiddenLabelText)}</span>
         </button>
     `;
 
-    roFiltersEl.innerHTML = buttonsHtml + starFilterRowHtml + heartFilterRowHtml + trashBtnHtml;
+    roFiltersEl.innerHTML = buttonsHtml + starFilterRowHtml + heartFilterRowHtml + hiddenBtnHtml;
 
+    document.getElementById("hidden-only-btn")?.addEventListener("click", () => {
+        state.showHiddenOnly = !state.showHiddenOnly;
+        notifyUiUpdate();
+    });
+
+    // Choisir un filtre de groupes fait quitter la vue « Masqués ».
+    // « Pas encore notés » et les étoiles s'excluent : ensemble, ils ne donneraient jamais rien.
     roFiltersEl.querySelectorAll(".ro-filter-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             const chosen = btn.getAttribute("data-ro-filter");
-            state.roFilter = chosen;
-            if (chosen === "all" || chosen === "unrated" || chosen === "trash") {
-                state.ratingFilters.clear();
-                state.heartFilters.clear();
-            }
+            toggleInSet(state.roFilters, chosen);
+            if (chosen === "unrated" && state.roFilters.has("unrated")) state.ratingFilters.clear();
+            state.showHiddenOnly = false;
             notifyUiUpdate();
         });
     });
 
+    const afterStarChange = () => {
+        if (state.ratingFilters.size > 0) state.roFilters.delete("unrated");
+        state.showHiddenOnly = false;
+        notifyUiUpdate();
+    };
+
     roFiltersEl.querySelectorAll(".filter-star-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-            const clickedStar = Number(btn.getAttribute("data-filter-star"));
-            if (state.ratingFilters.has(clickedStar)) {
-                state.ratingFilters.delete(clickedStar);
-            } else {
-                state.ratingFilters.add(clickedStar);
-            }
-            if (state.ratingFilters.size > 0 && (state.roFilter === "unrated" || state.roFilter === "trash")) {
-                state.roFilter = "all";
-            }
-            notifyUiUpdate();
+            toggleInSet(state.ratingFilters, Number(btn.getAttribute("data-filter-star")));
+            afterStarChange();
         });
     });
 
@@ -316,25 +329,15 @@ export function renderRoFilters() {
                 state.ratingFilters.clear();
             } else {
                 [1, 2, 3, 4, 5].forEach(s => state.ratingFilters.add(s));
-                if (state.roFilter === "unrated" || state.roFilter === "trash") {
-                    state.roFilter = "all";
-                }
             }
-            notifyUiUpdate();
+            afterStarChange();
         });
     }
 
     roFiltersEl.querySelectorAll(".filter-heart-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-            const color = btn.getAttribute("data-filter-heart");
-            if (state.heartFilters.has(color)) {
-                state.heartFilters.delete(color);
-            } else {
-                state.heartFilters.add(color);
-            }
-            if (state.heartFilters.size > 0 && (state.roFilter === "unrated" || state.roFilter === "trash")) {
-                state.roFilter = "all";
-            }
+            toggleInSet(state.heartFilters, btn.getAttribute("data-filter-heart"));
+            state.showHiddenOnly = false;
             notifyUiUpdate();
         });
     });
@@ -347,10 +350,8 @@ export function renderRoFilters() {
                 state.heartFilters.clear();
             } else {
                 HEART_COLORS.forEach(c => state.heartFilters.add(c));
-                if (state.roFilter === "unrated" || state.roFilter === "trash") {
-                    state.roFilter = "all";
-                }
             }
+            state.showHiddenOnly = false;
             notifyUiUpdate();
         });
     }
@@ -360,41 +361,29 @@ export function renderStageFilters() {
     const stageFiltersEl = document.getElementById("stage-filters");
     if (!stageFiltersEl) return;
 
-    const hasSelectedStages = state.selectedStages.size > 0;
-
-    stageFiltersEl.innerHTML = ["Toutes", ...getStageOrder()].map(stage => {
-        const isAllBtn = stage === "Toutes";
-        const isActive = isAllBtn ? !hasSelectedStages : state.selectedStages.has(stage);
-        const themeClass = isAllBtn ? "stage-filter-btn--all" : getStage(stage).theme;
-        const indicatorHtml = isAllBtn
-            ? ""
-            : isActive
-                ? `<span class="stage-filter-indicator"><svg class="icon-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>`
-                : `<span class="stage-filter-indicator"><span class="stage-dot stage-dot--sm"></span></span>`;
+    toggleSectionReset("reset-stage-filters", state.selectedStages.size > 0);
+    stageFiltersEl.innerHTML = getStageOrder().map(stage => {
+        const isActive = state.selectedStages.has(stage);
+        const indicatorHtml = isActive
+            ? `<span class="stage-filter-indicator"><svg class="icon-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>`
+            : `<span class="stage-filter-indicator"><span class="stage-dot stage-dot--sm"></span></span>`;
 
         return `
             <button
                 type="button"
                 data-stage="${escapeHtml(stage)}"
                 aria-pressed="${isActive}"
-                class="stage-btn stage-filter-btn ${themeClass} ${isActive ? "is-active" : ""}"
+                class="stage-btn stage-filter-btn ${getStage(stage).theme} ${isActive ? "is-active" : ""}"
             >
                 ${indicatorHtml}
-                <span class="text-truncate">${escapeHtml(isAllBtn ? "Toutes les scènes" : stage)}</span>
+                <span class="text-truncate">${escapeHtml(stage)}</span>
             </button>
         `;
     }).join("");
 
     stageFiltersEl.querySelectorAll(".stage-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-            const clickedStage = btn.getAttribute("data-stage");
-            if (clickedStage === "Toutes") {
-                state.selectedStages.clear();
-            } else if (state.selectedStages.has(clickedStage)) {
-                state.selectedStages.delete(clickedStage);
-            } else {
-                state.selectedStages.add(clickedStage);
-            }
+            toggleInSet(state.selectedStages, btn.getAttribute("data-stage"));
             notifyUiUpdate();
         });
     });
@@ -409,6 +398,18 @@ export function initFiltersEvents() {
     const applyMobileFiltersBtn = document.getElementById("apply-mobile-filters");
     const resetFiltersBtn = document.getElementById("reset-filters");
     const emptyResetBtn = document.getElementById("empty-reset-btn");
+
+    const sectionResets = {
+        "reset-day-filters": () => state.selectedDays.clear(),
+        "reset-group-filters": clearGroupFilters,
+        "reset-stage-filters": () => state.selectedStages.clear()
+    };
+    Object.entries(sectionResets).forEach(([id, reset]) => {
+        document.getElementById(id)?.addEventListener("click", () => {
+            reset();
+            notifyUiUpdate();
+        });
+    });
 
     if (restoreAllBtn) restoreAllBtn.addEventListener("click", handleRestoreAllTrash);
     if (showTrashInlineWrapperEl) {

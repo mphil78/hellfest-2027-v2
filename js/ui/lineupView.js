@@ -421,7 +421,7 @@ export function renderLineup() {
     const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
     const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
     const allUsersList = Object.values(state.allUsersData);
-    const isTrashView = state.roFilter === "trash";
+    const isTrashView = state.showHiddenOnly;
 
     if (trashBannerEl) {
         trashBannerEl.classList.toggle("hidden", !isTrashView);
@@ -437,9 +437,10 @@ export function renderLineup() {
     }
 
     const activeFilterCount =
-        (state.selectedDay !== "Tous" ? 1 : 0) +
+        state.selectedDays.size +
         state.selectedStages.size +
-        (state.roFilter !== "all" ? 1 : 0) +
+        state.roFilters.size +
+        (state.showHiddenOnly ? 1 : 0) +
         state.ratingFilters.size +
         state.heartFilters.size +
         (state.showTrashInline ? 1 : 0);
@@ -465,12 +466,11 @@ export function renderLineup() {
 
         if (emptyTitleEl && emptyDescEl) {
             if (isTrashView) {
-                emptyTitleEl.textContent = "La poubelle est vide";
-                emptyDescEl.textContent = "Aucun groupe masqué pour le moment. Clique sur l'icône poubelle d'une carte pour masquer un groupe.";
-            } else if (state.ratingFilters.size > 0) {
-                const starsText = Array.from(state.ratingFilters).sort((a, b) => a - b).map(s => `${s}★`).join(" ou ");
-                emptyTitleEl.textContent = `Aucun groupe noté ${starsText}`;
-                emptyDescEl.textContent = "Clique sur d'autres étoiles ou réinitialise les filtres pour revoir l'ensemble du line-up.";
+                emptyTitleEl.textContent = "Aucun groupe masqué";
+                emptyDescEl.textContent = "Clique sur l'œil barré d'une carte pour masquer un groupe.";
+            } else if (activeFilterCount > 0) {
+                emptyTitleEl.textContent = "Aucun groupe ne correspond à ces filtres";
+                emptyDescEl.textContent = "Les filtres se cumulent : décoche-en un ou réinitialise-les.";
             } else {
                 emptyTitleEl.textContent = "Aucun groupe ne correspond à ta recherche";
                 emptyDescEl.textContent = "Essaie un autre mot-clé, un autre style musical ou réinitialise les filtres actifs.";
@@ -493,9 +493,8 @@ export function renderLineup() {
     if (stageJumpBarEl) stageJumpBarEl.classList.toggle("hidden", isCompact);
 
     const lineup = getLineup();
-    const daysToRender = state.selectedDay === "Tous"
-        ? getDays()
-        : [state.selectedDay];
+    // Les jours sans groupe filtré sont ignorés par la boucle ci-dessous.
+    const daysToRender = getDays();
 
     const visibleStages = getStageOrder().filter(stageName =>
         filtered.some(item => item.stage === stageName)
