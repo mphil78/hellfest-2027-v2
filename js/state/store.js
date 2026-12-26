@@ -64,6 +64,7 @@ export const state = {
     access: readStorage(STORAGE_KEYS.member) ? "active" : "loading",
     accessNickname: "",
     isAdmin: false,
+    newsSeen: null, // dernier message "Nouveautés" lu (null tant qu'on ne sait pas)
     homeLocation: loadHomeCache(),
     allUsersData: {}
 };

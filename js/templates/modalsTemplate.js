@@ -54,6 +54,10 @@ export function getModalsHtml() {
                     <select id="account-default-edition-select" class="form-input"></select>
                 </div>
 
+                <button type="button" id="account-news-btn" class="btn btn-secondary btn-block">
+                    Nouveautés et mode d'emploi
+                </button>
+
                 <button type="button" id="account-admin-btn" class="hidden btn btn-primary btn-block">
                     Administration des membres
                 </button>
@@ -119,6 +123,18 @@ export function getModalsHtml() {
                         Se déconnecter / Changer de compte
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- MODALE NOUVEAUTÉS -->
+        <div id="news-modal" class="hidden modal-backdrop">
+            <div class="modal-dialog modal-dialog--lg">
+                <div class="modal-header">
+                    <h3 class="font-metal modal-title">Nouveautés</h3>
+                    <button id="close-news-modal-btn" type="button" class="modal-close-btn" aria-label="Fermer">✕</button>
+                </div>
+                <div id="news-content" class="news-content"></div>
+                <button type="button" id="news-ok-btn" class="btn btn-primary btn-block">Compris</button>
             </div>
         </div>
 

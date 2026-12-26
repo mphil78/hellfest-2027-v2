@@ -39,6 +39,7 @@ import {
     initPrintEvents
 } from "./ui/print.js";
 import { renderGate, initGateEvents } from "./ui/gate.js";
+import { isNewsModalOpen, showUnreadNews, hideNewsModal, dismissNewsModal, initNewsEvents } from "./ui/news.js";
 import { isAdminModalOpen, closeAdminModal, initAdminEvents } from "./ui/admin.js";
 
 // Quand l'accès est retiré, rien ne doit rester ouvert derrière la page d'accès.
@@ -46,6 +47,7 @@ function closeAllModals() {
     closeFestivalModal();
     closeAccountModal();
     closeAdminModal();
+    hideNewsModal();
     closeCommentModal();
     closePrintModal();
     closeTileZoomModal();
@@ -54,6 +56,7 @@ function closeAllModals() {
 function updateUI() {
     if (state.access !== "active") closeAllModals();
     renderGate();
+    showUnreadNews();
     renderDayFilters();
     renderRoFilters();
     renderStageFilters();
@@ -84,7 +87,9 @@ async function bootstrapApp() {
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
-        if (isFestivalModalOpen()) {
+        if (isNewsModalOpen()) {
+            dismissNewsModal();
+        } else if (isFestivalModalOpen()) {
             closeFestivalModal();
         } else if (isAdminModalOpen()) {
             closeAdminModal();
@@ -110,6 +115,7 @@ async function bootstrapApp() {
     });
     initModalsEvents();
     initGateEvents();
+    initNewsEvents();
     initAdminEvents();
     initLineupEvents();
     initPrintEvents();

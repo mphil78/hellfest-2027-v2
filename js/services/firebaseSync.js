@@ -120,6 +120,7 @@ function stopData() {
     state.syncReady = false;
     state.firebaseReady = false;
     state.isAdmin = false;
+    state.newsSeen = null;
 }
 
 // Coupe tout et efface de l'appareil ce qui vient de la bande.
@@ -188,6 +189,7 @@ function applyMember(docId, member) {
     }
     const status = member.status || "active";
     if (status === "active") {
+        state.newsSeen = Math.max(member.newsSeen || 0, state.newsSeen || 0);
         if (memberId !== docId) startData(docId, member.nickname);
         return;
     }
@@ -338,6 +340,15 @@ export async function saveHomeLocation(homeLocation) {
     }
     saveHomeCache(homeLocation);
     return true;
+}
+
+export async function saveNewsSeen(newsSeen) {
+    if (!memberId) return;
+    try {
+        await firestoreMod.updateDoc(docRef(memberPath(memberId)), { newsSeen });
+    } catch (err) {
+        console.error("Erreur sauvegarde des nouveautés lues:", err);
+    }
 }
 
 // Accès à Firestore pour l'écran d'administration.

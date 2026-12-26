@@ -9,6 +9,7 @@ import {
 } from "../services/userActions.js";
 import { activateEdition } from "./editionSwitcher.js";
 import { openAdminModal } from "./admin.js";
+import { openNewsModal } from "./news.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 
 let activeCommentBandKey = null;
@@ -174,6 +175,10 @@ export function initModalsEvents() {
     const clearCommentBtn = document.getElementById("clear-comment-btn");
 
     if (profileBtn) profileBtn.addEventListener("click", openAccountModal);
+    document.getElementById("account-news-btn")?.addEventListener("click", () => {
+        closeAccountModal();
+        openNewsModal();
+    });
     document.getElementById("account-admin-btn")?.addEventListener("click", () => {
         closeAccountModal();
         openAdminModal();

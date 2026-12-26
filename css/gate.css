@@ -80,3 +80,19 @@
 body:has(.access-gate:not(.hidden)) {
     overflow: hidden;
 }
+
+#news-modal .modal-dialog {
+    overflow-y: auto;
+}
+
+.news-content h4 {
+    margin: 0 0 6px;
+}
+
+.news-content ul {
+    margin: 0 0 14px;
+    padding-left: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--zinc-300);
+}

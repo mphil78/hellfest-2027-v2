@@ -72,7 +72,11 @@ service cloud.firestore {
         && resource.data.uid == ''
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'invite'])
-        && inviteIsValid());
+        && inviteIsValid())
+        // Chacun retient les nouveautés qu'il a lues.
+        || (isMember() && pseudoId() == docId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['newsSeen'])
+          && request.resource.data.newsSeen is int);
     }
 
     // Lisible avant connexion pour savoir quel compte utiliser ; ne contient qu'un compteur.

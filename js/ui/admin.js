@@ -87,24 +87,32 @@ async function renderMembers() {
     }).join("");
 }
 
-async function attempt(task, success = "") {
+async function attempt(task, success = "", label = "Action") {
     showMessage("");
     try {
         await task();
         if (success) showMessage(success);
     } catch (err) {
         console.error("Erreur d'administration:", err);
-        showMessage(`Action impossible (${err.code || "erreur inconnue"}).`, true);
+        showMessage(`${label} : impossible (${err.code || "erreur inconnue"}).`, true);
     }
 }
 
 export function openAdminModal() {
     byId("admin-modal")?.classList.remove("hidden");
     byId("admin-member-list").innerHTML = "Chargement…";
-    attempt(async () => {
+    loadAdminData();
+}
+
+async function loadAdminData() {
+    byId("admin-code-input").value = "";
+    await attempt(async () => {
         byId("admin-code-input").value = await getInviteCode();
-        await renderMembers();
-    });
+    }, "", "Lecture du code");
+    // attempt() efface le message précédent : on garde l'erreur du code si la liste réussit.
+    const codeError = byId("admin-msg").classList.contains("is-error") ? byId("admin-msg").textContent : "";
+    await attempt(renderMembers, "", "Liste des membres");
+    if (codeError && !byId("admin-msg").textContent) showMessage(codeError, true);
 }
 
 function downloadBackup() {
@@ -115,7 +123,7 @@ function downloadBackup() {
         link.download = `festivall-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
         link.click();
         URL.revokeObjectURL(link.href);
-    });
+    }, "", "Sauvegarde");
 }
 
 export function initAdminEvents() {
@@ -129,7 +137,7 @@ export function initAdminEvents() {
     byId("admin-code-form")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const code = byId("admin-code-input").value.trim();
-        if (code) attempt(() => setInviteCode(code), "Code enregistré.");
+        if (code) attempt(() => setInviteCode(code), "Code enregistré.", "Changement du code");
     });
 
     byId("admin-member-list")?.addEventListener("click", (e) => {
