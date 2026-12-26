@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Projet
+
+Festiv'All : PWA de line-up et running order partagés pour plusieurs festivals. HTML, CSS natif et modules ES, sans outil de compilation, sans `package.json`, sans tests ni linter. Publication sur GitHub Pages (tous les chemins doivent rester relatifs). L'interface, les commentaires et les messages de commit sont en français (préfixes `feat(scope):`, `fix(scope):`, `style(scope):`).
+
+## Commandes
+
+```bash
+# Servir en local (obligatoire : les modules ES ne fonctionnent pas en file://)
+python -m http.server 8000
+
+# Vérifier la syntaxe d'un module
+node --input-type=module --check < js/main.js
+```
+
+La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dans l'URL force une édition.
+
+**Le serveur local parle au Firestore de production** (`js/config/firebase.js`) : se connecter, noter un groupe ou changer une adresse écrit dans les données réelles des utilisateurs.
+
+## Service worker
+
+À chaque changement d'un fichier servi, incrémenter `CACHE_NAME` dans `sw.js`. Tout nouveau fichier doit aussi être ajouté à `PRECACHE_PATHS` (`cache.addAll` échoue en bloc si un chemin est faux).
+
+## Architecture
+
+**Démarrage** (`js/main.js`) : les templates (`js/templates/`) injectent tout le HTML dans les points de montage d'`index.html`, l'édition est chargée dynamiquement, les événements sont branchés, puis la synchronisation Firebase démarre. Les modules `js/ui/` retrouvent les éléments par leur `id` : un `id` modifié dans un template doit l'être dans `ui/`.
+
+**Rendu** : pas de framework. Une action (`services/userActions.js`) modifie `state` (`state/store.js`), appelle `notifyUiUpdate()` qui relance `updateUI()` et reconstruit les vues en `innerHTML` (échapper avec `escapeHtml`, et rebrancher les écouteurs après chaque rendu), puis sauvegarde. Les hooks enregistrés par `registerUiHooks` évitent que `store.js` importe l'UI. Trois modes d'affichage (`state.viewMode`) : `condensed`, `timeline`, `compact`.
+
+**Éditions** : le moteur ne connaît aucun festival en dur. `js/festivals/registry.js` liste les éditions (la marche à suivre pour en ajouter une est en tête du fichier), chacune avec `config.js` et `lineup.js`. `state/edition.js` expose l'édition courante à toute l'application. `activateEdition` (`ui/editionSwitcher.js`) change d'édition à chaud : rechargement des données, thème, puis réabonnement Firestore.
+
+**Thèmes et scènes** : `config.theme` correspond à un bloc `[data-festival-theme="…"]` de `css/variables.css`. Chaque palette de scène est définie deux fois : la classe `stage-palette-<nom>` en CSS pour l'écran et `STAGE_PALETTES` (`config/uiConstants.js`) pour l'impression.
+
+**Horaires** : un concert avant `dayRolloverHour` appartient à la journée précédente. Passer par `utils/time.js`.
+
+## Données
+
+- Profils par édition : `artifacts/<firestoreAppId>/public/data/festivaliers/<docId>` (notes, running order, tampons, vus, masqués, commentaires).
+- Comptes communs à toutes les éditions : `artifacts/festivall-accounts/public/data/users/<docId>` (`passwordHash`, `homeLocation`).
+- Authentification Firebase anonyme ; le pseudo et le mot de passe sont vérifiés côté client. Les règles Firestore ne sont pas dans le dépôt.
+- `localStorage` sert de cache hors-ligne (préfixe `festival-planner:`).
+
+Contraintes de compatibilité avec les données existantes :
+
+- La clé d'un groupe (`getBandKey`) dérive de `day`, `stage` et `band` : renommer l'un des trois dans un `lineup.js` orpheline les notes et choix enregistrés.
+- `<docId>` dérive du pseudo (`getUserDocId`).
+- Les sauvegardes utilisent `setDoc` avec une liste explicite de champs : un nouveau champ doit être ajouté dans `firebaseSync.js` et dans `createEmptyUserRecord` ou `createEmptyAccountRecord` (`store.js`), sinon il est effacé.
+- `verifyPassword` accepte le SHA-256 JS et l'ancien hash FNV-1a ; la migration des anciens champs vers les comptes globaux est encore active.
+
+`README.md` décrit une arborescence périmée (`js/data/` n'existe plus, les données sont dans `js/festivals/`).
