@@ -208,7 +208,7 @@ function openMember(docId, uid) {
     writeStorage(STORAGE_KEYS.lastPseudo, state.accessNickname || state.currentUser || docId);
     unsubscribeMember = firestoreMod.onSnapshot(docRef(memberPath(docId)), { includeMetadataChanges: true }, (snap) => {
         // Seul le serveur fait foi : hors ligne, on garde l'accès déjà accordé.
-        if (snap.metadata.fromCache || session?.uid !== uid) return;
+        if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || session?.uid !== uid) return;
         if (snap.data()?.nickname) writeStorage(STORAGE_KEYS.lastPseudo, snap.data().nickname);
         applyMember(docId, snap.data());
     }, (error) => {
