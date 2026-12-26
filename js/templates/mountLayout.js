@@ -1,3 +1,4 @@
+import { getGateHtml } from "./gateTemplate.js";
 import { getSplashHtml } from "./splashTemplate.js";
 import { getHeaderHtml } from "./headerTemplate.js";
 import { getModalsHtml } from "./modalsTemplate.js";
@@ -15,4 +16,6 @@ export function mountAppLayout() {
     if (modalsEl) modalsEl.innerHTML = getModalsHtml();
     if (workspaceEl) workspaceEl.innerHTML = getWorkspaceHtml();
     if (footerEl) footerEl.innerHTML = getFooterHtml();
+    const gateEl = document.getElementById("access-gate");
+    if (gateEl) gateEl.innerHTML = getGateHtml();
 }

@@ -7,7 +7,7 @@ import {
     getStage,
     getStagePrintColors
 } from "../state/edition.js";
-import { state, printState, openAuthPromptIfNeeded } from "../state/store.js";
+import { state, printState } from "../state/store.js";
 import { filterLineupBands } from "./filters.js";
 import { openTileZoomModal } from "./lineupView.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
@@ -594,7 +594,6 @@ export function initPrintEvents() {
                 options: PRINT_SCOPE_OPTIONS,
                 currentValue: printState.scope,
                 onSelect: (sc) => {
-                    if (sc === "my-ro" && !state.currentUser) openAuthPromptIfNeeded();
                     printState.scope = sc;
                     renderPrintOutput();
                 }

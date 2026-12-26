@@ -39,13 +39,14 @@ La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dan
 ## Données et sécurité
 
 - Profils par édition : `artifacts/<firestoreAppId>/public/data/festivaliers/<docId>` (notes, running order, tampons, vus, masqués, commentaires), lus par les membres, écrits par leur auteur.
-- `members/<docId>` (`uid`, `nickname`) : créé à l'inscription avec le code d'invitation (`config/invite`, lisible par personne).
-- `private/<uid>` (`homeLocation`) : propriétaire uniquement.
-- `artifacts/festivall-accounts/...` : anciens comptes, repris puis supprimés à la première connexion de chacun.
-- Firebase Authentication e-mail et mot de passe, avec un e-mail fabriqué `<docId>@festivall.example.com`. Les droits sont dans `firestore.rules`, publiées à la main dans la console : tout nouveau chemin ou champ protégé doit y figurer.
+- `members/<docId>` (`uid`, `nickname`, `status` : `pending`, `active`, `blocked`, `removed` ; absent = actif) : créé à l'inscription avec le code (`config/invite`), validé par l'administrateur.
+- `resets/<docId>` (`gen`, `open`) : lisible avant connexion. Le compte Firebase est `<docId>@festivall.example.com`, puis `<docId>.<gen>@…` après réinitialisation ; vider `members.uid` retire l'accès à l'ancien compte.
+- `homes/<docId>` (`homeLocation`) : propriétaire uniquement. `private/<uid>` et `artifacts/festivall-accounts/...` sont d'anciens emplacements, repris puis supprimés à la connexion.
+- `admins/<uid>` : créé à la main dans la console. `ui/admin.js` et `services/adminService.js` ; les droits sont appliqués par `firestore.rules`.
+- `state.access` pilote la page d'accès (`ui/gate.js`) : l'application n'est visible qu'en `active`.
+- Les règles sont publiées à la main dans la console : tout nouveau chemin ou champ protégé doit y figurer. Les tester sur l'émulateur Firebase (Java 25 ou plus), jamais sur la base réelle.
 - Le projet reste sur le plan gratuit Spark : ne rien introduire qui exige Blaze (Cloud Functions, export managé…).
 - `localStorage` sert de cache hors-ligne (préfixe `festival-planner:`), vidé à la déconnexion.
-- `node scripts/sauvegarde.mjs` copie les anciennes données dans `backups/` (non versionné) ; il utilise la connexion anonyme et ne fonctionne donc qu'avec les anciennes règles.
 
 Contraintes à respecter :
 

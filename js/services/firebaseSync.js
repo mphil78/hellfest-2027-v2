@@ -1,5 +1,5 @@
 import { firebaseConfig } from "../config/firebase.js";
-import { GLOBAL_ACCOUNTS_APP_ID, MEMBER_EMAIL_DOMAIN } from "../config/uiConstants.js";
+import { GLOBAL_ACCOUNTS_APP_ID, MEMBER_EMAIL_DOMAIN, STORAGE_KEYS } from "../config/uiConstants.js";
 import {
     state,
     persistUsersCache,
@@ -7,7 +7,10 @@ import {
     createEmptyUserRecord,
     saveMember,
     saveHomeCache,
-    clearMember
+    clearMember,
+    readStorage,
+    writeStorage,
+    removeStorage
 } from "../state/store.js";
 import { getEditionConfig } from "../state/edition.js";
 import { getUserDocId } from "../utils/helpers.js";
@@ -18,11 +21,12 @@ let authMod = null;
 let firestoreMod = null;
 let sdkPromise = null;
 
-let memberId = null; // docId du membre connecté et vérifié
-let memberUid = null;
+let memberId = null; // docId du membre actif
+let session = null; // { docId, uid } du compte connecté, actif ou non
 let authBusy = false; // connexion en cours : on ignore les changements intermédiaires
 let unsubscribeSnapshot = null;
 let unsubscribeHome = null;
+let unsubscribeMember = null;
 let subscribedAppId = null;
 let initStarted = false;
 let initialSettled = false;
@@ -100,41 +104,119 @@ function setUserLabel(text) {
     if (labelEl) labelEl.textContent = text;
 }
 
-function stopListening() {
+// Écran affiché : "active" montre l'application, les autres valeurs la page d'accès.
+function setAccess(access, nickname = "") {
+    state.access = access;
+    state.accessNickname = nickname;
+    notifyUiUpdate();
+}
+
+function stopData() {
     unsubscribeSnapshot?.();
     unsubscribeHome?.();
     unsubscribeSnapshot = null;
     unsubscribeHome = null;
+    memberId = null;
     state.syncReady = false;
+    state.firebaseReady = false;
+    state.isAdmin = false;
 }
 
+// Coupe tout et efface de l'appareil ce qui vient de la bande.
 function endSession() {
-    stopListening();
-    memberId = null;
-    memberUid = null;
-    state.firebaseReady = false;
+    stopData();
+    unsubscribeMember?.();
+    unsubscribeMember = null;
+    session = null;
     clearMember();
     setUserLabel("Connexion");
     setSyncBadge("sync", "Connecte-toi pour synchroniser");
-    notifyUiUpdate();
 }
 
-function startSession(docId, uid, nickname) {
-    stopListening();
-    if (state.currentUser !== nickname) saveHomeCache(null);
+async function readReset(docId) {
+    const snap = await firestoreMod.getDoc(docRef(["resets", docId]));
+    return { gen: snap.data()?.gen || 0, open: Boolean(snap.data()?.open) };
+}
+
+// Pas de session : connexion, ou choix d'un nouveau mot de passe si le dernier pseudo a été réinitialisé.
+async function showSignedOut() {
+    const nickname = readStorage(STORAGE_KEYS.lastPseudo) || "";
+    let reset = { open: false };
+    if (nickname) {
+        try {
+            reset = await readReset(getUserDocId(nickname));
+        } catch (err) {
+            console.error("Erreur de lecture des réinitialisations:", err);
+        }
+    }
+    setAccess(reset.open ? "reset" : "login", nickname);
+}
+
+// Le compte connecté n'est plus titulaire du pseudo (réinitialisé ou libéré).
+async function lostAccess() {
+    endSession();
+    try {
+        await authMod.signOut(authInstance);
+    } catch (err) {
+        console.error("Erreur de déconnexion:", err);
+    }
+    await showSignedOut();
+    settleInitialSync();
+}
+
+function startData(docId, nickname) {
     memberId = docId;
-    memberUid = uid;
     state.firebaseReady = true;
     saveMember(nickname);
     setUserLabel(nickname);
     subscribeToHome();
     subscribeToCurrentEdition();
-    migrateLegacyAccount().catch((err) => console.error("Erreur reprise ancien compte:", err));
-    notifyUiUpdate();
+    migrateOldHomes().catch((err) => console.error("Erreur reprise ancienne adresse:", err));
+    firestoreMod.getDoc(docRef(["admins", session.uid]))
+        .then((snap) => {
+            state.isAdmin = snap.exists();
+            notifyUiUpdate();
+        })
+        .catch((err) => console.error("Erreur vérification administrateur:", err));
+    setAccess("active", nickname);
+}
+
+function applyMember(docId, member) {
+    if (!member || member.uid !== session.uid) {
+        lostAccess();
+        return;
+    }
+    const status = member.status || "active";
+    if (status === "active") {
+        if (memberId !== docId) startData(docId, member.nickname);
+        return;
+    }
+    // En attente, bloqué ou supprimé : on reste connecté pour voir le statut changer en direct.
+    stopData();
+    clearMember();
+    setUserLabel("Connexion");
+    setAccess(status, member.nickname);
+    settleInitialSync();
+}
+
+function openMember(docId, uid) {
+    stopData();
+    unsubscribeMember?.();
+    session = { docId, uid };
+    writeStorage(STORAGE_KEYS.lastPseudo, state.accessNickname || state.currentUser || docId);
+    unsubscribeMember = firestoreMod.onSnapshot(docRef(memberPath(docId)), { includeMetadataChanges: true }, (snap) => {
+        // Seul le serveur fait foi : hors ligne, on garde l'accès déjà accordé.
+        if (snap.metadata.fromCache || session?.uid !== uid) return;
+        if (snap.data()?.nickname) writeStorage(STORAGE_KEYS.lastPseudo, snap.data().nickname);
+        applyMember(docId, snap.data());
+    }, (error) => {
+        console.error("Erreur écoute du compte:", error);
+        if (error.code === "permission-denied") lostAccess();
+    });
 }
 
 function subscribeToHome() {
-    unsubscribeHome = firestoreMod.onSnapshot(docRef(["private", memberUid]), (snap) => {
+    unsubscribeHome = firestoreMod.onSnapshot(docRef(["homes", memberId]), (snap) => {
         saveHomeCache(snap.data()?.homeLocation || null);
         notifyUiUpdate();
     }, (error) => {
@@ -145,17 +227,19 @@ function subscribeToHome() {
 // Reprend l'adresse enregistrée par une ancienne version, sans écraser une adresse plus récente.
 async function keepOldHomeLocation(homeLocation) {
     if (!homeLocation) return;
-    const ref = docRef(["private", memberUid]);
+    const ref = docRef(["homes", memberId]);
     const snap = await firestoreMod.getDoc(ref);
     if (!snap.data()?.homeLocation) await firestoreMod.setDoc(ref, { homeLocation });
 }
 
-async function migrateLegacyAccount() {
-    const ref = docRef(legacyAccountPath(memberId));
-    const snap = await firestoreMod.getDoc(ref);
-    if (!snap.exists()) return;
-    await keepOldHomeLocation(snap.data().homeLocation);
-    await firestoreMod.deleteDoc(ref);
+async function migrateOldHomes() {
+    for (const path of [["private", session.uid], legacyAccountPath(memberId)]) {
+        const ref = docRef(path);
+        const snap = await firestoreMod.getDoc(ref);
+        if (!snap.exists()) continue;
+        await keepOldHomeLocation(snap.data().homeLocation);
+        await firestoreMod.deleteDoc(ref);
+    }
 }
 
 // Première réception du serveur : crée ma fiche si besoin, ou retire les anciens champs sensibles.
@@ -245,15 +329,20 @@ export async function saveCurrentUserData() {
 }
 
 export async function saveHomeLocation(homeLocation) {
-    if (!memberUid) return false;
+    if (!memberId) return false;
     try {
-        await firestoreMod.setDoc(docRef(["private", memberUid]), { homeLocation });
+        await firestoreMod.setDoc(docRef(["homes", memberId]), { homeLocation });
     } catch (err) {
         console.error("Erreur sauvegarde de l'adresse:", err);
         return false;
     }
     saveHomeCache(homeLocation);
     return true;
+}
+
+// Accès à Firestore pour l'écran d'administration.
+export function firestoreContext() {
+    return { fs: firestoreMod, db: dbInstance };
 }
 
 const BAD_LOGIN_CODES = ["auth/invalid-credential", "auth/invalid-login-credentials", "auth/user-not-found", "auth/wrong-password"];
@@ -265,10 +354,13 @@ function describeAuthError(err) {
     return `Connexion impossible (${err?.code || "erreur inconnue"}).`;
 }
 
-// Connexion, ou création du compte si le code d'invitation est fourni.
+function memberEmail(docId, gen) {
+    return `${docId}${gen ? `.${gen}` : ""}@${MEMBER_EMAIL_DOMAIN}`;
+}
+
+// Connexion, inscription, ou nouveau mot de passe après réinitialisation.
 export async function signInMember(nickname, password, inviteCode) {
     const docId = getUserDocId(nickname);
-    const email = `${docId}@${MEMBER_EMAIL_DOMAIN}`;
     const fail = (error) => ({ ok: false, error });
     let user = null;
     let created = false;
@@ -276,6 +368,12 @@ export async function signInMember(nickname, password, inviteCode) {
     authBusy = true;
     try {
         await ensureFirebaseSdk();
+        const reset = await readReset(docId);
+        if (reset.open && !inviteCode) {
+            setAccess("reset", nickname);
+            return fail("Choisis un nouveau mot de passe et entre le code d'invitation.");
+        }
+        const email = memberEmail(docId, reset.gen);
         try {
             ({ user } = await authMod.signInWithEmailAndPassword(authInstance, email, password));
         } catch (err) {
@@ -290,7 +388,7 @@ export async function signInMember(nickname, password, inviteCode) {
             }
         }
 
-        // Le compte sans fiche membre est inutilisable : on le supprime pour libérer le pseudo.
+        // Un compte sans fiche membre est inutilisable : on le supprime pour libérer le pseudo.
         const abandon = async (error) => {
             await (created ? authMod.deleteUser(user) : authMod.signOut(authInstance));
             endSession();
@@ -298,20 +396,27 @@ export async function signInMember(nickname, password, inviteCode) {
         };
 
         const ref = docRef(memberPath(docId));
-        const snap = await firestoreMod.getDoc(ref);
-        if (snap.exists()) {
-            if (snap.data().uid !== user.uid) return abandon("Ce pseudo doit être réinitialisé par l'administrateur.");
-            startSession(docId, user.uid, snap.data().nickname);
-        } else {
+        const member = (await firestoreMod.getDoc(ref)).data();
+        if (member?.uid !== user.uid) {
+            if (member && member.uid !== "") return abandon("Ce pseudo est déjà pris.");
             if (!inviteCode) return abandon("Ajoute le code d'invitation pour terminer l'inscription.");
             try {
-                await firestoreMod.setDoc(ref, { uid: user.uid, nickname, invite: inviteCode, createdAt: Date.now() });
+                if (member) {
+                    const batch = firestoreMod.writeBatch(dbInstance);
+                    batch.update(ref, { uid: user.uid, invite: inviteCode });
+                    batch.update(docRef(["resets", docId]), { open: false });
+                    await batch.commit();
+                } else {
+                    await firestoreMod.setDoc(ref, { uid: user.uid, nickname, invite: inviteCode, status: "pending", createdAt: Date.now() });
+                }
             } catch (err) {
                 if (err.code !== "permission-denied") throw err;
                 return abandon("Code d'invitation incorrect.");
             }
-            startSession(docId, user.uid, nickname);
         }
+        writeStorage(STORAGE_KEYS.lastPseudo, member?.nickname || nickname);
+        state.accessNickname = member?.nickname || nickname;
+        openMember(docId, user.uid);
         return { ok: true };
     } catch (err) {
         console.error("Erreur de connexion:", err);
@@ -340,7 +445,9 @@ export async function changeMemberPassword(currentPassword, newPassword) {
 }
 
 export async function signOutMember() {
+    removeStorage(STORAGE_KEYS.lastPseudo);
     endSession();
+    setAccess("login");
     try {
         await authMod?.signOut(authInstance);
     } catch (err) {
@@ -352,26 +459,17 @@ export async function signOutMember() {
 async function handleAuthUser(user) {
     if (authBusy) return;
     if (!user || user.isAnonymous) {
-        endSession();
+        // Les écrans de réinitialisation ne doivent pas être remplacés par la déconnexion qui les précède.
+        if (state.access !== "reset") {
+            endSession();
+            await showSignedOut();
+        }
         settleInitialSync();
         return;
     }
-    const docId = user.email.split("@")[0];
-    if (memberId === docId) return;
-    try {
-        const snap = await firestoreMod.getDoc(docRef(memberPath(docId)));
-        if (snap.exists() && snap.data().uid === user.uid) {
-            startSession(docId, user.uid, snap.data().nickname);
-        } else {
-            await signOutMember();
-            settleInitialSync();
-        }
-    } catch (err) {
-        console.error("Erreur de vérification du compte:", err);
-        setSyncBadge("error", "Mode local (cache)");
-        settleInitialSync();
-        window.addEventListener("online", () => handleAuthUser(authInstance.currentUser), { once: true });
-    }
+    const docId = user.email.split("@")[0].split(".")[0];
+    if (session?.uid === user.uid) return;
+    openMember(docId, user.uid);
 }
 
 export async function initFirebaseSync(options = {}) {

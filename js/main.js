@@ -20,7 +20,6 @@ import {
     initFiltersEvents
 } from "./ui/filters.js";
 import {
-    openUserModal,
     isAccountModalOpen,
     closeAccountModal,
     isCommentModalOpen,
@@ -39,8 +38,22 @@ import {
     renderPrintOutput,
     initPrintEvents
 } from "./ui/print.js";
+import { renderGate, initGateEvents } from "./ui/gate.js";
+import { isAdminModalOpen, closeAdminModal, initAdminEvents } from "./ui/admin.js";
+
+// Quand l'accès est retiré, rien ne doit rester ouvert derrière la page d'accès.
+function closeAllModals() {
+    closeFestivalModal();
+    closeAccountModal();
+    closeAdminModal();
+    closeCommentModal();
+    closePrintModal();
+    closeTileZoomModal();
+}
 
 function updateUI() {
+    if (state.access !== "active") closeAllModals();
+    renderGate();
     renderDayFilters();
     renderRoFilters();
     renderStageFilters();
@@ -60,10 +73,7 @@ async function bootstrapApp() {
     applyEditionBranding();
     renderEditionSelector();
 
-    registerUiHooks({
-        onUpdateUI: updateUI,
-        onOpenUserModal: openUserModal
-    });
+    registerUiHooks({ onUpdateUI: updateUI });
 
     document.addEventListener("click", (e) => {
         if (!e.target.closest(".stamp-popover") && !e.target.closest(".stamp-trigger-btn")) {
@@ -76,6 +86,8 @@ async function bootstrapApp() {
         document.querySelectorAll(".stamp-popover").forEach(m => m.classList.add("hidden"));
         if (isFestivalModalOpen()) {
             closeFestivalModal();
+        } else if (isAdminModalOpen()) {
+            closeAdminModal();
         } else if (isAccountModalOpen()) {
             closeAccountModal();
         } else if (isCommentModalOpen()) {
@@ -97,6 +109,8 @@ async function bootstrapApp() {
         }
     });
     initModalsEvents();
+    initGateEvents();
+    initAdminEvents();
     initLineupEvents();
     initPrintEvents();
     initPwa();
@@ -106,8 +120,10 @@ async function bootstrapApp() {
         onSyncStep: setSplashStatus,
         onInitialSyncSettled: () => {
             hideSplash();
-            if (!state.currentUser) {
-                openUserModal();
+            // Hors ligne sans session connue : on propose la connexion.
+            if (state.access === "loading") {
+                state.access = "login";
+                updateUI();
             }
         }
     });

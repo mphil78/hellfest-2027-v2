@@ -37,7 +37,7 @@ export function getHeaderHtml() {
                     <span id="countdown-ended-label" class="countdown-ended-label hidden"></span>
                 </div>
 
-                <button id="profile-btn" type="button" class="profile-btn" title="Choisir ou changer de pseudo">
+                <button id="profile-btn" type="button" class="profile-btn" title="Mon profil">
                     <span id="sync-dot" class="sync-dot" title="Connexion temps réel"></span>
                     <span id="sync-status-label" class="sync-status-label">Sync</span>
                     <span id="current-user-label" class="profile-username">Pseudo</span>

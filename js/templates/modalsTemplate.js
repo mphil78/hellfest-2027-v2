@@ -36,55 +36,6 @@ export function getModalsHtml() {
             </div>
         </div>
 
-        <!-- MODALE CONNEXION (PSEUDO + MOT DE PASSE UNIQUEMENT) -->
-        <div id="user-modal" class="hidden modal-backdrop">
-            <div class="modal-dialog">
-                <div class="modal-header">
-                    <div>
-                        <h3 id="user-modal-title" class="font-metal modal-title">Connexion</h3>
-                        <p class="modal-subtitle">Entre ton pseudo et ton mot de passe.</p>
-                    </div>
-                    <button id="close-modal-btn" type="button" class="modal-close-btn">
-                        <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
-                </div>
-
-                <form id="user-form" class="modal-form">
-                    <div>
-                        <label for="nickname-input" class="form-label">Pseudo</label>
-                        <input
-                            type="text"
-                            id="nickname-input"
-                            maxlength="20"
-                            placeholder="Ex: Alex, Marie, Tom..."
-                            class="form-input"
-                            autocomplete="username"
-                            required
-                        >
-                    </div>
-                    <div>
-                        <label for="password-input" class="form-label">Mot de passe <span class="auth-hint-inline">(6 caractères minimum)</span></label>
-                        <input
-                            type="password"
-                            id="password-input"
-                            maxlength="64"
-                            class="form-input"
-                            autocomplete="current-password"
-                            required
-                        >
-                    </div>
-                    <div>
-                        <label for="invite-input" class="form-label">Code d'invitation <span class="auth-hint-inline">(première connexion seulement)</span></label>
-                        <input type="text" id="invite-input" maxlength="64" class="form-input" autocomplete="off">
-                    </div>
-                    <div id="auth-error-msg" class="hidden auth-feedback is-error"></div>
-                    <button type="submit" class="btn btn-primary btn-block">
-                        Se connecter
-                    </button>
-                </form>
-            </div>
-        </div>
-
         <!-- MODALE GESTION DU PROFIL (MOT DE PASSE & FESTIVAL PAR DÉFAUT) -->
         <div id="account-modal" class="hidden modal-backdrop">
             <div class="modal-dialog">
@@ -103,12 +54,9 @@ export function getModalsHtml() {
                     <select id="account-default-edition-select" class="form-input"></select>
                 </div>
 
-                <div id="account-logged-out-box" class="hidden auth-change-pwd-box">
-                    <p class="modal-subtitle">Aucun profil connecté actuellement.</p>
-                    <button type="button" id="account-open-login-btn" class="btn btn-primary btn-block">
-                        Se connecter
-                    </button>
-                </div>
+                <button type="button" id="account-admin-btn" class="hidden btn btn-primary btn-block">
+                    Administration des membres
+                </button>
 
                 <div id="account-address-section" class="hidden auth-change-pwd-box">
                     <div class="section-micro-label">Mon adresse (calcul d'itinéraire)</div>
@@ -171,6 +119,26 @@ export function getModalsHtml() {
                         Se déconnecter / Changer de compte
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- MODALE ADMINISTRATION -->
+        <div id="admin-modal" class="hidden modal-backdrop">
+            <div class="modal-dialog modal-dialog--lg">
+                <div class="modal-header">
+                    <h3 class="font-metal modal-title">Administration</h3>
+                    <button id="close-admin-modal-btn" type="button" class="modal-close-btn" aria-label="Fermer">✕</button>
+                </div>
+                <div id="admin-msg" class="hidden auth-feedback"></div>
+                <div id="admin-member-list" class="admin-member-list"></div>
+                <form id="admin-code-form" class="modal-form">
+                    <div>
+                        <label for="admin-code-input" class="form-label">Code d'invitation</label>
+                        <input type="text" id="admin-code-input" maxlength="64" class="form-input" autocomplete="off" required>
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-block">Changer le code</button>
+                </form>
+                <button type="button" id="admin-backup-btn" class="btn btn-secondary btn-block">Télécharger une sauvegarde</button>
             </div>
         </div>
 

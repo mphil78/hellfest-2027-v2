@@ -106,11 +106,6 @@ export function applyEditionBranding() {
         mobileFilterRatioEl.textContent = `${visibleCountEl?.textContent || totalLen}/${totalLen}`;
     }
 
-    const userModalTitleEl = document.getElementById("user-modal-title");
-    if (userModalTitleEl) {
-        userModalTitleEl.textContent = `Qui prépare son ${cfg.name || "festival"} ?`;
-    }
-
     // Pied de page
     const footerTextEl = document.getElementById("footer-text");
     const footerLinkEl = document.getElementById("footer-official-link");

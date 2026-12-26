@@ -3,20 +3,15 @@ import { getEditionId, getLineup } from "../state/edition.js";
 import { state, ensureCurrentUserRecord, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
 import { saveCurrentUserData } from "../services/firebaseSync.js";
 import {
-    selectUserProfile,
     changeCurrentUserPassword,
     logoutUserProfile,
     updateCurrentUserAddress
 } from "../services/userActions.js";
 import { activateEdition } from "./editionSwitcher.js";
+import { openAdminModal } from "./admin.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 
 let activeCommentBandKey = null;
-
-export function isUserModalOpen() {
-    const userModalEl = document.getElementById("user-modal");
-    return Boolean(userModalEl && !userModalEl.classList.contains("hidden"));
-}
 
 export function isAccountModalOpen() {
     const accountModalEl = document.getElementById("account-modal");
@@ -40,32 +35,10 @@ function setAuthFeedback(el, message, isError) {
     el.classList.add(isError ? "is-error" : "is-success");
 }
 
-export function openUserModal() {
-    const userModalEl = document.getElementById("user-modal");
-    const nicknameInputEl = document.getElementById("nickname-input");
-    const passwordInputEl = document.getElementById("password-input");
-    const authErrorEl = document.getElementById("auth-error-msg");
-    if (!userModalEl) return;
-
-    const inviteInputEl = document.getElementById("invite-input");
-    if (inviteInputEl) inviteInputEl.value = "";
-    if (nicknameInputEl) nicknameInputEl.value = state.currentUser || "";
-    if (passwordInputEl) passwordInputEl.value = "";
-    setAuthFeedback(authErrorEl, "", true);
-
-    userModalEl.classList.remove("hidden");
-    setTimeout(() => (state.currentUser ? passwordInputEl : nicknameInputEl)?.focus(), 50);
-}
-
-export function closeUserModal() {
-    document.getElementById("user-modal")?.classList.add("hidden");
-}
-
 export function openAccountModal() {
     const accountModalEl = document.getElementById("account-modal");
     const subtitleEl = document.getElementById("account-modal-subtitle");
     const defaultSelectEl = document.getElementById("account-default-edition-select");
-    const loggedOutBoxEl = document.getElementById("account-logged-out-box");
     const addressSectionEl = document.getElementById("account-address-section");
     const addressInputEl = document.getElementById("account-address-input");
     const addressMsgEl = document.getElementById("account-address-msg");
@@ -77,15 +50,11 @@ export function openAccountModal() {
 
     const isLoggedIn = Boolean(state.currentUser);
     const homeAddress = state.homeLocation?.address || "";
-    if (subtitleEl) {
-        subtitleEl.textContent = isLoggedIn
-            ? `Connecté en tant que ${state.currentUser}.`
-            : "Préférences du festival par défaut et connexion.";
-    }
+    if (subtitleEl) subtitleEl.textContent = `Connecté en tant que ${state.currentUser}.`;
+    document.getElementById("account-admin-btn")?.classList.toggle("hidden", !state.isAdmin);
     if (defaultSelectEl) {
         defaultSelectEl.value = readStorage(STORAGE_KEYS.defaultEdition) || getEditionId() || "";
     }
-    if (loggedOutBoxEl) loggedOutBoxEl.classList.toggle("hidden", isLoggedIn);
     if (addressSectionEl) addressSectionEl.classList.toggle("hidden", !isLoggedIn);
     if (changePwdSectionEl) changePwdSectionEl.classList.toggle("hidden", !isLoggedIn);
     if (addressInputEl) addressInputEl.value = homeAddress;
@@ -142,7 +111,6 @@ export function openCommentModal(bandKey) {
     if (!item) return;
 
     if (!state.currentUser) {
-        openUserModal();
         return;
     }
 
@@ -182,17 +150,10 @@ export function closeCommentModal() {
 export function initModalsEvents() {
     const profileBtn = document.getElementById("profile-btn");
     const accountSettingsBtn = document.getElementById("account-settings-btn");
-    const userModalEl = document.getElementById("user-modal");
-    const closeModalBtn = document.getElementById("close-modal-btn");
-    const userFormEl = document.getElementById("user-form");
-    const nicknameInputEl = document.getElementById("nickname-input");
-    const passwordInputEl = document.getElementById("password-input");
-    const authErrorEl = document.getElementById("auth-error-msg");
 
     const accountModalEl = document.getElementById("account-modal");
     const closeAccountModalBtn = document.getElementById("close-account-modal-btn");
     const accountDefaultSelectEl = document.getElementById("account-default-edition-select");
-    const accountOpenLoginBtn = document.getElementById("account-open-login-btn");
     const accountAddressFormEl = document.getElementById("account-address-form");
     const accountAddressInputEl = document.getElementById("account-address-input");
     const accountAddressSaveBtn = document.getElementById("account-address-save-btn");
@@ -212,14 +173,12 @@ export function initModalsEvents() {
     const commentCharCountEl = document.getElementById("comment-char-count");
     const clearCommentBtn = document.getElementById("clear-comment-btn");
 
-    if (profileBtn) profileBtn.addEventListener("click", openUserModal);
+    if (profileBtn) profileBtn.addEventListener("click", openAccountModal);
+    document.getElementById("account-admin-btn")?.addEventListener("click", () => {
+        closeAccountModal();
+        openAdminModal();
+    });
     if (accountSettingsBtn) accountSettingsBtn.addEventListener("click", openAccountModal);
-    if (closeModalBtn) closeModalBtn.addEventListener("click", closeUserModal);
-    if (userModalEl) {
-        userModalEl.addEventListener("click", (e) => {
-            if (e.target === userModalEl) closeUserModal();
-        });
-    }
     if (closeAccountModalBtn) closeAccountModalBtn.addEventListener("click", closeAccountModal);
     if (accountModalEl) {
         accountModalEl.addEventListener("click", (e) => {
@@ -231,12 +190,6 @@ export function initModalsEvents() {
             const chosenId = e.target.value;
             writeStorage(STORAGE_KEYS.defaultEdition, chosenId);
             activateEdition(chosenId);
-        });
-    }
-    if (accountOpenLoginBtn) {
-        accountOpenLoginBtn.addEventListener("click", () => {
-            closeAccountModal();
-            openUserModal();
         });
     }
     if (accountAddressFormEl) {
@@ -271,31 +224,10 @@ export function initModalsEvents() {
             setAuthFeedback(accountAddressMsgEl, res.ok ? "Adresse supprimée." : res.error, !res.ok);
         });
     }
-    if (userFormEl) {
-        userFormEl.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            setAuthFeedback(authErrorEl, "", true);
-            const submitBtn = userFormEl.querySelector('button[type="submit"]');
-            submitBtn.disabled = true;
-            const res = await selectUserProfile(
-                nicknameInputEl?.value || "",
-                passwordInputEl?.value || "",
-                document.getElementById("invite-input")?.value || ""
-            );
-            submitBtn.disabled = false;
-            if (!res.ok) {
-                setAuthFeedback(authErrorEl, res.error || "Connexion impossible.", true);
-                passwordInputEl?.focus();
-                return;
-            }
-            closeUserModal();
-        });
-    }
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
             await logoutUserProfile();
             closeAccountModal();
-            openUserModal();
         });
     }
     if (changePwdFormEl) {

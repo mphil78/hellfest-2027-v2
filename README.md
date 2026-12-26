@@ -57,15 +57,16 @@ Puis ouvrir <http://localhost:8000>. Le paramètre `?edition=motocultor-2027` ou
 
 ## Comptes
 
-Chacun se connecte avec un pseudo et un mot de passe (6 caractères minimum). La première connexion demande le code d'invitation. L'adresse du domicile n'est lisible que par son propriétaire ; les choix, notes et commentaires sont visibles par la bande.
+Le line-up n'est affiché qu'aux membres connectés. Chacun choisit un pseudo et un mot de passe (6 caractères minimum), donne le code d'invitation, puis attend la validation de l'administrateur. L'adresse du domicile n'est lisible que par son propriétaire ; les choix, notes et commentaires sont visibles par la bande.
+
+L'administrateur (⚙ → Administration des membres) peut accepter, bloquer, supprimer un membre, réinitialiser un mot de passe, changer le code et télécharger une sauvegarde. Une réinitialisation conserve les choix : la personne se reconnecte avec le même pseudo, un nouveau mot de passe et le code.
 
 Le plan gratuit de Firebase suffit. Réglages dans la console Firebase :
 
 - Authentication : activer « Adresse e-mail / Mot de passe ».
-- Firestore : créer le document `config/invite` avec un champ `code`.
+- Firestore, à la racine : document `config/invite` avec un champ `code`.
+- Firestore, à la racine : document `admins/<UID>`, où `<UID>` est l'identifiant du compte administrateur affiché dans Authentication.
 - Firestore → Règles : publier le contenu de `firestore.rules`.
-
-Mot de passe oublié : supprimer l'utilisateur dans Authentication et le document `members/<pseudo>` dans Firestore. La personne se réinscrit avec le même pseudo et retrouve ses choix.
 
 ## Publier
 

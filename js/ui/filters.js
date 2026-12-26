@@ -1,6 +1,6 @@
 import { RO_FILTERS_LIST, HEART_STAMPS, HEART_COLORS } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId, getLineup, getDays, getStageOrder, getStage } from "../state/edition.js";
-import { state, notifyUiUpdate, openAuthPromptIfNeeded } from "../state/store.js";
+import { state, notifyUiUpdate } from "../state/store.js";
 import { handleRestoreAllTrash } from "../services/userActions.js";
 import {
     fetchDrivingRoute,
@@ -284,9 +284,6 @@ export function renderRoFilters() {
     roFiltersEl.querySelectorAll(".ro-filter-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             const chosen = btn.getAttribute("data-ro-filter");
-            if ((chosen === "my-ro" || chosen === "seen" || chosen === "unrated" || chosen === "trash") && !state.currentUser) {
-                openAuthPromptIfNeeded();
-            }
             state.roFilter = chosen;
             if (chosen === "all" || chosen === "unrated" || chosen === "trash") {
                 state.ratingFilters.clear();
@@ -299,7 +296,6 @@ export function renderRoFilters() {
     roFiltersEl.querySelectorAll(".filter-star-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             const clickedStar = Number(btn.getAttribute("data-filter-star"));
-            if (!state.currentUser) openAuthPromptIfNeeded();
             if (state.ratingFilters.has(clickedStar)) {
                 state.ratingFilters.delete(clickedStar);
             } else {
@@ -319,7 +315,6 @@ export function renderRoFilters() {
             if (state.ratingFilters.size > 0) {
                 state.ratingFilters.clear();
             } else {
-                if (!state.currentUser) openAuthPromptIfNeeded();
                 [1, 2, 3, 4, 5].forEach(s => state.ratingFilters.add(s));
                 if (state.roFilter === "unrated" || state.roFilter === "trash") {
                     state.roFilter = "all";
@@ -332,7 +327,6 @@ export function renderRoFilters() {
     roFiltersEl.querySelectorAll(".filter-heart-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             const color = btn.getAttribute("data-filter-heart");
-            if (!state.currentUser) openAuthPromptIfNeeded();
             if (state.heartFilters.has(color)) {
                 state.heartFilters.delete(color);
             } else {
@@ -352,7 +346,6 @@ export function renderRoFilters() {
             if (state.heartFilters.size > 0) {
                 state.heartFilters.clear();
             } else {
-                if (!state.currentUser) openAuthPromptIfNeeded();
                 HEART_COLORS.forEach(c => state.heartFilters.add(c));
                 if (state.roFilter === "unrated" || state.roFilter === "trash") {
                     state.roFilter = "all";

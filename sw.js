@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v59";
+const CACHE_NAME = "festivall-pwa-v60";
 
 const PRECACHE_PATHS = [
     "./",
@@ -12,6 +12,7 @@ const PRECACHE_PATHS = [
     "./css/cards.css",
     "./css/modals.css",
     "./css/print.css",
+    "./css/gate.css",
     "./js/main.js",
     "./js/config/firebase.js",
     "./js/config/uiConstants.js",
@@ -32,6 +33,10 @@ const PRECACHE_PATHS = [
     "./js/services/firebaseSync.js",
     "./js/services/routeService.js",
     "./js/services/userActions.js",
+    "./js/services/adminService.js",
+    "./js/templates/gateTemplate.js",
+    "./js/ui/gate.js",
+    "./js/ui/admin.js",
     "./js/templates/splashTemplate.js",
     "./js/templates/headerTemplate.js",
     "./js/templates/modalsTemplate.js",

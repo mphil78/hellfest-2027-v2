@@ -60,6 +60,10 @@ export const state = {
     currentUser: readStorage(STORAGE_KEYS.member),
     firebaseReady: false,
     syncReady: false, // données de l'édition reçues du serveur
+    // Un membre déjà connecté garde l'accès hors ligne.
+    access: readStorage(STORAGE_KEYS.member) ? "active" : "loading",
+    accessNickname: "",
+    isAdmin: false,
     homeLocation: loadHomeCache(),
     allUsersData: {}
 };
@@ -138,26 +142,17 @@ export function persistUsersCache() {
 }
 
 let uiUpdateHandler = null;
-let openUserModalHandler = null;
 
-export function registerUiHooks({ onUpdateUI, onOpenUserModal }) {
+export function registerUiHooks({ onUpdateUI }) {
     if (onUpdateUI) uiUpdateHandler = onUpdateUI;
-    if (onOpenUserModal) openUserModalHandler = onOpenUserModal;
 }
 
 export function notifyUiUpdate() {
     if (uiUpdateHandler) uiUpdateHandler();
 }
 
-export function openAuthPromptIfNeeded() {
-    if (openUserModalHandler) openUserModalHandler();
-}
-
 export function ensureCurrentUserRecord() {
-    if (!state.currentUser) {
-        openAuthPromptIfNeeded();
-        return null;
-    }
+    if (!state.currentUser) return null;
     const docId = getUserDocId(state.currentUser);
     // Sans données connues, on n'écrit pas : une fiche vide écraserait celle du serveur.
     if (!state.syncReady && !state.allUsersData[docId]) return null;

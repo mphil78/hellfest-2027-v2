@@ -1,5 +1,5 @@
 // Règles de sécurité Firestore de Festiv'All (à publier dans la console Firebase).
-// Code d'invitation : document config/invite, champ "code" (chaîne), créé à la main dans la console.
+// Créés à la main dans la console : config/invite (champ "code") et admins/<uid de l'administrateur>.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,46 +11,103 @@ service cloud.firestore {
         && request.auth.token.email.matches('.*@festivall[.]example[.]com');
     }
 
-    function pseudoId() {
+    // E-mail fabriqué : <pseudo>@… puis <pseudo>.<n>@… après la n-ième réinitialisation.
+    function localPart() {
       return request.auth.token.email.split('@')[0];
     }
 
-    // Membre = compte dont la fiche a été créée avec le code d'invitation.
+    function pseudoId() {
+      return localPart().split('[.]')[0];
+    }
+
+    function expectedLocalPart(docId) {
+      return exists(/databases/$(database)/documents/resets/$(docId))
+        ? docId + '.' + string(get(/databases/$(database)/documents/resets/$(docId)).data.gen)
+        : docId;
+    }
+
+    // Titulaire actuel du pseudo (un compte d'avant réinitialisation ne l'est plus).
+    function isMe(docId) {
+      return hasPseudo() && pseudoId() == docId && localPart() == expectedLocalPart(docId);
+    }
+
+    // Membre actif. Les fiches créées avant la validation n'ont pas de statut : elles sont actives.
     function isMember() {
       return hasPseudo()
-        && get(/databases/$(database)/documents/members/$(pseudoId())).data.uid == request.auth.uid;
+        && isMe(pseudoId())
+        && get(/databases/$(database)/documents/members/$(pseudoId())).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/members/$(pseudoId())).data.get('status', 'active') == 'active';
     }
 
-    function isMe(docId) {
-      return hasPseudo() && pseudoId() == docId;
+    function isAdmin() {
+      return hasPseudo() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Aucune règle pour config/ : le code d'invitation n'est lisible par personne.
+    function inviteIsValid() {
+      return request.resource.data.invite == get(/databases/$(database)/documents/config/invite).data.code;
+    }
+
+    // Personne ne peut se déclarer administrateur depuis l'application.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /config/invite {
+      allow read, write: if isAdmin();
+    }
 
     match /members/{docId} {
-      allow get: if isMe(docId);
+      allow get: if isMe(docId) || isAdmin();
+      allow list, delete: if isAdmin();
+      // Inscription : en attente de validation.
       allow create: if isMe(docId)
-        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'invite', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'invite', 'status', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.nickname is string
         && request.resource.data.nickname.size() <= 20
-        && request.resource.data.invite == get(/databases/$(database)/documents/config/invite).data.code;
+        && request.resource.data.status == 'pending'
+        && inviteIsValid();
+      // Après réinitialisation (uid vidé), le titulaire reprend sa fiche sans changer son statut.
+      allow update: if isAdmin() || (isMe(docId)
+        && resource.data.uid == ''
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'invite'])
+        && inviteIsValid());
     }
 
-    // Données personnelles (adresse) : propriétaire uniquement.
+    // Lisible avant connexion pour savoir quel compte utiliser ; ne contient qu'un compteur.
+    match /resets/{docId} {
+      allow get: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isMe(docId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+        && request.resource.data.open == false
+        && getAfter(/databases/$(database)/documents/members/$(docId)).data.uid == request.auth.uid);
+    }
+
+    // Adresse : lisible par son seul propriétaire, l'administrateur peut seulement l'effacer.
+    match /homes/{docId} {
+      allow get, create, update: if isMember() && pseudoId() == docId;
+      allow delete: if isAdmin() || (isMember() && pseudoId() == docId);
+    }
+
+    // Ancien emplacement de l'adresse, repris à la connexion.
     match /private/{uid} {
-      allow read, write: if isMember() && request.auth.uid == uid;
+      allow get: if isMember() && request.auth.uid == uid;
+      allow delete: if isAdmin() || (isMember() && request.auth.uid == uid);
     }
 
     // Choix, notes et commentaires : lus par la bande, modifiés par leur auteur.
     match /artifacts/{appId}/public/data/festivaliers/{docId} {
-      allow read: if isMember();
-      allow write: if isMember() && isMe(docId);
+      allow read: if isMember() || isAdmin();
+      allow create, update: if isMember() && pseudoId() == docId;
+      allow delete: if isAdmin() || (isMember() && pseudoId() == docId);
     }
 
     // Anciens comptes : chacun peut seulement reprendre puis supprimer le sien.
     match /artifacts/festivall-accounts/public/data/users/{docId} {
-      allow get, delete: if isMember() && isMe(docId);
+      allow get: if isMember() && pseudoId() == docId;
+      allow delete: if isAdmin() || (isMember() && pseudoId() == docId);
     }
   }
 }

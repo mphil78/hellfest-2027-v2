@@ -4,6 +4,7 @@ export const STORAGE_PREFIX = "festival-planner";
 
 export const STORAGE_KEYS = {
     member: `${STORAGE_PREFIX}:member`,
+    lastPseudo: `${STORAGE_PREFIX}:last-pseudo`,
     homeCache: `${STORAGE_PREFIX}:home-cache`,
     viewMode: `${STORAGE_PREFIX}:view-mode`,
     edition: `${STORAGE_PREFIX}:edition`,
