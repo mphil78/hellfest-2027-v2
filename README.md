@@ -1,37 +1,72 @@
-# Hellfest 2027 — Architecture modulaire (ES Modules + CSS natif + PWA)
+# Festiv'All
 
-Application web progressive (PWA) du Line-Up et Running Order partagé Hellfest 2027, 100 % autonome en HTML, CSS natif et modules ES sans outil de compilation ni CDN CSS externe (compatible GitHub Pages et mode hors-ligne).
+Line-up et running order partagés pour préparer un festival entre amis. L'application fonctionne dans le navigateur, s'installe sur téléphone (PWA) et reste consultable hors ligne.
 
-## Arborescence
+## Festivals disponibles
 
-- `index.html` : squelette HTML léger et points de montage.
-- `manifest.webmanifest` & `sw.js` : configuration PWA installable et Service Worker hors-ligne.
-- `icons/` : icônes PWA (`192x192`, `512x512`, `maskable`, `apple-touch-icon`).
-- `css/`
-  - `variables.css` : palette de couleurs et thèmes des 10 scènes (`--stage-*`).
-  - `base.css` : réinitialisation, typographie, tailles d'icônes SVG et barres de défilement.
-  - `layout.css` : en-tête responsive, tiroir de filtres, barre des scènes, grille par jour et pied de page.
-  - `components.css` : boutons, recherche, compte à rebours, profil et contrôles de filtres.
-  - `cards.css` : cartes groupes (vue condensée, vue horaires et zoom mobile) et leurs actions.
-  - `modals.css` : modales (pseudo, zoom tuile mobile, commentaire concert et barre d'outils PDF).
-  - `print.css` : feuilles d'aperçu et règles `@media print` A4.
-- `js/`
-  - `main.js` : point d'entrée et orchestration des modules.
-  - `config/firebase.js` : configuration Firebase.
-  - `data/`
-    - `festival.js` : scènes, pays, filtres et constantes d'affichage.
-    - `lineup.js` : base de données des groupes.
-  - `state/store.js` : état partagé (`state`, `printState`) et cache local hors-ligne (`localStorage`).
-  - `utils/`
-    - `helpers.js` : normalisation, échappement HTML, drapeaux et liens externes.
-    - `time.js` : conversion des horaires festival et détection des clashs.
-  - `services/`
-    - `firebaseSync.js` : authentification anonyme, synchronisation temps réel Firestore et sauvegarde.
-    - `userActions.js` : actions utilisateur (profil, notes, Running Order, tampons, vus, poubelle).
-  - `templates/` : templates HTML modulaires (`headerTemplate.js`, `modalsTemplate.js`, `workspaceTemplate.js`, `mountLayout.js`).
-  - `ui/` : composants et vues (`favicon.js`, `pwa.js`, `header.js`, `modals.js`, `filters.js`, `bandCard.js`, `lineupView.js`, `print.js`).
+| Festival | Éditions |
+|---|---|
+| Hellfest | 2026, 2027 |
+| Motocultor | 2027 |
+| We Love Green | 2027 |
 
-## Publication GitHub Pages & Test local
+Certains horaires sont simulés tant que le programme officiel n'est pas publié : l'application l'indique alors à l'écran.
 
-- Publier l'ensemble de l'arborescence sur GitHub Pages (tous les chemins sont relatifs).
-- En local, servir le dossier via un serveur HTTP (ex. extension Live Server dans VS Code) et non en `file://`.
+## Fonctionnalités
+
+- **Trois vues** : cartes, timeline horaire et vue épurée.
+- **Filtres** : par jour, scène, note, tampon ou recherche (groupe, style, titre phare).
+- **Mes choix** : note de 1 à 5 étoiles, running order, tampons de priorité (rouge, rose, gris), concerts vus, commentaires et groupes masqués.
+- **La bande** : voir qui a choisi quel concert et lire les retours des autres.
+- **Clashs** : signalement des concerts du running order qui se chevauchent.
+- **Impression et PDF** au format A4.
+- **Pratique** : compte à rebours, distance et durée du trajet depuis chez soi, liens Wikipédia, Deezer et YouTube.
+
+## Technique
+
+HTML, CSS natif et modules ES, sans outil de compilation ni dépendance à installer. Les données partagées sont dans Firebase Firestore.
+
+```
+index.html          Page unique et points de montage
+sw.js               Service worker (mode hors ligne)
+manifest.webmanifest
+css/                Styles et thèmes des festivals
+icons/              Icônes de l'application et des festivals
+js/
+  main.js           Point d'entrée
+  festivals/        Un dossier par édition (config.js, lineup.js) et registry.js
+  templates/        HTML des différentes zones
+  ui/               Affichage et interactions
+  services/         Firebase, actions utilisateur, itinéraire
+  state/            État de l'application et cache local
+  utils/            Horaires et fonctions communes
+  config/           Constantes et configuration Firebase
+```
+
+## Lancer en local
+
+L'application doit être servie par HTTP : elle ne fonctionne pas en ouvrant `index.html` directement.
+
+```bash
+python -m http.server 8000
+```
+
+Puis ouvrir <http://localhost:8000>. Le paramètre `?edition=motocultor-2027` ouvre directement une édition.
+
+> **Attention** : la version locale utilise la même base Firebase que le site publié. Toute modification faite en local touche les données réelles.
+
+## Comptes
+
+Chacun se connecte avec un pseudo et un mot de passe (6 caractères minimum). La première connexion demande le code d'invitation. L'adresse du domicile n'est lisible que par son propriétaire ; les choix, notes et commentaires sont visibles par la bande.
+
+Le plan gratuit de Firebase suffit. Réglages dans la console Firebase :
+
+- Authentication : activer « Adresse e-mail / Mot de passe ».
+- Firestore : créer le document `config/invite` avec un champ `code`.
+- Firestore → Règles : publier le contenu de `firestore.rules`.
+
+Mot de passe oublié : supprimer l'utilisateur dans Authentication et le document `members/<pseudo>` dans Firestore. La personne se réinscrit avec le même pseudo et retrouve ses choix.
+
+## Publier
+
+Le dossier se publie tel quel sur GitHub Pages (tous les chemins sont relatifs). Avant chaque publication, incrémenter `CACHE_NAME` dans `sw.js`.

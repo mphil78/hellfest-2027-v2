@@ -42,16 +42,11 @@ export function getModalsHtml() {
                 <div class="modal-header">
                     <div>
                         <h3 id="user-modal-title" class="font-metal modal-title">Connexion</h3>
-                        <p class="modal-subtitle">Choisis ton pseudo et entre ton mot de passe (session valable 5 jours).</p>
+                        <p class="modal-subtitle">Entre ton pseudo et ton mot de passe.</p>
                     </div>
                     <button id="close-modal-btn" type="button" class="modal-close-btn">
                         <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
-                </div>
-
-                <div id="existing-users-section" class="hidden existing-users-block">
-                    <div class="section-micro-label">Profils existants (cliquer pour pré-remplir) :</div>
-                    <div id="existing-users-list" class="existing-users-list"></div>
                 </div>
 
                 <form id="user-form" class="modal-form">
@@ -68,15 +63,19 @@ export function getModalsHtml() {
                         >
                     </div>
                     <div>
-                        <label for="password-input" class="form-label">Mot de passe <span class="auth-hint-inline">(par défaut : ton pseudo)</span></label>
+                        <label for="password-input" class="form-label">Mot de passe <span class="auth-hint-inline">(6 caractères minimum)</span></label>
                         <input
                             type="password"
                             id="password-input"
                             maxlength="64"
-                            placeholder="Laisse vide ou tape ton pseudo par défaut"
                             class="form-input"
                             autocomplete="current-password"
+                            required
                         >
+                    </div>
+                    <div>
+                        <label for="invite-input" class="form-label">Code d'invitation <span class="auth-hint-inline">(première connexion seulement)</span></label>
+                        <input type="text" id="invite-input" maxlength="64" class="form-input" autocomplete="off">
                     </div>
                     <div id="auth-error-msg" class="hidden auth-feedback is-error"></div>
                     <button type="submit" class="btn btn-primary btn-block">
@@ -146,7 +145,7 @@ export function getModalsHtml() {
                                 type="password"
                                 id="current-password-input"
                                 maxlength="64"
-                                placeholder="Par défaut : ton pseudo"
+                                placeholder="Mot de passe actuel"
                                 class="form-input"
                                 autocomplete="current-password"
                             >
@@ -157,7 +156,7 @@ export function getModalsHtml() {
                                 type="password"
                                 id="new-password-input"
                                 maxlength="64"
-                                placeholder="Nouveau mot de passe (min. 2 car.)"
+                                placeholder="Nouveau mot de passe (min. 6 car.)"
                                 class="form-input"
                                 autocomplete="new-password"
                                 required

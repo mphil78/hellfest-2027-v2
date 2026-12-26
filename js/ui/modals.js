@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from "../config/uiConstants.js";
 import { getEditionId, getLineup } from "../state/edition.js";
-import { state, ensureCurrentUserRecord, getCurrentUserAccount, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
+import { state, ensureCurrentUserRecord, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
 import { saveCurrentUserData } from "../services/firebaseSync.js";
 import {
     selectUserProfile,
@@ -28,52 +28,6 @@ export function isCommentModalOpen() {
     return Boolean(commentModalEl && !commentModalEl.classList.contains("hidden"));
 }
 
-export function renderExistingUsersInModal() {
-    const existingUsersSectionEl = document.getElementById("existing-users-section");
-    const existingUsersListEl = document.getElementById("existing-users-list");
-    if (!existingUsersSectionEl || !existingUsersListEl) return;
-
-    const mergedUsers = new Map();
-    Object.values(state.accountsData || {}).forEach(acc => {
-        if (acc?.nickname) mergedUsers.set(getUserDocId(acc.nickname), { nickname: acc.nickname, runningOrder: {} });
-    });
-    Object.values(state.allUsersData || {}).forEach(u => {
-        if (u?.nickname) mergedUsers.set(getUserDocId(u.nickname), u);
-    });
-    const users = Array.from(mergedUsers.values());
-    if (users.length === 0) {
-        existingUsersSectionEl.classList.add("hidden");
-        return;
-    }
-
-    existingUsersSectionEl.classList.remove("hidden");
-    existingUsersListEl.innerHTML = users.map(u => {
-        const isCurrent = state.currentUser && getUserDocId(state.currentUser) === getUserDocId(u.nickname);
-        const roLen = Object.keys(u.runningOrder || {}).filter(k => u.runningOrder[k]).length;
-        return `
-            <button type="button" data-pick-user="${escapeHtml(u.nickname)}" class="user-pick-btn ${isCurrent ? "is-current" : ""}">
-                <span>${escapeHtml(u.nickname)}</span>
-                <span class="user-pick-count">(${roLen})</span>
-            </button>
-        `;
-    }).join("");
-
-    existingUsersListEl.querySelectorAll("[data-pick-user]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const chosen = btn.getAttribute("data-pick-user") || "";
-            const nicknameInputEl = document.getElementById("nickname-input");
-            const passwordInputEl = document.getElementById("password-input");
-            const authErrorEl = document.getElementById("auth-error-msg");
-            if (nicknameInputEl) nicknameInputEl.value = chosen;
-            if (passwordInputEl) {
-                passwordInputEl.value = "";
-                passwordInputEl.focus();
-            }
-            if (authErrorEl) authErrorEl.classList.add("hidden");
-        });
-    });
-}
-
 function setAuthFeedback(el, message, isError) {
     if (!el) return;
     if (!message) {
@@ -93,7 +47,8 @@ export function openUserModal() {
     const authErrorEl = document.getElementById("auth-error-msg");
     if (!userModalEl) return;
 
-    renderExistingUsersInModal();
+    const inviteInputEl = document.getElementById("invite-input");
+    if (inviteInputEl) inviteInputEl.value = "";
     if (nicknameInputEl) nicknameInputEl.value = state.currentUser || "";
     if (passwordInputEl) passwordInputEl.value = "";
     setAuthFeedback(authErrorEl, "", true);
@@ -121,13 +76,10 @@ export function openAccountModal() {
     if (!accountModalEl) return;
 
     const isLoggedIn = Boolean(state.currentUser);
-    const myAccount = getCurrentUserAccount();
-    const myDocId = isLoggedIn ? getUserDocId(state.currentUser) : null;
-    const myEditionUser = myDocId ? state.allUsersData[myDocId] : null;
-    const homeAddress = myAccount?.homeLocation?.address || myEditionUser?.homeLocation?.address || "";
+    const homeAddress = state.homeLocation?.address || "";
     if (subtitleEl) {
         subtitleEl.textContent = isLoggedIn
-            ? `Connecté en tant que ${state.currentUser} (session 5 jours).`
+            ? `Connecté en tant que ${state.currentUser}.`
             : "Préférences du festival par défaut et connexion.";
     }
     if (defaultSelectEl) {
@@ -315,18 +267,22 @@ export function initModalsEvents() {
         accountAddressClearBtn.addEventListener("click", async () => {
             if (accountAddressInputEl) accountAddressInputEl.value = "";
             setAuthFeedback(accountAddressMsgEl, "", false);
-            await updateCurrentUserAddress("");
-            setAuthFeedback(accountAddressMsgEl, "Adresse supprimée.", false);
+            const res = await updateCurrentUserAddress("");
+            setAuthFeedback(accountAddressMsgEl, res.ok ? "Adresse supprimée." : res.error, !res.ok);
         });
     }
     if (userFormEl) {
         userFormEl.addEventListener("submit", async (e) => {
             e.preventDefault();
             setAuthFeedback(authErrorEl, "", true);
+            const submitBtn = userFormEl.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
             const res = await selectUserProfile(
                 nicknameInputEl?.value || "",
-                passwordInputEl?.value || ""
+                passwordInputEl?.value || "",
+                document.getElementById("invite-input")?.value || ""
             );
+            submitBtn.disabled = false;
             if (!res.ok) {
                 setAuthFeedback(authErrorEl, res.error || "Connexion impossible.", true);
                 passwordInputEl?.focus();
@@ -336,8 +292,8 @@ export function initModalsEvents() {
         });
     }
     if (logoutBtn) {
-        logoutBtn.addEventListener("click", () => {
-            logoutUserProfile();
+        logoutBtn.addEventListener("click", async () => {
+            await logoutUserProfile();
             closeAccountModal();
             openUserModal();
         });

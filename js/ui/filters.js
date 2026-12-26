@@ -1,6 +1,6 @@
 import { RO_FILTERS_LIST, HEART_STAMPS, HEART_COLORS } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId, getLineup, getDays, getStageOrder, getStage } from "../state/edition.js";
-import { state, getCurrentUserAccount, notifyUiUpdate, openAuthPromptIfNeeded } from "../state/store.js";
+import { state, notifyUiUpdate, openAuthPromptIfNeeded } from "../state/store.js";
 import { handleRestoreAllTrash } from "../services/userActions.js";
 import {
     fetchDrivingRoute,
@@ -25,9 +25,7 @@ export async function renderFestivalRouteWidget() {
     }
 
     boxEl.classList.remove("hidden");
-    const myAccount = getCurrentUserAccount();
-    const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
-    const home = myAccount?.homeLocation || (myDocId ? state.allUsersData[myDocId]?.homeLocation : null);
+    const home = state.homeLocation;
     linkEl.href = buildGoogleMapsDirectionsUrl(dest);
 
     if (!home || !Number.isFinite(home.lat) || !Number.isFinite(home.lng)) {

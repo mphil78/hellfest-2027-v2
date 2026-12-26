@@ -1,0 +1,56 @@
+// Règles de sécurité Firestore de Festiv'All (à publier dans la console Firebase).
+// Code d'invitation : document config/invite, champ "code" (chaîne), créé à la main dans la console.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Connecté avec un compte pseudo + mot de passe (les anonymes n'ont pas d'e-mail).
+    function hasPseudo() {
+      return request.auth != null
+        && 'email' in request.auth.token
+        && request.auth.token.email.matches('.*@festivall[.]example[.]com');
+    }
+
+    function pseudoId() {
+      return request.auth.token.email.split('@')[0];
+    }
+
+    // Membre = compte dont la fiche a été créée avec le code d'invitation.
+    function isMember() {
+      return hasPseudo()
+        && get(/databases/$(database)/documents/members/$(pseudoId())).data.uid == request.auth.uid;
+    }
+
+    function isMe(docId) {
+      return hasPseudo() && pseudoId() == docId;
+    }
+
+    // Aucune règle pour config/ : le code d'invitation n'est lisible par personne.
+
+    match /members/{docId} {
+      allow get: if isMe(docId);
+      allow create: if isMe(docId)
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'invite', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() <= 20
+        && request.resource.data.invite == get(/databases/$(database)/documents/config/invite).data.code;
+    }
+
+    // Données personnelles (adresse) : propriétaire uniquement.
+    match /private/{uid} {
+      allow read, write: if isMember() && request.auth.uid == uid;
+    }
+
+    // Choix, notes et commentaires : lus par la bande, modifiés par leur auteur.
+    match /artifacts/{appId}/public/data/festivaliers/{docId} {
+      allow read: if isMember();
+      allow write: if isMember() && isMe(docId);
+    }
+
+    // Anciens comptes : chacun peut seulement reprendre puis supprimer le sien.
+    match /artifacts/festivall-accounts/public/data/users/{docId} {
+      allow get, delete: if isMember() && isMe(docId);
+    }
+  }
+}

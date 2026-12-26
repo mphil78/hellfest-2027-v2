@@ -36,18 +36,20 @@ La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dan
 
 **Horaires** : un concert avant `dayRolloverHour` appartient à la journée précédente. Passer par `utils/time.js`.
 
-## Données
+## Données et sécurité
 
-- Profils par édition : `artifacts/<firestoreAppId>/public/data/festivaliers/<docId>` (notes, running order, tampons, vus, masqués, commentaires).
-- Comptes communs à toutes les éditions : `artifacts/festivall-accounts/public/data/users/<docId>` (`passwordHash`, `homeLocation`).
-- Authentification Firebase anonyme ; le pseudo et le mot de passe sont vérifiés côté client. Les règles Firestore ne sont pas dans le dépôt.
-- `localStorage` sert de cache hors-ligne (préfixe `festival-planner:`).
+- Profils par édition : `artifacts/<firestoreAppId>/public/data/festivaliers/<docId>` (notes, running order, tampons, vus, masqués, commentaires), lus par les membres, écrits par leur auteur.
+- `members/<docId>` (`uid`, `nickname`) : créé à l'inscription avec le code d'invitation (`config/invite`, lisible par personne).
+- `private/<uid>` (`homeLocation`) : propriétaire uniquement.
+- `artifacts/festivall-accounts/...` : anciens comptes, repris puis supprimés à la première connexion de chacun.
+- Firebase Authentication e-mail et mot de passe, avec un e-mail fabriqué `<docId>@festivall.example.com`. Les droits sont dans `firestore.rules`, publiées à la main dans la console : tout nouveau chemin ou champ protégé doit y figurer.
+- Le projet reste sur le plan gratuit Spark : ne rien introduire qui exige Blaze (Cloud Functions, export managé…).
+- `localStorage` sert de cache hors-ligne (préfixe `festival-planner:`), vidé à la déconnexion.
+- `node scripts/sauvegarde.mjs` copie les anciennes données dans `backups/` (non versionné) ; il utilise la connexion anonyme et ne fonctionne donc qu'avec les anciennes règles.
 
-Contraintes de compatibilité avec les données existantes :
+Contraintes à respecter :
 
 - La clé d'un groupe (`getBandKey`) dérive de `day`, `stage` et `band` : renommer l'un des trois dans un `lineup.js` orpheline les notes et choix enregistrés.
 - `<docId>` dérive du pseudo (`getUserDocId`).
-- Les sauvegardes utilisent `setDoc` avec une liste explicite de champs : un nouveau champ doit être ajouté dans `firebaseSync.js` et dans `createEmptyUserRecord` ou `createEmptyAccountRecord` (`store.js`), sinon il est effacé.
-- `verifyPassword` accepte le SHA-256 JS et l'ancien hash FNV-1a ; la migration des anciens champs vers les comptes globaux est encore active.
-
-`README.md` décrit une arborescence périmée (`js/data/` n'existe plus, les données sont dans `js/festivals/`).
+- Les sauvegardes utilisent `setDoc` avec une liste explicite de champs : un nouveau champ doit être ajouté dans `firebaseSync.js` et dans `createEmptyUserRecord` (`store.js`), sinon il est effacé.
+- Ne jamais écrire une fiche avant d'avoir reçu les données du serveur (`state.syncReady`) : une fiche vide écraserait les notes.

@@ -1,4 +1,4 @@
-import { STORAGE_KEYS, LEGACY_STORAGE_KEYS, SESSION_DURATION_MS } from "../config/uiConstants.js";
+import { STORAGE_PREFIX, STORAGE_KEYS, LEGACY_STORAGE_KEYS } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId } from "./edition.js";
 import { getUserDocId } from "../utils/helpers.js";
 
@@ -29,27 +29,17 @@ export function removeStorage(key) {
     } catch { /* stockage indisponible */ }
 }
 
-function loadAccountsCache() {
-    const raw = readStorage(STORAGE_KEYS.accountsCache);
-    try {
-        return raw ? JSON.parse(raw) : {};
-    } catch {
-        return {};
-    }
-}
+// Anciens caches qui contenaient les comptes de tout le monde.
+removeStorage(`${STORAGE_PREFIX}:accounts-cache`);
+removeStorage(`${STORAGE_PREFIX}:user-session`);
+removeStorage(`${STORAGE_PREFIX}:current-user`);
 
-function loadActiveUserSession() {
-    const raw = readStorage(STORAGE_KEYS.userSession);
-    if (!raw) return null;
+function loadHomeCache() {
     try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.nickname === "string" && parsed.nickname.trim() && Number(parsed.expiresAt) > Date.now()) {
-            return parsed.nickname.trim();
-        }
-    } catch { /* session invalide */ }
-    removeStorage(STORAGE_KEYS.userSession);
-    removeStorage(STORAGE_KEYS.currentUser);
-    return null;
+        return JSON.parse(readStorage(STORAGE_KEYS.homeCache));
+    } catch {
+        return null;
+    }
 }
 
 function loadSavedViewMode() {
@@ -67,9 +57,10 @@ export const state = {
     showTrashInline: false,
     searchQuery: "",
     viewMode: loadSavedViewMode(),
-    currentUser: loadActiveUserSession(),
+    currentUser: readStorage(STORAGE_KEYS.member),
     firebaseReady: false,
-    accountsData: loadAccountsCache(),
+    syncReady: false, // données de l'édition reçues du serveur
+    homeLocation: loadHomeCache(),
     allUsersData: {}
 };
 
@@ -85,14 +76,6 @@ export const printState = {
     useColors: true
 };
 
-export function createEmptyAccountRecord(nickname) {
-    return {
-        nickname,
-        passwordHash: "",
-        homeLocation: null
-    };
-}
-
 export function createEmptyUserRecord(nickname) {
     return {
         nickname,
@@ -105,33 +88,28 @@ export function createEmptyUserRecord(nickname) {
     };
 }
 
-export function persistAccountsCache() {
-    writeStorage(STORAGE_KEYS.accountsCache, JSON.stringify(state.accountsData));
+export function saveMember(nickname) {
+    state.currentUser = nickname;
+    writeStorage(STORAGE_KEYS.member, nickname);
 }
 
-export function getCurrentUserAccount() {
-    if (!state.currentUser) return null;
-    const docId = getUserDocId(state.currentUser);
-    return state.accountsData[docId] || null;
+export function saveHomeCache(homeLocation) {
+    state.homeLocation = homeLocation;
+    writeStorage(STORAGE_KEYS.homeCache, JSON.stringify(homeLocation));
 }
 
-export function saveUserSession(nickname) {
-    const payload = {
-        nickname,
-        expiresAt: Date.now() + SESSION_DURATION_MS
-    };
-    writeStorage(STORAGE_KEYS.userSession, JSON.stringify(payload));
-    writeStorage(STORAGE_KEYS.currentUser, nickname);
-}
-
-export function clearUserSession() {
-    removeStorage(STORAGE_KEYS.userSession);
-    removeStorage(STORAGE_KEYS.currentUser);
+// Déconnexion : rien de la bande ne reste sur l'appareil.
+export function clearMember() {
     state.currentUser = null;
-}
-
-export function saveCurrentUserName(nickname) {
-    saveUserSession(nickname);
+    state.homeLocation = null;
+    state.allUsersData = {};
+    removeStorage(STORAGE_KEYS.member);
+    removeStorage(STORAGE_KEYS.homeCache);
+    try {
+        Object.keys(localStorage)
+            .filter(key => key.endsWith("users-cache"))
+            .forEach(removeStorage);
+    } catch { /* stockage indisponible */ }
 }
 
 export function saveViewMode(mode) {
@@ -139,6 +117,7 @@ export function saveViewMode(mode) {
 }
 
 export function loadUsersCacheForCurrentEdition() {
+    state.syncReady = false;
     const editionId = getEditionId();
     if (!editionId) {
         state.allUsersData = {};
@@ -180,6 +159,8 @@ export function ensureCurrentUserRecord() {
         return null;
     }
     const docId = getUserDocId(state.currentUser);
+    // Sans données connues, on n'écrit pas : une fiche vide écraserait celle du serveur.
+    if (!state.syncReady && !state.allUsersData[docId]) return null;
     if (!state.allUsersData[docId]) {
         state.allUsersData[docId] = createEmptyUserRecord(state.currentUser);
     }

@@ -3,9 +3,8 @@
 export const STORAGE_PREFIX = "festival-planner";
 
 export const STORAGE_KEYS = {
-    currentUser: `${STORAGE_PREFIX}:current-user`,
-    userSession: `${STORAGE_PREFIX}:user-session`,
-    accountsCache: `${STORAGE_PREFIX}:accounts-cache`,
+    member: `${STORAGE_PREFIX}:member`,
+    homeCache: `${STORAGE_PREFIX}:home-cache`,
     viewMode: `${STORAGE_PREFIX}:view-mode`,
     edition: `${STORAGE_PREFIX}:edition`,
     defaultEdition: `${STORAGE_PREFIX}:default-edition`,
@@ -13,11 +12,11 @@ export const STORAGE_KEYS = {
 };
 
 export const GLOBAL_ACCOUNTS_APP_ID = "festivall-accounts";
-export const SESSION_DURATION_MS = 5 * 24 * 60 * 60 * 1000;
+// Firebase Auth demande un e-mail : il est fabriqué à partir du pseudo (voir aussi firestore.rules).
+export const MEMBER_EMAIL_DOMAIN = "festivall.example.com";
 
 // Anciennes clés (version mono-festival) relues une fois pour ne rien perdre lors de la migration.
 export const LEGACY_STORAGE_KEYS = {
-    currentUser: "hellfest-2027-current-user",
     viewMode: "hellfest2027.viewMode"
 };
 

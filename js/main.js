@@ -21,10 +21,8 @@ import {
 } from "./ui/filters.js";
 import {
     openUserModal,
-    isUserModalOpen,
     isAccountModalOpen,
     closeAccountModal,
-    renderExistingUsersInModal,
     isCommentModalOpen,
     closeCommentModal,
     initModalsEvents
@@ -95,7 +93,6 @@ async function bootstrapApp() {
         onEditionChanged: () => {
             if (isTileZoomModalOpen()) closeTileZoomModal();
             if (isCommentModalOpen()) closeCommentModal();
-            if (isUserModalOpen()) renderExistingUsersInModal();
             updateUI();
         }
     });
@@ -111,11 +108,6 @@ async function bootstrapApp() {
             hideSplash();
             if (!state.currentUser) {
                 openUserModal();
-            }
-        },
-        onSnapshotAfterUsersUpdate: () => {
-            if (isUserModalOpen()) {
-                renderExistingUsersInModal();
             }
         }
     });
