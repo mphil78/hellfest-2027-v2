@@ -126,6 +126,8 @@ export async function handleRestoreAllTrash() {
     if (!state.currentUser) return;
     const docId = getUserDocId(state.currentUser);
     if (!state.allUsersData[docId]) return;
+    const count = Object.values(state.allUsersData[docId].hiddenBands || {}).filter(Boolean).length;
+    if (!count || !window.confirm(`Réafficher tes ${count} groupes masqués ? La liste des masqués sera vidée.`)) return;
     state.allUsersData[docId].hiddenBands = {};
     state.showHiddenOnly = false;
     notifyUiUpdate();
