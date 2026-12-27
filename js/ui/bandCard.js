@@ -103,10 +103,10 @@ export function renderBandCardHtml(
             type="button"
             data-trash-key="${bKey}"
             title="Restaurer ce groupe dans le line-up"
+            aria-label="Restaurer ce groupe dans le line-up"
             class="toggle-trash-btn restore-pill-btn ${zoomed ? "restore-pill-btn--zoomed" : ""}"
         >
-            <svg class="${zoomed ? "icon-sm" : "icon-2xs"}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
-            <span>Restaurer</span>
+            <svg class="${zoomed ? "icon-md" : "icon-xs"}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
         </button>`
         : `<button
             type="button"

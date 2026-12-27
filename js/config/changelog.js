@@ -6,7 +6,8 @@ export const CHANGELOG = [
         date: "27 décembre 2026",
         title: "Des filtres plus simples",
         items: [
-            "Le filtre « Choix de la bande » est retiré. Les membres intéressés restent visibles sur chaque groupe."
+            "Le filtre « Choix de la bande » est retiré. Les membres intéressés restent visibles sur chaque groupe.",
+            "Sur un groupe masqué, « Restaurer » devient une icône pour laisser voir son nom."
         ]
     },
     {
