@@ -35,9 +35,10 @@ export function recordPending(editionId, docId, record, changes) {
     store(editionId, docId, journal);
 }
 
-export function applyPending(editionId, docId, record) {
+export function applyPending(editionId, docId, record, resolveKey = key => key) {
     Object.entries(load(editionId, docId)).forEach(([path, value]) => {
-        const [field, key] = path.split("/");
+        const [field, savedKey] = path.split("/");
+        const key = resolveKey(savedKey);
         if (!record[field]) record[field] = {};
         if (value === null) delete record[field][key];
         else record[field][key] = value;

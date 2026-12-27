@@ -2,6 +2,15 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 6,
+        date: "27 décembre 2026",
+        title: "Prêt pour les horaires officiels",
+        items: [
+            "Si un groupe change de jour ou de scène, tes notes, tampons et Running Order le suivent.",
+            "Le logo du Hellfest s'affiche aussi sans réseau."
+        ]
+    },
+    {
         id: 5,
         date: "27 décembre 2026",
         title: "Des filtres plus simples",

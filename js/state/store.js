@@ -1,6 +1,7 @@
 import { STORAGE_PREFIX, STORAGE_KEYS, LEGACY_STORAGE_KEYS } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId } from "./edition.js";
 import { getUserDocId } from "../utils/helpers.js";
+import { migrateUsers } from "../services/keyMigration.js";
 
 export function readStorage(key, legacyKey = null) {
     try {
@@ -131,7 +132,7 @@ export function loadUsersCacheForCurrentEdition() {
     }
     const raw = readStorage(STORAGE_KEYS.usersCache(editionId), getEditionConfig()?.legacyUsersCacheKey || null);
     try {
-        state.allUsersData = raw ? JSON.parse(raw) : {};
+        state.allUsersData = migrateUsers(raw ? JSON.parse(raw) : {});
     } catch {
         state.allUsersData = {};
     }

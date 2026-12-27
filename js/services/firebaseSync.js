@@ -14,6 +14,7 @@ import {
 } from "../state/store.js";
 import { getEditionConfig, getEditionId } from "../state/edition.js";
 import { hasPending, recordPending, applyPending, snapshotPending, clearSent } from "./pendingChanges.js";
+import { createKeyResolver, migrateUsers } from "./keyMigration.js";
 import { getUserDocId } from "../utils/helpers.js";
 
 let authInstance = null;
@@ -282,9 +283,11 @@ function subscribeToCurrentEdition() {
             updatedMap[docSnap.id] = docSnap.data();
         });
         const editionId = getEditionId();
+        const resolveKey = createKeyResolver();
+        migrateUsers(updatedMap, resolveKey);
         if (hasPending(editionId, memberId)) {
             const mine = updatedMap[memberId] || createEmptyUserRecord(state.currentUser);
-            updatedMap[memberId] = applyPending(editionId, memberId, mine);
+            updatedMap[memberId] = applyPending(editionId, memberId, mine, resolveKey);
         }
         state.allUsersData = updatedMap;
         state.syncReady = true;

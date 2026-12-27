@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v70";
+const CACHE_NAME = "festivall-pwa-v71";
 
 const PRECACHE_PATHS = [
     "./",
@@ -35,6 +35,7 @@ const PRECACHE_PATHS = [
     "./js/services/userActions.js",
     "./js/services/adminService.js",
     "./js/services/pendingChanges.js",
+    "./js/services/keyMigration.js",
     "./js/ui/programme.js",
     "./js/templates/gateTemplate.js",
     "./js/ui/gate.js",
@@ -63,6 +64,7 @@ const PRECACHE_PATHS = [
     "./icons/icon-maskable-512.png",
     "./icons/apple-touch-icon.png",
     "./icons/favicon-32.png",
+    "./icons/hellfest-logo.png",
     "./icons/motocultor-logo.webp",
     "./icons/motocultor-m.webp",
     "./icons/welovegreen-logo.webp",

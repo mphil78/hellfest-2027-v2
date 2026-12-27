@@ -33,8 +33,8 @@ export const FESTIVAL_CONFIG = {
     assets: {
         emblem: "./hellfest-h.png",
         artistIcon: "./hellfest-h-32.png",
-        logo: "https://imgs.search.brave.com/ja_6lUAgnWgCDrbcQUBWYCbCSYtWbaTxbcwe9E3bN14/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9oZWxs/ZmVzdC5mci9pbWFn/ZXMvbG9nb19fc21h/bGwucG5n",
-        logoFallback: "https://hellfest.fr/images/logo__small.png",
+        logo: "./icons/hellfest-logo.png",
+        logoFallback: "./icons/hellfest-logo.png",
         favicons: [
             "./hellfest-h.png",
             "https://cdn.brandfetch.io/hellfest.fr/w/400/h/400/theme/dark/icon.jpeg"

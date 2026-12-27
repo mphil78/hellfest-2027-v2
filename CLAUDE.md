@@ -51,7 +51,7 @@ La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dan
 
 Contraintes à respecter :
 
-- La clé d'un groupe (`getBandKey`) dérive de `day`, `stage` et `band` : renommer l'un des trois dans un `lineup.js` orpheline les notes et choix enregistrés.
+- La clé d'un groupe (`getBandKey`) dérive de `day`, `stage` et `band`. `services/keyMigration.js` retrouve seul un groupe qui change de jour ou de scène ; un groupe renommé doit porter `formerNames`, une scène ou un jour supprimé ou renommé doit figurer dans `formerStages` / `formerDays` (`config.js`), sinon les choix restent orphelins.
 - `<docId>` dérive du pseudo (`getUserDocId`).
 - Les sauvegardes utilisent `setDoc` avec une liste explicite de champs : un nouveau champ doit être ajouté dans `firebaseSync.js` et dans `createEmptyUserRecord` (`store.js`), sinon il est effacé.
 - Toute modification d'une fiche passe à `saveCurrentUserData` la liste `[champ, clé]` touchée, sinon elle est perdue hors ligne (`services/pendingChanges.js`).
