@@ -3,7 +3,7 @@ import { getEditionConfig, getLineup, getDays, getStage, getStageOrder } from ".
 import { state } from "../state/store.js";
 import { handleKeepOnly } from "../services/userActions.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
-import { parseFestivalTimeToMinutes } from "../utils/time.js";
+import { getConcertSpan } from "../utils/time.js";
 
 const GAP_MIN = 30; // en dessous, on ne signale pas de trou
 
@@ -14,25 +14,7 @@ function currentTime() {
     return Number.isNaN(parsed) ? Date.now() : parsed;
 }
 
-// Instants réels des concerts : les jours d'une édition se suivent à partir de startDate.
-function withTimes(items) {
-    const startDate = getEditionConfig()?.startDate || "";
-    const midnight = Date.parse(`${startDate.slice(0, 10)}T00:00:00${startDate.slice(19)}`);
-    const days = getDays();
-    return items.map(item => {
-        const s = parseFestivalTimeToMinutes(item.start);
-        const e = parseFestivalTimeToMinutes(item.end);
-        const dayStart = midnight + days.indexOf(item.day) * 86400000;
-        return {
-            item,
-            key: getBandKey(item),
-            s,
-            e,
-            startAt: s === null ? NaN : dayStart + s * 60000,
-            endAt: e === null ? NaN : dayStart + e * 60000
-        };
-    });
-}
+const withTimes = items => items.map(item => ({ item, key: getBandKey(item), ...getConcertSpan(item) }));
 
 function context() {
     const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
@@ -53,12 +35,12 @@ function formatDelay(ms) {
     return `${Math.round(total / 1440)} j`;
 }
 
-function rowHtml(concert, { fans, me, extra = "", note = "", classes = "" }) {
+function rowHtml(concert, { fans, me, extra = "", note = "", classes = "", endAt = "" }) {
     const { item, key } = concert;
     const cfg = getStage(item.stage);
     const crew = fans(key);
     return `
-        <li class="programme-item ${cfg.theme} ${me?.runningOrder?.[key] ? "is-mine" : ""} ${classes}">
+        <li class="programme-item ${cfg.theme} ${me?.runningOrder?.[key] ? "is-mine" : ""} ${classes}"${endAt ? ` data-end-at="${endAt}"` : ""}>
             <button type="button" class="programme-row" data-programme-band="${key}">
                 <span class="programme-time">${escapeHtml(item.start || "?")}<small>${escapeHtml(item.end || "")}</small></span>
                 <span class="programme-main">
@@ -102,12 +84,14 @@ function liveHtml({ me, all, mine, fans }) {
         ? `<h3 class="programme-subtitle">${title}</h3><ul class="programme-list">${rows}</ul>`
         : "";
 
-    return `
-        <h2 class="font-metal day-section-title"><span class="day-section-accent"></span>En ce moment</h2>
-        ${block("Mes concerts", myRows)}
-        ${block("Sur scène", playing.map(c => rowHtml(c, { fans, me, note: `jusqu'à ${c.item.end}` })).join(""))}
-        ${block("Ensuite", upcoming.map(c => rowHtml(c, { fans, me, note: `dans ${formatDelay(c.startAt - now)}` })).join(""))}
-    `;
+    const blocks = [
+        block("Mes concerts", myRows),
+        block("Sur scène", playing.map(c => rowHtml(c, { fans, me, note: `jusqu'à ${c.item.end}` })).join("")),
+        block("Ensuite", upcoming.map(c => rowHtml(c, { fans, me, note: `dans ${formatDelay(c.startAt - now)}` })).join(""))
+    ].join("");
+    if (!blocks) return "";
+
+    return `<h2 class="font-metal day-section-title"><span class="day-section-accent"></span>En ce moment</h2>${blocks}`;
 }
 
 function dayHtml(dayName, concerts, ctx) {
@@ -128,7 +112,7 @@ function dayHtml(dayName, concerts, ctx) {
             </div>`
             : "";
         const classes = `${clashes.length ? "has-clash" : ""} ${concert.endAt <= now ? "is-past" : ""}`;
-        return gap + rowHtml(concert, { ...ctx, extra, classes });
+        return gap + rowHtml(concert, { ...ctx, extra, classes, endAt: concert.endAt });
     }).join("");
 
     return `
@@ -173,10 +157,14 @@ export function renderProgramme(containerEl, { onOpenBand }) {
     return shown.length;
 }
 
-// Rafraîchit uniquement le direct, sans reconstruire le reste de la vue.
+// Rafraîchit le direct et grise les concerts finis, sans reconstruire le reste de la vue.
 export function refreshProgrammeLive({ onOpenBand }) {
     const liveEl = document.getElementById("programme-live");
     if (!liveEl) return;
     liveEl.innerHTML = liveHtml(context());
     bindRows(liveEl, onOpenBand);
+    const now = currentTime();
+    document.querySelectorAll(".programme-item[data-end-at]").forEach(row => {
+        row.classList.toggle("is-past", Number(row.dataset.endAt) <= now);
+    });
 }

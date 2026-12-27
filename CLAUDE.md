@@ -53,6 +53,6 @@ Contraintes à respecter :
 
 - La clé d'un groupe (`getBandKey`) dérive de `day`, `stage` et `band`. `services/keyMigration.js` retrouve seul un groupe qui change de jour ou de scène ; un groupe renommé doit porter `formerNames`, une scène ou un jour supprimé ou renommé doit figurer dans `formerStages` / `formerDays` (`config.js`), sinon les choix restent orphelins.
 - `<docId>` dérive du pseudo (`getUserDocId`).
-- Les sauvegardes utilisent `setDoc` avec une liste explicite de champs : un nouveau champ doit être ajouté dans `firebaseSync.js` et dans `createEmptyUserRecord` (`store.js`), sinon il est effacé.
-- Toute modification d'une fiche passe à `saveCurrentUserData` la liste `[champ, clé]` touchée, sinon elle est perdue hors ligne (`services/pendingChanges.js`).
+- Les sauvegardes écrivent seulement les clés modifiées (`setDoc` avec `merge`), tirées du journal `services/pendingChanges.js` : un nouveau champ de fiche s'ajoute à `createEmptyUserRecord` (`store.js`) et à `FIELDS` (`keyMigration.js`).
+- Toute modification d'une fiche passe à `saveCurrentUserData` la liste `[champ, clé, valeur d'avant]`, sinon elle n'est pas enregistrée.
 - Ne jamais écrire une fiche avant d'avoir reçu les données du serveur (`state.syncReady`) : une fiche vide écraserait les notes.

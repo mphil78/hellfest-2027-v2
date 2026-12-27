@@ -40,6 +40,20 @@ export function createKeyResolver() {
     };
 }
 
+// Écritures à faire sur le serveur pour déplacer ses anciennes clés : [champ, clé, valeur, avant].
+export function listMoves(record, resolve) {
+    const moves = [];
+    FIELDS.forEach(field => {
+        Object.entries(record?.[field] || {}).forEach(([key, value]) => {
+            const current = resolve(key);
+            if (current === key) return;
+            moves.push([field, key, null, value]);
+            if (!(current in record[field])) moves.push([field, current, value, null]);
+        });
+    });
+    return moves;
+}
+
 // Déplace dans les fiches les choix rattachés à d'anciennes clés. La clé actuelle l'emporte.
 export function migrateUsers(users, resolve = createKeyResolver()) {
     Object.values(users).forEach(record => {

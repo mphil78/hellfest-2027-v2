@@ -229,8 +229,7 @@ export function initModalsEvents() {
     }
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
-            await logoutUserProfile();
-            closeAccountModal();
+            if (await logoutUserProfile()) closeAccountModal();
         });
     }
     if (changePwdFormEl) {
@@ -270,6 +269,8 @@ export function initModalsEvents() {
             if (!u) return;
             const bandKey = activeCommentBandKey;
             const cleanText = (commentTextareaEl?.value || "").trim();
+            const commentBefore = u.comments[bandKey];
+            const seenBefore = u.seen[bandKey];
             if (cleanText) {
                 u.comments[activeCommentBandKey] = cleanText;
             } else {
@@ -282,7 +283,7 @@ export function initModalsEvents() {
             }
             closeCommentModal();
             notifyUiUpdate();
-            await saveCurrentUserData([["comments", bandKey], ["seen", bandKey]]);
+            await saveCurrentUserData([["comments", bandKey, commentBefore], ["seen", bandKey, seenBefore]]);
         });
     }
     if (clearCommentBtn) {
@@ -291,12 +292,13 @@ export function initModalsEvents() {
             const u = ensureCurrentUserRecord();
             if (!u) return;
             const bandKey = activeCommentBandKey;
+            const commentBefore = u.comments[bandKey];
             delete u.comments[activeCommentBandKey];
             if (commentTextareaEl) commentTextareaEl.value = "";
             if (commentCharCountEl) commentCharCountEl.textContent = "0 / 240";
             renderCommentCrewList(activeCommentBandKey);
             notifyUiUpdate();
-            await saveCurrentUserData([["comments", bandKey]]);
+            await saveCurrentUserData([["comments", bandKey, commentBefore]]);
         });
     }
 }

@@ -1,10 +1,16 @@
-import { getEditionConfig } from "../state/edition.js";
+import { getEditionConfig, getLineup } from "../state/edition.js";
+import { getConcertSpan } from "../utils/time.js";
 import { state, saveViewMode } from "../state/store.js";
 
 function getEditionStartTime() {
     const start = getEditionConfig()?.startDate;
     const time = start ? new Date(start).getTime() : NaN;
     return Number.isNaN(time) ? null : time;
+}
+
+function getEditionEndTime() {
+    const ends = getLineup().map(item => getConcertSpan(item).endAt).filter(Number.isFinite);
+    return ends.length ? Math.max(...ends) : null;
 }
 
 export function refreshCountdown() {
@@ -24,12 +30,16 @@ export function refreshCountdown() {
     if (diff <= 0) {
         liveUnitsEl?.classList.add("hidden");
         if (endedLabelEl) {
+            const endTime = getEditionEndTime();
+            const over = endTime === null || Date.now() >= endTime;
             const yearLabel = cfg?.year ? `Édition ${cfg.year} terminée` : "Édition terminée";
-            endedLabelEl.textContent = yearLabel;
+            endedLabelEl.textContent = over ? yearLabel : "C'est parti !";
             endedLabelEl.classList.remove("hidden");
         }
         if (countdownBoxEl) {
-            countdownBoxEl.title = "Consulte ton historique de concerts vus et les souvenirs de la bande";
+            countdownBoxEl.title = Date.now() < (getEditionEndTime() ?? 0)
+                ? "Le festival est en cours"
+                : "Consulte ton historique de concerts vus et les souvenirs de la bande";
         }
         return;
     }

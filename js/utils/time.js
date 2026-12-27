@@ -1,5 +1,5 @@
 import { getBandKey } from "./helpers.js";
-import { getDayRolloverHour } from "../state/edition.js";
+import { getDayRolloverHour, getEditionConfig, getDays } from "../state/edition.js";
 
 // Utilitaires horaires pour la grille Clashfinder (avant l'heure de bascule de l'édition = nuit de la veille)
 export function parseFestivalTimeToMinutes(timeStr) {
@@ -11,6 +11,21 @@ export function parseFestivalTimeToMinutes(timeStr) {
     if (Number.isNaN(h) || Number.isNaN(m)) return null;
     const total = h * 60 + m;
     return h < getDayRolloverHour() ? total + 1440 : total;
+}
+
+// Instants réels d'un concert : les jours d'une édition se suivent à partir de startDate.
+export function getConcertSpan(item) {
+    const startDate = getEditionConfig()?.startDate || "";
+    const midnight = Date.parse(`${startDate.slice(0, 10)}T00:00:00${startDate.slice(19)}`);
+    const dayStart = midnight + getDays().indexOf(item.day) * 86400000;
+    const s = parseFestivalTimeToMinutes(item.start);
+    const e = parseFestivalTimeToMinutes(item.end);
+    return {
+        s,
+        e,
+        startAt: s === null ? NaN : dayStart + s * 60000,
+        endAt: e === null ? NaN : dayStart + e * 60000
+    };
 }
 
 export function formatMinutesLabel(totalMin) {

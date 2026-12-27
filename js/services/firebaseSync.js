@@ -13,8 +13,8 @@ import {
     removeStorage
 } from "../state/store.js";
 import { getEditionConfig, getEditionId } from "../state/edition.js";
-import { hasPending, recordPending, applyPending, snapshotPending, clearSent } from "./pendingChanges.js";
-import { createKeyResolver, migrateUsers } from "./keyMigration.js";
+import { getPending, hasPending, recordPending, reconcile, addPending, clearSent } from "./pendingChanges.js";
+import { createKeyResolver, migrateUsers, listMoves } from "./keyMigration.js";
 import { getUserDocId } from "../utils/helpers.js";
 
 let authInstance = null;
@@ -249,16 +249,19 @@ async function migrateOldHomes() {
 // Première réception du serveur : crée ma fiche si besoin, ou retire les anciens champs sensibles.
 async function prepareMyRecord() {
     const mine = state.allUsersData[memberId];
+    const ref = docRef([...usersCollectionPath(subscribedAppId), memberId]);
     if (!mine) {
         state.allUsersData[memberId] = createEmptyUserRecord(state.currentUser);
+        await firestoreMod.setDoc(ref, { nickname: state.currentUser, updatedAt: Date.now() }, { merge: true });
     } else if (mine.homeLocation || mine.passwordHash) {
         await keepOldHomeLocation(mine.homeLocation);
         delete mine.homeLocation;
         delete mine.passwordHash;
-    } else {
-        return;
+        await firestoreMod.setDoc(ref, {
+            homeLocation: firestoreMod.deleteField(),
+            passwordHash: firestoreMod.deleteField()
+        }, { merge: true });
     }
-    await saveCurrentUserData();
 }
 
 function subscribeToCurrentEdition() {
@@ -284,18 +287,24 @@ function subscribeToCurrentEdition() {
         });
         const editionId = getEditionId();
         const resolveKey = createKeyResolver();
+        const moves = listMoves(updatedMap[memberId], resolveKey);
         migrateUsers(updatedMap, resolveKey);
+        const confirmed = !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites;
         if (hasPending(editionId, memberId)) {
             const mine = updatedMap[memberId] || createEmptyUserRecord(state.currentUser);
-            updatedMap[memberId] = applyPending(editionId, memberId, mine, resolveKey);
+            reconcile(editionId, memberId, mine, { resolveKey, confirmed });
+            updatedMap[memberId] = mine;
         }
+        if (confirmed) addPending(editionId, memberId, moves);
         state.allUsersData = updatedMap;
         state.syncReady = true;
         persistUsersCache();
         if (isFirst) {
             prepareMyRecord()
-                .then(() => hasPending(editionId, memberId) && saveCurrentUserData())
+                .then(() => saveCurrentUserData())
                 .catch((err) => console.error("Erreur préparation du profil:", err));
+        } else if (confirmed && moves.length) {
+            saveCurrentUserData();
         }
 
         setSyncBadge("live", "Synchronisé en temps réel avec la bande");
@@ -318,7 +327,8 @@ export function switchFirebaseEdition() {
     subscribeToCurrentEdition();
 }
 
-// changes : liste de [champ, clé du groupe] modifiés, gardés jusqu'à confirmation du serveur.
+// changes : liste de [champ, clé du groupe, valeur d'avant], gardés jusqu'à confirmation du serveur.
+// Seules les clés modifiées sont écrites : le reste de la fiche a pu changer sur un autre appareil.
 export async function saveCurrentUserData(changes = []) {
     if (!state.currentUser) return;
     persistUsersCache();
@@ -328,20 +338,20 @@ export async function saveCurrentUserData(changes = []) {
     recordPending(editionId, docId, state.allUsersData[docId], changes);
     if (docId !== memberId || !state.syncReady || appId !== subscribedAppId) return;
 
-    const userPayload = state.allUsersData[docId] || createEmptyUserRecord(state.currentUser);
-    const sent = snapshotPending(editionId, docId);
+    const sent = getPending(editionId, docId);
+    const entries = Object.entries(sent);
+    if (!entries.length) return;
+
+    // La date est celle de la dernière saisie, pas celle de l'envoi (voir reconcile).
+    const data = { nickname: state.currentUser, updatedAt: Math.max(...entries.map(([, e]) => e.at)) };
+    entries.forEach(([path, { value }]) => {
+        const [field, key] = path.split("/");
+        data[field] ||= {};
+        data[field][key] = value === null ? firestoreMod.deleteField() : value;
+    });
     try {
         const ref = docRef([...usersCollectionPath(appId), docId]);
-        await firestoreMod.setDoc(ref, {
-            nickname: userPayload.nickname,
-            ratings: userPayload.ratings || {},
-            runningOrder: userPayload.runningOrder || {},
-            hiddenBands: userPayload.hiddenBands || {},
-            hearts: userPayload.hearts || {},
-            seen: userPayload.seen || {},
-            comments: userPayload.comments || {},
-            updatedAt: Date.now()
-        });
+        await firestoreMod.setDoc(ref, data, { merge: true });
         // La promesse n'aboutit qu'une fois l'écriture acceptée par le serveur.
         clearSent(editionId, docId, sent);
     } catch (err) {

@@ -2,6 +2,7 @@ import { STORAGE_PREFIX, STORAGE_KEYS, LEGACY_STORAGE_KEYS } from "../config/uiC
 import { getEditionConfig, getEditionId } from "./edition.js";
 import { getUserDocId } from "../utils/helpers.js";
 import { migrateUsers } from "../services/keyMigration.js";
+import { clearAllPending } from "../services/pendingChanges.js";
 
 export function readStorage(key, legacyKey = null) {
     try {
@@ -112,6 +113,7 @@ export function clearMember() {
     state.allUsersData = {};
     removeStorage(STORAGE_KEYS.member);
     removeStorage(STORAGE_KEYS.homeCache);
+    clearAllPending();
     try {
         Object.keys(localStorage)
             .filter(key => key.endsWith("users-cache"))

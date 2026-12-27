@@ -2,6 +2,16 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 7,
+        date: "27 décembre 2026",
+        title: "Corrections",
+        items: [
+            "Tes choix faits sur plusieurs appareils ne s'écrasent plus.",
+            "Se déconnecter avec des saisies non envoyées demande confirmation.",
+            "Pendant le festival, l'en-tête n'annonce plus que l'édition est terminée."
+        ]
+    },
+    {
         id: 6,
         date: "27 décembre 2026",
         title: "Prêt pour les horaires officiels",
