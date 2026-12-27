@@ -147,11 +147,6 @@ export function initHeader({ onRenderLineup }) {
         if (!siteHeaderEl || !headerInnerEl || !brandGroupEl || !actionsGroupEl) return;
         siteHeaderEl.classList.remove("is-actions-menu", "is-hide-countdown");
 
-        if (window.innerWidth < 640) {
-            siteHeaderEl.classList.add("is-actions-menu");
-            return;
-        }
-
         const isWrapped = () =>
             actionsGroupEl.getBoundingClientRect().top >= brandGroupEl.getBoundingClientRect().bottom - 4;
 

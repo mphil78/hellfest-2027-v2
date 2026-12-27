@@ -2,6 +2,14 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 3,
+        date: "26 décembre 2026",
+        title: "Un accès direct sur mobile",
+        items: [
+            "Les boutons d'affichage et d'impression PDF sont visibles en haut de l'écran, sans passer par le menu."
+        ]
+    },
+    {
         id: 2,
         date: "26 décembre 2026",
         title: "Des filtres qui se combinent",

@@ -114,11 +114,11 @@
 }
 
 .header-desktop-action {
-    display: none;
+    display: inline-flex;
 }
 
 .mobile-actions-menu-btn {
-    display: inline-flex;
+    display: none;
     width: 28px;
     height: var(--header-control-h);
 }
@@ -441,12 +441,7 @@
         width: var(--header-control-h);
     }
 
-    .header-desktop-action {
-        display: inline-flex;
-    }
-
     .mobile-actions-menu-btn {
-        display: none;
         width: var(--header-control-h);
     }
 
