@@ -16,6 +16,7 @@ import {
     renderDayFilters,
     renderRoFilters,
     renderStageFilters,
+    renderStyleFilters,
     renderFestivalRouteWidget,
     initFiltersEvents
 } from "./ui/filters.js";
@@ -60,6 +61,7 @@ function updateUI() {
     renderDayFilters();
     renderRoFilters();
     renderStageFilters();
+    renderStyleFilters();
     renderFestivalRouteWidget();
     renderLineup();
     if (isPrintModalOpen()) {

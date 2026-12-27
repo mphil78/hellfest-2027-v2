@@ -440,6 +440,7 @@ export function renderLineup() {
     const activeFilterCount =
         state.selectedDays.size +
         state.selectedStages.size +
+        state.selectedStyles.size +
         state.roFilters.size +
         (state.showHiddenOnly ? 1 : 0) +
         state.ratingFilters.size +

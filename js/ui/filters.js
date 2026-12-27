@@ -8,6 +8,7 @@ import {
     buildGoogleMapsDirectionsUrl
 } from "../services/routeService.js";
 import { escapeHtml, normalizeText, getBandKey, getUserDocId } from "../utils/helpers.js";
+import { getStyleFamilies, listStyleFamilies } from "../utils/styles.js";
 
 let activeRouteRequestToken = 0;
 
@@ -50,6 +51,7 @@ export async function renderFestivalRouteWidget() {
 export function filterLineupBands({
     selectedDays = state.selectedDays,
     selectedStages = state.selectedStages,
+    selectedStyles = state.selectedStyles,
     roFilters = state.roFilters,
     showHiddenOnly = state.showHiddenOnly,
     ratingFilters = state.ratingFilters,
@@ -72,6 +74,9 @@ export function filterLineupBands({
 
         const matchDay = selectedDays.size === 0 || selectedDays.has(item.day);
         const matchStage = selectedStages.size === 0 || selectedStages.has(item.stage);
+        // Plusieurs styles cochés : un groupe d'au moins l'un d'eux suffit.
+        const matchStyle = selectedStyles.size === 0 ||
+            getStyleFamilies(item.style).some(id => selectedStyles.has(id));
         const matchQuery = !normQuery ||
             normalizeText(item.band).includes(normQuery) ||
             normalizeText(item.style).includes(normQuery) ||
@@ -90,7 +95,7 @@ export function filterLineupBands({
         const userHeart = myUserObj?.hearts?.[bKey] || "";
         const matchHeart = heartFilters.size === 0 || heartFilters.has(userHeart);
 
-        return matchDay && matchStage && matchQuery && matchRo && matchRating && matchHeart;
+        return matchDay && matchStage && matchStyle && matchQuery && matchRo && matchRating && matchHeart;
     });
 }
 
@@ -138,6 +143,7 @@ function toggleSectionReset(buttonId, isActive) {
 export function resetAllFilters() {
     state.selectedDays.clear();
     state.selectedStages.clear();
+    state.selectedStyles.clear();
     clearGroupFilters();
     state.searchQuery = "";
     const searchInputEl = document.getElementById("search-input");
@@ -389,6 +395,58 @@ export function renderStageFilters() {
     });
 }
 
+const VISIBLE_STYLES = 5;
+let stylesExpanded = false;
+
+export function renderStyleFilters() {
+    const styleFiltersEl = document.getElementById("style-filters");
+    if (!styleFiltersEl) return;
+
+    toggleSectionReset("reset-style-filters", state.selectedStyles.size > 0);
+    // Les plus fournies d'abord, « Autres » en dernier.
+    const families = listStyleFamilies(getLineup())
+        .sort((a, b) => (a.id === "other") - (b.id === "other") || b.count - a.count);
+    // Repliée, la liste montre les styles cochés, complétés par les plus fournis.
+    let free = VISIBLE_STYLES - families.filter(f => state.selectedStyles.has(f.id)).length;
+    const shown = stylesExpanded
+        ? families
+        : families.filter(f => state.selectedStyles.has(f.id) || free-- > 0);
+    const hidden = families.length - shown.length;
+    const moreHtml = families.length > VISIBLE_STYLES && (stylesExpanded || hidden > 0)
+        ? `<button type="button" id="toggle-styles-btn" aria-expanded="${stylesExpanded}" class="style-more-btn">
+            ${stylesExpanded ? "Réduire" : `Voir ${hidden > 1 ? `les ${hidden} autres` : "l'autre"}`}
+        </button>`
+        : "";
+
+    styleFiltersEl.innerHTML = shown.map(({ id, label, count }) => {
+        const isActive = state.selectedStyles.has(id);
+        return `
+            <button
+                type="button"
+                data-style="${id}"
+                aria-pressed="${isActive}"
+                title="${escapeHtml(label)} : ${count} groupe${count > 1 ? "s" : ""}"
+                class="filter-option-btn style-filter-btn ${isActive ? "is-active" : ""}"
+            >
+                <span class="text-truncate">${escapeHtml(label)}</span>
+                <small>${count}</small>
+            </button>
+        `;
+    }).join("") + moreHtml;
+
+    document.getElementById("toggle-styles-btn")?.addEventListener("click", () => {
+        stylesExpanded = !stylesExpanded;
+        renderStyleFilters();
+    });
+
+    styleFiltersEl.querySelectorAll("[data-style]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            toggleInSet(state.selectedStyles, btn.getAttribute("data-style"));
+            notifyUiUpdate();
+        });
+    });
+}
+
 export function initFiltersEvents() {
     const restoreAllBtn = document.getElementById("restore-all-btn");
     const showTrashInlineWrapperEl = document.getElementById("show-trash-inline-wrapper");
@@ -402,7 +460,8 @@ export function initFiltersEvents() {
     const sectionResets = {
         "reset-day-filters": () => state.selectedDays.clear(),
         "reset-group-filters": clearGroupFilters,
-        "reset-stage-filters": () => state.selectedStages.clear()
+        "reset-stage-filters": () => state.selectedStages.clear(),
+        "reset-style-filters": () => state.selectedStyles.clear()
     };
     Object.entries(sectionResets).forEach(([id, reset]) => {
         document.getElementById(id)?.addEventListener("click", () => {

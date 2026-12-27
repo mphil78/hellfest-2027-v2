@@ -53,6 +53,7 @@ function loadSavedViewMode() {
 export const state = {
     selectedDays: new Set(),
     selectedStages: new Set(),
+    selectedStyles: new Set(), // identifiants de familles musicales (utils/styles.js)
     roFilters: new Set(),
     showHiddenOnly: false,
     ratingFilters: new Set(),

@@ -42,6 +42,9 @@ function getPrintScopeLabel() {
     if (state.selectedStages.size > 0) {
         parts.push(`${state.selectedStages.size} scène${state.selectedStages.size > 1 ? "s" : ""}`);
     }
+    if (state.selectedStyles.size > 0) {
+        parts.push(`${state.selectedStyles.size} style${state.selectedStyles.size > 1 ? "s" : ""}`);
+    }
     if (state.searchQuery.trim()) {
         parts.push(`"${state.searchQuery.trim()}"`);
     }
@@ -64,6 +67,7 @@ function getPrintConfigAndBands() {
         filtered = filterLineupBands({
             selectedDays,
             selectedStages: new Set(),
+            selectedStyles: new Set(),
             roFilters: new Set(printState.scope === "all" ? [] : [printState.scope]),
             showHiddenOnly: false,
             ratingFilters: new Set(),

@@ -139,6 +139,7 @@ export async function activateEdition(nextEditionId) {
     try {
         state.selectedDays.clear();
         state.selectedStages.clear();
+        state.selectedStyles.clear();
         printState.dayOverride = "active";
 
         await loadEdition(nextEditionId);

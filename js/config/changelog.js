@@ -2,6 +2,14 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 8,
+        date: "27 décembre 2026",
+        title: "Filtrer par style",
+        items: [
+            "Nouvelle section « Styles » dans les filtres : metal, punk, rock, pop, rap, électro… Plusieurs styles peuvent être cochés."
+        ]
+    },
+    {
         id: 7,
         date: "27 décembre 2026",
         title: "Corrections",
