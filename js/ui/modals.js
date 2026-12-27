@@ -268,6 +268,7 @@ export function initModalsEvents() {
             if (!activeCommentBandKey) return;
             const u = ensureCurrentUserRecord();
             if (!u) return;
+            const bandKey = activeCommentBandKey;
             const cleanText = (commentTextareaEl?.value || "").trim();
             if (cleanText) {
                 u.comments[activeCommentBandKey] = cleanText;
@@ -281,7 +282,7 @@ export function initModalsEvents() {
             }
             closeCommentModal();
             notifyUiUpdate();
-            await saveCurrentUserData();
+            await saveCurrentUserData([["comments", bandKey], ["seen", bandKey]]);
         });
     }
     if (clearCommentBtn) {
@@ -289,12 +290,13 @@ export function initModalsEvents() {
             if (!activeCommentBandKey) return;
             const u = ensureCurrentUserRecord();
             if (!u) return;
+            const bandKey = activeCommentBandKey;
             delete u.comments[activeCommentBandKey];
             if (commentTextareaEl) commentTextareaEl.value = "";
             if (commentCharCountEl) commentCharCountEl.textContent = "0 / 240";
             renderCommentCrewList(activeCommentBandKey);
             notifyUiUpdate();
-            await saveCurrentUserData();
+            await saveCurrentUserData([["comments", bandKey]]);
         });
     }
 }

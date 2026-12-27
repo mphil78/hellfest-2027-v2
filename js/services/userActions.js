@@ -7,7 +7,8 @@ import {
     signOutMember
 } from "./firebaseSync.js";
 import { geocodeAddress } from "./routeService.js";
-import { getUserDocId } from "../utils/helpers.js";
+import { getUserDocId, getBandKey } from "../utils/helpers.js";
+import { getLineup } from "../state/edition.js";
 
 export async function selectUserProfile(rawNickname, password, rawInviteCode) {
     const nickname = String(rawNickname || "").trim();
@@ -56,7 +57,7 @@ export async function handleToggleHeart(bandKey, color) {
         u.hearts[bandKey] = color;
     }
     notifyUiUpdate();
-    await saveCurrentUserData();
+    await saveCurrentUserData([["hearts", bandKey]]);
 }
 
 export async function handleToggleSeen(bandKey) {
@@ -68,7 +69,7 @@ export async function handleToggleSeen(bandKey) {
         u.seen[bandKey] = true;
     }
     notifyUiUpdate();
-    await saveCurrentUserData();
+    await saveCurrentUserData([["seen", bandKey]]);
 }
 
 export async function handleRateBand(bandKey, starValue) {
@@ -81,7 +82,7 @@ export async function handleRateBand(bandKey, starValue) {
         u.ratings[bandKey] = starValue;
     }
     notifyUiUpdate();
-    await saveCurrentUserData();
+    await saveCurrentUserData([["ratings", bandKey]]);
 }
 
 export async function handleClearBandRating(bandKey) {
@@ -90,7 +91,7 @@ export async function handleClearBandRating(bandKey) {
     if (u.ratings[bandKey]) {
         delete u.ratings[bandKey];
         notifyUiUpdate();
-        await saveCurrentUserData();
+        await saveCurrentUserData([["ratings", bandKey]]);
     }
 }
 
@@ -103,7 +104,7 @@ export async function handleToggleRunningOrder(bandKey) {
         u.runningOrder[bandKey] = true;
     }
     notifyUiUpdate();
-    await saveCurrentUserData();
+    await saveCurrentUserData([["runningOrder", bandKey]]);
 }
 
 export async function handleToggleTrash(bandKey) {
@@ -119,7 +120,7 @@ export async function handleToggleTrash(bandKey) {
         }
     }
     notifyUiUpdate();
-    await saveCurrentUserData();
+    await saveCurrentUserData([["hiddenBands", bandKey], ["runningOrder", bandKey]]);
 }
 
 export async function handleRestoreAllTrash() {
@@ -128,8 +129,21 @@ export async function handleRestoreAllTrash() {
     if (!state.allUsersData[docId]) return;
     const count = Object.values(state.allUsersData[docId].hiddenBands || {}).filter(Boolean).length;
     if (!count || !window.confirm(`Réafficher tes ${count} groupes masqués ? La liste des masqués sera vidée.`)) return;
+    const restored = Object.keys(state.allUsersData[docId].hiddenBands);
     state.allUsersData[docId].hiddenBands = {};
     state.showHiddenOnly = false;
     notifyUiUpdate();
-    await saveCurrentUserData();
+    await saveCurrentUserData(restored.map(key => ["hiddenBands", key]));
+}
+
+// Clash dans « Mon programme » : ne garde qu'un des concerts qui se chevauchent.
+export async function handleKeepOnly(keptKey, droppedKeys) {
+    const u = ensureCurrentUserRecord();
+    if (!u) return;
+    const lineup = getLineup();
+    const name = key => lineup.find(b => getBandKey(b) === key)?.band || key;
+    if (!window.confirm(`Garder ${name(keptKey)} et retirer ${droppedKeys.map(name).join(", ")} de ton Running Order ?`)) return;
+    droppedKeys.forEach(key => delete u.runningOrder[key]);
+    notifyUiUpdate();
+    await saveCurrentUserData(droppedKeys.map(key => ["runningOrder", key]));
 }

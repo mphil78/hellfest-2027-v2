@@ -74,18 +74,20 @@ export function initHeader({ onRenderLineup }) {
     }
 
     // Bascule entre les 3 vues : condensée -> timeline -> épurée
-    const VIEW_MODES = ["condensed", "timeline", "compact"];
+    const VIEW_MODES = ["condensed", "timeline", "compact", "programme"];
     function applyViewModeButton() {
         if (!viewModeToggleBtn) return;
         const mode = state.viewMode;
         document.getElementById("view-mode-icon-cards")?.classList.toggle("hidden", mode !== "condensed");
         document.getElementById("view-mode-icon-timeline")?.classList.toggle("hidden", mode !== "timeline");
         document.getElementById("view-mode-icon-compact")?.classList.toggle("hidden", mode !== "compact");
+        document.getElementById("view-mode-icon-programme")?.classList.toggle("hidden", mode !== "programme");
 
         const titles = {
             condensed: "Vue Cartes (cliquer pour Vue Timeline)",
             timeline: "Vue Timeline / Running Order (cliquer pour Vue Épurée)",
-            compact: "Vue Épurée globale (cliquer pour Vue Cartes)"
+            compact: "Vue Épurée globale (cliquer pour Mon programme)",
+            programme: "Mon programme (cliquer pour Vue Cartes)"
         };
         viewModeToggleBtn.title = titles[mode] || titles.condensed;
         viewModeToggleBtn.classList.toggle("is-active", mode !== "condensed");

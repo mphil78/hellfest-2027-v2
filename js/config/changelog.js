@@ -2,6 +2,16 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 4,
+        date: "27 décembre 2026",
+        title: "Mon programme et le direct",
+        items: [
+            "Nouvel affichage « Mon programme » (bouton d'affichage, après la vue épurée) : tes concerts dans l'ordre, avec les trous et les clashs.",
+            "Pendant le festival, il montre aussi ce qui joue maintenant, ensuite, et ton prochain concert.",
+            "Tes saisies faites sans réseau sont gardées et envoyées au retour de la connexion."
+        ]
+    },
+    {
         id: 3,
         date: "26 décembre 2026",
         title: "Un accès direct sur mobile",

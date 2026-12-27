@@ -44,7 +44,7 @@ function loadHomeCache() {
 
 function loadSavedViewMode() {
     const saved = readStorage(STORAGE_KEYS.viewMode, LEGACY_STORAGE_KEYS.viewMode);
-    if (saved === "timeline" || saved === "compact") return saved;
+    if (["timeline", "compact", "programme"].includes(saved)) return saved;
     return "condensed";
 }
 

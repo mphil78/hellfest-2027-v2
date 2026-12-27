@@ -3,6 +3,7 @@ import { getLineup, getDays, getStageOrder, getStage } from "../state/edition.js
 import { state } from "../state/store.js";
 import { filterLineupBands } from "./filters.js";
 import { renderBandCardHtml, bindCardActionListeners } from "./bandCard.js";
+import { renderProgramme, refreshProgrammeLive } from "./programme.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts } from "../utils/time.js";
 
@@ -277,7 +278,7 @@ function initStageNavigation() {
 }
 
 function shouldKeepZoomModalOpen() {
-    return state.viewMode === "compact" || (state.viewMode === "timeline" && window.innerWidth < 640);
+    return state.viewMode === "compact" || state.viewMode === "programme" || (state.viewMode === "timeline" && window.innerWidth < 640);
 }
 
 function renderCompactDaySection(dayName, dayBands, visibleStages, myUserObj) {
@@ -456,6 +457,18 @@ export function renderLineup() {
     }
     if (clearSearchBtn) {
         clearSearchBtn.classList.toggle("hidden", state.searchQuery.length === 0);
+    }
+
+    if (state.viewMode === "programme") {
+        if (emptyStateEl) emptyStateEl.classList.add("hidden");
+        if (stageJumpBarEl) stageJumpBarEl.classList.add("hidden");
+        lineupContainerEl.classList.remove("hidden");
+        const count = renderProgramme(lineupContainerEl, { onOpenBand: openTileZoomModal });
+        if (visibleCountEl) visibleCountEl.textContent = count;
+        if (mobileFilterRatioEl) mobileFilterRatioEl.textContent = `${count}/${getLineup().length}`;
+        if (applyMobileFiltersBtn) applyMobileFiltersBtn.textContent = "Voir mon programme";
+        if (zoomedBandKey) renderTileZoomModal();
+        return;
     }
 
     if (filtered.length === 0) {
@@ -672,6 +685,10 @@ export function initLineupEvents() {
             syncAllTracksScroll(targetLeft, true);
         });
     }
+
+    setInterval(() => {
+        if (state.viewMode === "programme") refreshProgrammeLive({ onOpenBand: openTileZoomModal });
+    }, 30000);
 
     if (closeTileZoomBtn) closeTileZoomBtn.addEventListener("click", closeTileZoomModal);
     if (tileZoomModalEl) {

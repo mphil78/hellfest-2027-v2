@@ -306,6 +306,7 @@ export function getModalsHtml() {
                             <option value="condensed">Cartes</option>
                             <option value="timeline">Timeline / Running Order</option>
                             <option value="compact">Vue Épurée</option>
+                            <option value="programme">Mon programme</option>
                         </select>
                     </div>
                     <button type="button" id="mobile-menu-print-btn" class="print-select-option-btn">

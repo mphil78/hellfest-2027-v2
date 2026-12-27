@@ -12,7 +12,8 @@ import {
     writeStorage,
     removeStorage
 } from "../state/store.js";
-import { getEditionConfig } from "../state/edition.js";
+import { getEditionConfig, getEditionId } from "../state/edition.js";
+import { hasPending, recordPending, applyPending, snapshotPending, clearSent } from "./pendingChanges.js";
 import { getUserDocId } from "../utils/helpers.js";
 
 let authInstance = null;
@@ -280,10 +281,19 @@ function subscribeToCurrentEdition() {
         snapshot.forEach((docSnap) => {
             updatedMap[docSnap.id] = docSnap.data();
         });
+        const editionId = getEditionId();
+        if (hasPending(editionId, memberId)) {
+            const mine = updatedMap[memberId] || createEmptyUserRecord(state.currentUser);
+            updatedMap[memberId] = applyPending(editionId, memberId, mine);
+        }
         state.allUsersData = updatedMap;
         state.syncReady = true;
         persistUsersCache();
-        if (isFirst) prepareMyRecord().catch((err) => console.error("Erreur préparation du profil:", err));
+        if (isFirst) {
+            prepareMyRecord()
+                .then(() => hasPending(editionId, memberId) && saveCurrentUserData())
+                .catch((err) => console.error("Erreur préparation du profil:", err));
+        }
 
         setSyncBadge("live", "Synchronisé en temps réel avec la bande");
         notifyUiUpdate();
@@ -305,14 +315,18 @@ export function switchFirebaseEdition() {
     subscribeToCurrentEdition();
 }
 
-export async function saveCurrentUserData() {
+// changes : liste de [champ, clé du groupe] modifiés, gardés jusqu'à confirmation du serveur.
+export async function saveCurrentUserData(changes = []) {
     if (!state.currentUser) return;
     persistUsersCache();
     const appId = getFirestoreAppId();
+    const editionId = getEditionId();
     const docId = getUserDocId(state.currentUser);
+    recordPending(editionId, docId, state.allUsersData[docId], changes);
     if (docId !== memberId || !state.syncReady || appId !== subscribedAppId) return;
 
     const userPayload = state.allUsersData[docId] || createEmptyUserRecord(state.currentUser);
+    const sent = snapshotPending(editionId, docId);
     try {
         const ref = docRef([...usersCollectionPath(appId), docId]);
         await firestoreMod.setDoc(ref, {
@@ -325,6 +339,8 @@ export async function saveCurrentUserData() {
             comments: userPayload.comments || {},
             updatedAt: Date.now()
         });
+        // La promesse n'aboutit qu'une fois l'écriture acceptée par le serveur.
+        clearSent(editionId, docId, sent);
     } catch (err) {
         console.error("Erreur sauvegarde Firestore:", err);
     }

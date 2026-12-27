@@ -764,3 +764,25 @@
         font-size: 10px;
     }
 }
+
+/* Vue « Mon programme » */
+.programme { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.programme-live, .programme-day { display: flex; flex-direction: column; gap: 8px; }
+.programme-live:empty { display: none; }
+.programme-subtitle { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--zinc-500); }
+.programme-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.programme-item { border: 1px solid var(--zinc-800); border-radius: 10px; background-color: var(--zinc-900); }
+.programme-item.is-mine { border-color: var(--zinc-600); }
+.programme-item.has-clash { border-color: var(--amber-500); }
+.programme-item.is-past { opacity: 0.45; }
+.programme-row { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 8px 10px; text-align: left; }
+.programme-time { display: flex; flex-direction: column; min-width: 42px; font-size: 13px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+.programme-time small { font-size: 11px; font-weight: 400; color: var(--zinc-500); }
+.programme-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.programme-band { font-size: 14px; font-weight: 800; color: #ffffff; }
+.programme-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--zinc-400); }
+.programme-crew { font-size: 11px; color: var(--zinc-300); }
+.programme-clash { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 8px 64px; font-size: 11px; color: var(--amber-300); }
+.programme-keep-btn { flex-shrink: 0; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--zinc-700); background-color: var(--zinc-800); font-size: 11px; font-weight: 700; color: #ffffff; }
+.programme-gap { text-align: center; font-size: 11px; color: var(--zinc-500); }
+.programme-empty { text-align: center; padding: 32px 16px; font-size: 13px; color: var(--zinc-400); }

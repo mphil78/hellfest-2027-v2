@@ -28,7 +28,7 @@ La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dan
 
 **Démarrage** (`js/main.js`) : les templates (`js/templates/`) injectent tout le HTML dans les points de montage d'`index.html`, l'édition est chargée dynamiquement, les événements sont branchés, puis la synchronisation Firebase démarre. Les modules `js/ui/` retrouvent les éléments par leur `id` : un `id` modifié dans un template doit l'être dans `ui/`.
 
-**Rendu** : pas de framework. Une action (`services/userActions.js`) modifie `state` (`state/store.js`), appelle `notifyUiUpdate()` qui relance `updateUI()` et reconstruit les vues en `innerHTML` (échapper avec `escapeHtml`, et rebrancher les écouteurs après chaque rendu), puis sauvegarde. Les hooks enregistrés par `registerUiHooks` évitent que `store.js` importe l'UI. Trois modes d'affichage (`state.viewMode`) : `condensed`, `timeline`, `compact`.
+**Rendu** : pas de framework. Une action (`services/userActions.js`) modifie `state` (`state/store.js`), appelle `notifyUiUpdate()` qui relance `updateUI()` et reconstruit les vues en `innerHTML` (échapper avec `escapeHtml`, et rebrancher les écouteurs après chaque rendu), puis sauvegarde. Les hooks enregistrés par `registerUiHooks` évitent que `store.js` importe l'UI. Quatre modes d'affichage (`state.viewMode`) : `condensed`, `timeline`, `compact`, `programme` (`ui/programme.js` ; `?now=<date ISO>` force l'heure du direct).
 
 **Éditions** : le moteur ne connaît aucun festival en dur. `js/festivals/registry.js` liste les éditions (la marche à suivre pour en ajouter une est en tête du fichier), chacune avec `config.js` et `lineup.js`. `state/edition.js` expose l'édition courante à toute l'application. `activateEdition` (`ui/editionSwitcher.js`) change d'édition à chaud : rechargement des données, thème, puis réabonnement Firestore.
 
@@ -54,4 +54,5 @@ Contraintes à respecter :
 - La clé d'un groupe (`getBandKey`) dérive de `day`, `stage` et `band` : renommer l'un des trois dans un `lineup.js` orpheline les notes et choix enregistrés.
 - `<docId>` dérive du pseudo (`getUserDocId`).
 - Les sauvegardes utilisent `setDoc` avec une liste explicite de champs : un nouveau champ doit être ajouté dans `firebaseSync.js` et dans `createEmptyUserRecord` (`store.js`), sinon il est effacé.
+- Toute modification d'une fiche passe à `saveCurrentUserData` la liste `[champ, clé]` touchée, sinon elle est perdue hors ligne (`services/pendingChanges.js`).
 - Ne jamais écrire une fiche avant d'avoir reçu les données du serveur (`state.syncReady`) : une fiche vide écraserait les notes.
