@@ -2,6 +2,14 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 5,
+        date: "27 décembre 2026",
+        title: "Des filtres plus simples",
+        items: [
+            "Le filtre « Choix de la bande » est retiré. Les membres intéressés restent visibles sur chaque groupe."
+        ]
+    },
+    {
         id: 4,
         date: "27 décembre 2026",
         title: "Mon programme et le direct",

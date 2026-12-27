@@ -27,7 +27,6 @@ export const TIMELINE_PX_PER_MIN = 2;
 
 export const RO_FILTERS_LIST = [
     { id: "my-ro", label: "🔥 Running Order" },
-    { id: "group-ro", label: "👥 Choix de la bande" },
     { id: "seen", label: "✅ Concerts vus" },
     { id: "unrated", label: "❓ Pas encore notés" }
 ];
