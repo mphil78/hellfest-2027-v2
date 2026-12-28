@@ -225,9 +225,6 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
     .nx-card-actions { display: flex; gap: 4px; }
     .nx-card-actions .nx-main-btn { flex: 1; width: auto; min-width: 0; gap: 3px; }
     .nx-card-actions .nx-pave { display: grid; flex: none; width: 44px; min-height: 44px; padding: 0; }
-    .nx-card .nx-links { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-    .nx-card .nx-links > * { min-height: 44px; }
-    .nx-card .nx-links .nx-short { display: grid; }
 }
 
 /* À 320 px, le nombre ne tient pas entre l'horaire et le drapeau : l'éclair reste seul. */

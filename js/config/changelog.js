@@ -2,6 +2,14 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 25,
+        date: "29 décembre 2026",
+        title: "Des cartes plus courtes",
+        items: [
+            "Nouvelle interface : dans la vue Scènes, les cartes n'ont plus les liens vers le site du festival, Deezer, YouTube et Wikipédia. Touche un groupe pour les retrouver dans sa fiche."
+        ]
+    },
+    {
         id: 24,
         date: "28 décembre 2026",
         title: "Une fiche plus courte",
@@ -25,7 +33,7 @@ export const CHANGELOG = [
         title: "Deux scènes côte à côte",
         items: [
             "Nouvelle interface, sur téléphone : la vue Scènes montre deux scènes entières. Leurs noms restent affichés sous les jours quand tu descends, et suivent quand tu fais glisser les cartes.",
-            "Ces cartes sont plus courtes et toutes de la même taille : logos des sites et boutons en icônes, chacun sur une ligne, un éclair pour un clash, et le nombre de membres de la bande à côté de l'heure. « Masquer » est à côté d'« Ajouter » ; « Vu » et « Avis » sont dans la fiche. Le drapeau est en haut à droite, le style tient sur une ligne (en entier dans la fiche).",
+            "Ces cartes sont plus courtes et toutes de la même taille : boutons en icônes, un éclair pour un clash, et le nombre de membres de la bande à côté de l'heure. « Masquer » est à côté d'« Ajouter » ; « Vu » et « Avis » sont dans la fiche. Le drapeau est en haut à droite, le style tient sur une ligne (en entier dans la fiche).",
             "Sur ces cartes, un seul cœur suit les étoiles : touche-le pour choisir 1, 2 ou plan B. Retouche la couleur choisie pour l'enlever.",
             "Timeline : les noms des scènes restent affichés sous les jours quand tu descends. La page défile d'un geste d'un jour au suivant.",
             "Fenêtre Festival et profil : les adresses tiennent sur une ligne, à faire glisser si elles sont longues.",

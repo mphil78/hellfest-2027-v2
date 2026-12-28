@@ -219,7 +219,7 @@ const oneStampHtml = (b) => {
     return `<button type="button" class="nx-stamp nx-stamp-one ${b.heart ? `nx-heart--${b.heart}` : ""}" data-nx="stamps" data-key="${b.key}" data-value="${b.heart}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${icon("heart", 26, Boolean(b.heart))}</button>`;
 };
 
-// Sur les cartes (short) : noms courts, et le logo à la place du nom si la carte est étroite.
+// Liens de la fiche. Avec short : noms courts, et le logo à la place du nom dans un conteneur étroit.
 function listenLinksHtml(item, short = false) {
     const { linkIcon, artistIcon } = getEditionConfig()?.assets || {};
     const festivalLogo = `<img src="${escapeHtml(linkIcon || artistIcon || "")}" alt="" width="24" height="24" class="nx-link-logo">`;
@@ -299,7 +299,6 @@ function cardHtml(b) {
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${oneStampHtml(b)}</div>
             <div class="nx-card-actions">${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}${hideHtml(b, false)}</div>
             ${actionsHtml(b, comments)}
-            <div class="nx-links">${listenLinksHtml(item, true)}</div>
         </article>`;
 }
 
