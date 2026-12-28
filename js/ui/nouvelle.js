@@ -272,7 +272,7 @@ function cardHtml(b) {
             <button type="button" class="nx-card-main" data-nx="open" data-key="${key}">
                 <span class="nx-tile-time">${b.time}</span>
                 <span class="nx-card-name">${escapeHtml(item.band)}</span>
-                <span class="nx-card-style">${getBandFlagHtml(item.country)}<span>${escapeHtml(item.style)}</span></span>
+                <span class="nx-card-style">${getBandFlagHtml(item.country, true)}<span>${escapeHtml(item.style)}</span></span>
                 <span class="nx-meta">${marks(b, false)}</span>
                 ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
             </button>
@@ -409,7 +409,7 @@ function sheetHtml(b) {
                 <button type="button" class="nx-icon-btn" data-nx="close-sheet" aria-label="Fermer">${icon("close", 24)}</button>
             </header>
             <div class="nx-sheet-body">
-                <p class="nx-sheet-style">${getBandFlagHtml(item.country)}<span>${escapeHtml(item.style)}${item.song ? `<br><span class="nx-soft">♪ ${escapeHtml(item.song)}</span>` : ""}</span></p>
+                <p class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<span>${escapeHtml(item.style)}${item.song ? `<br><span class="nx-soft">♪ ${escapeHtml(item.song)}</span>` : ""}</span></p>
                 ${b.clash.length ? `<p class="nx-sheet-clash">${escapeHtml(`En même temps que ${b.clash.join(", ")}`)}</p>` : ""}
                 <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
                 ${programmeButton(b)}

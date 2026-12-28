@@ -38,7 +38,11 @@ html[data-ui="nouvelle"].nx-light {
 /* L'orange de Motocultor est trop clair sous un texte blanc. */
 html[data-ui="nouvelle"][data-festival-theme="motocultor"] { --red-600: #a35c0f; }
 html[data-ui="nouvelle"] body { background: var(--nx-bg); }
-.nx .band-flag-img { border-radius: 0; }
+/* Place réservée en 3/2, puis vraies proportions du drapeau ; le filet détache les fonds blancs. */
+.nx .band-flag-img { width: 30px; height: auto; aspect-ratio: auto 3 / 2; border: 1px solid var(--nx-line); border-radius: 0; }
+.nx .band-flag-globe { width: 30px; font-size: 24px; }
+.nx-sheet .band-flag-img { width: 40px; }
+.nx-sheet .band-flag-globe { width: 40px; font-size: 32px; }
 
 /* Couleurs vives des scènes : toujours sous un texte foncé. */
 html[data-ui="nouvelle"] .stage-palette-red { --nx-stage: #ff7d6e; }

@@ -83,11 +83,14 @@ export function getCountryLabel(code) {
     }
 }
 
-export function getBandFlagHtml(countryCode) {
+// large : images plus fines, pour les drapeaux agrandis de la nouvelle interface.
+export function getBandFlagHtml(countryCode, large = false) {
     const code = String(countryCode || "int").toLowerCase();
     const countryLabel = getCountryLabel(code);
     if (code === "int") {
         return `<span class="band-flag-globe" title="Pays : ${escapeHtml(countryLabel)}">🌍</span>`;
     }
-    return `<img src="https://flagcdn.com/w20/${code}.png" srcset="https://flagcdn.com/w40/${code}.png 2x" alt="${escapeHtml(countryLabel)}" title="Pays : ${escapeHtml(countryLabel)}" class="band-flag-img" loading="lazy">`;
+    const url = (width) => `https://flagcdn.com/w${width}/${code}.png`;
+    const sources = large ? `src="${url(40)}" srcset="${url(80)} 2x, ${url(160)} 3x"` : `src="${url(20)}" srcset="${url(40)} 2x"`;
+    return `<img ${sources} alt="${escapeHtml(countryLabel)}" title="Pays : ${escapeHtml(countryLabel)}" class="band-flag-img" loading="lazy">`;
 }
