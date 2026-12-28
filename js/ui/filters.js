@@ -149,7 +149,7 @@ export function updateFilterCounters(count, applyLabel = `Voir les ${count} grou
     byId("clear-search")?.classList.toggle("hidden", state.searchQuery.length === 0);
 }
 
-function clearGroupFilters() {
+export function clearGroupFilters() {
     state.roFilters.clear();
     state.showHiddenOnly = false;
     state.ratingFilters.clear();
@@ -157,9 +157,48 @@ function clearGroupFilters() {
     state.showTrashInline = false;
 }
 
-function toggleInSet(set, value) {
+export function toggleInSet(set, value) {
     if (set.has(value)) set.delete(value);
     else set.add(value);
+}
+
+// Choisir un filtre de groupes fait quitter la vue « Masqués ».
+// « Pas encore notés » et les étoiles s'excluent : ensemble, ils ne donneraient jamais rien.
+export function toggleRoFilter(id) {
+    toggleInSet(state.roFilters, id);
+    if (id === "unrated" && state.roFilters.has("unrated")) state.ratingFilters.clear();
+    state.showHiddenOnly = false;
+    notifyUiUpdate();
+}
+
+function afterRatingChange() {
+    if (state.ratingFilters.size > 0) state.roFilters.delete("unrated");
+    state.showHiddenOnly = false;
+    notifyUiUpdate();
+}
+
+export function toggleRatingFilter(star) {
+    toggleInSet(state.ratingFilters, star);
+    afterRatingChange();
+}
+
+export function toggleAllRatings() {
+    if (state.ratingFilters.size > 0) state.ratingFilters.clear();
+    else [1, 2, 3, 4, 5].forEach(s => state.ratingFilters.add(s));
+    afterRatingChange();
+}
+
+export function toggleHeartFilter(color) {
+    toggleInSet(state.heartFilters, color);
+    state.showHiddenOnly = false;
+    notifyUiUpdate();
+}
+
+export function toggleAllHearts() {
+    if (state.heartFilters.size > 0) state.heartFilters.clear();
+    else HEART_COLORS.forEach(c => state.heartFilters.add(c));
+    state.showHiddenOnly = false;
+    notifyUiUpdate();
 }
 
 function toggleSectionReset(buttonId, isActive) {
@@ -328,65 +367,23 @@ export function renderRoFilters() {
         notifyUiUpdate();
     });
 
-    // Choisir un filtre de groupes fait quitter la vue « Masqués ».
-    // « Pas encore notés » et les étoiles s'excluent : ensemble, ils ne donneraient jamais rien.
     roFiltersEl.querySelectorAll(".ro-filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const chosen = btn.getAttribute("data-ro-filter");
-            toggleInSet(state.roFilters, chosen);
-            if (chosen === "unrated" && state.roFilters.has("unrated")) state.ratingFilters.clear();
-            state.showHiddenOnly = false;
-            notifyUiUpdate();
-        });
+        btn.addEventListener("click", () => toggleRoFilter(btn.getAttribute("data-ro-filter")));
     });
-
-    const afterStarChange = () => {
-        if (state.ratingFilters.size > 0) state.roFilters.delete("unrated");
-        state.showHiddenOnly = false;
-        notifyUiUpdate();
-    };
-
     roFiltersEl.querySelectorAll(".filter-star-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            toggleInSet(state.ratingFilters, Number(btn.getAttribute("data-filter-star")));
-            afterStarChange();
-        });
+        btn.addEventListener("click", () => toggleRatingFilter(Number(btn.getAttribute("data-filter-star"))));
     });
-
-    const toggleAllStarsBtn = document.getElementById("toggle-all-stars-btn");
-    if (toggleAllStarsBtn) {
-        toggleAllStarsBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (state.ratingFilters.size > 0) {
-                state.ratingFilters.clear();
-            } else {
-                [1, 2, 3, 4, 5].forEach(s => state.ratingFilters.add(s));
-            }
-            afterStarChange();
-        });
-    }
-
     roFiltersEl.querySelectorAll(".filter-heart-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            toggleInSet(state.heartFilters, btn.getAttribute("data-filter-heart"));
-            state.showHiddenOnly = false;
-            notifyUiUpdate();
-        });
+        btn.addEventListener("click", () => toggleHeartFilter(btn.getAttribute("data-filter-heart")));
     });
-
-    const toggleAllHeartsBtn = document.getElementById("toggle-all-hearts-btn");
-    if (toggleAllHeartsBtn) {
-        toggleAllHeartsBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (state.heartFilters.size > 0) {
-                state.heartFilters.clear();
-            } else {
-                HEART_COLORS.forEach(c => state.heartFilters.add(c));
-            }
-            state.showHiddenOnly = false;
-            notifyUiUpdate();
-        });
-    }
+    document.getElementById("toggle-all-stars-btn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleAllRatings();
+    });
+    document.getElementById("toggle-all-hearts-btn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleAllHearts();
+    });
 }
 
 export function renderStageFilters() {

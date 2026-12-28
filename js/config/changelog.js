@@ -6,7 +6,7 @@ export const CHANGELOG = [
         date: "28 décembre 2026",
         title: "La nouvelle interface se complète",
         items: [
-            "Si tu essaies la nouvelle interface : toutes les fenêtres, les filtres et l'impression en ont maintenant le style.",
+            "Si tu essaies la nouvelle interface : toutes les fenêtres, l'impression et l'accès en ont maintenant le style, et le menu Filtres est une liste simple, sans cadres.",
             "« Groupes » s'affiche en liste ou en cartes par scène, « Horaires » par heure ou en Timeline, avec une option « Compact » qui montre toutes les scènes d'un coup. Ton choix est retenu sur cet appareil."
         ]
     },

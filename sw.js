@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v77";
+const CACHE_NAME = "festivall-pwa-v78";
 
 const PRECACHE_PATHS = [
     "./",
@@ -44,6 +44,7 @@ const PRECACHE_PATHS = [
     "./js/templates/gateTemplate.js",
     "./js/ui/gate.js",
     "./js/ui/nouvelle.js",
+    "./js/ui/nouvelleFiltres.js",
     "./js/templates/nouvelleTemplate.js",
     "./js/ui/admin.js",
     "./js/ui/news.js",

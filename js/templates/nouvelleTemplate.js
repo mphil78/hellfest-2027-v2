@@ -32,6 +32,17 @@ export function getNouvelleHtml() {
         <nav class="nx-tabs" aria-label="Écrans">
             ${TABS.map(([id, label, path]) => `<button type="button" data-nx="tab" data-value="${id}" class="nx-tab">${svg(path, 23)}<span>${label}</span></button>`).join("")}
         </nav>
+        <div id="nx-filters" class="nx-filters-backdrop hidden">
+            <section class="nx-filters" role="dialog" aria-modal="true" aria-labelledby="nx-filters-title">
+                <header class="nx-filters-head">
+                    <h2 id="nx-filters-title">Filtres</h2>
+                    <button type="button" id="nx-filters-reset" class="nx-text-btn" data-nx="reset">Réinitialiser</button>
+                    <button type="button" id="nx-filters-close" class="nx-icon-btn" data-nx="close-filters" aria-label="Fermer">${svg("M5 5l14 14M19 5L5 19", 24)}</button>
+                </header>
+                <div id="nx-filters-body" class="nx-filters-body"></div>
+                <footer class="nx-filters-foot"><button type="button" id="nx-filters-apply" class="nx-main-btn" data-nx="close-filters"></button></footer>
+            </section>
+        </div>
         <div id="nx-sheet" class="nx-sheet-backdrop hidden"></div>
     `;
 }

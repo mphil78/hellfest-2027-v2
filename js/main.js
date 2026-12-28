@@ -42,6 +42,7 @@ import {
     initPrintEvents
 } from "./ui/print.js";
 import { applyUiMode, isNouvelle, renderNouvelle, initNouvelle, isSheetOpen, closeSheet } from "./ui/nouvelle.js";
+import { isFiltersOpen, closeFilters } from "./ui/nouvelleFiltres.js";
 import { renderGate, initGateEvents } from "./ui/gate.js";
 import { isNewsModalOpen, showUnreadNews, hideNewsModal, dismissNewsModal, initNewsEvents } from "./ui/news.js";
 import { isAdminModalOpen, closeAdminModal, initAdminEvents } from "./ui/admin.js";
@@ -56,6 +57,7 @@ function closeAllModals() {
     closePrintModal();
     closeTileZoomModal();
     closeSheet();
+    closeFilters();
 }
 
 function renderView() {
@@ -117,6 +119,8 @@ async function bootstrapApp() {
             closeCommentModal();
         } else if (isSheetOpen()) {
             closeSheet();
+        } else if (isFiltersOpen()) {
+            closeFilters();
         } else if (isPrintModalOpen()) {
             closePrintModal();
         } else if (isTileZoomModalOpen()) {

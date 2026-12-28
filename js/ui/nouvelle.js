@@ -1,5 +1,5 @@
 // Nouvelle interface, en test : une autre présentation des mêmes données, activée appareil par appareil.
-// Les filtres, le programme, l'impression et les fenêtres (profil, festival, commentaire…) sont ceux de
+// Le programme, l'impression et les fenêtres (profil, festival, commentaire…) sont ceux de
 // l'interface actuelle, habillés par css/nouvelle.css ; seuls l'en-tête, les listes, les cartes, les grilles
 // et la fiche d'un groupe sont propres à celle-ci.
 import { HEART_COLORS, HEART_STAMPS, STORAGE_KEYS } from "../config/uiConstants.js";
@@ -26,7 +26,8 @@ import {
     getUserDocId
 } from "../utils/helpers.js";
 import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflicts } from "../utils/time.js";
-import { countActiveFilters, filterLineupBands, openMobileFilters, resetAllFilters, updateFilterCounters } from "./filters.js";
+import { countActiveFilters, filterLineupBands, updateFilterCounters } from "./filters.js";
+import { FILTER_ACTIONS, renderFilters } from "./nouvelleFiltres.js";
 import { openAdminModal } from "./admin.js";
 import { openFestivalModal } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
@@ -550,9 +551,11 @@ export function renderNouvelle() {
         if (view.tab === "programme") {
             const count = renderProgramme(main, { onOpenBand: openSheet });
             updateFilterCounters(count, "Voir mon programme");
+            renderFilters("Voir mon programme");
         } else {
             const filtered = filterLineupBands();
             updateFilterCounters(filtered.length);
+            renderFilters(filtered.length ? `Voir ${filtered.length > 1 ? `les ${filtered.length} groupes` : "le groupe"}` : "Aucun groupe");
             main.innerHTML = view.tab === "plus" ? moreHtml() : listHtml(filtered, ctx);
         }
         renderSheet(ctx);
@@ -563,14 +566,13 @@ export function renderNouvelle() {
 /* ---------- Actions ---------- */
 
 const ACTIONS = {
+    ...FILTER_ACTIONS,
     festival: openFestivalModal,
-    filters: openMobileFilters,
     profile: openAccountModal,
     print: openPrintModal,
     news: openNewsModal,
     admin: openAdminModal,
     classic: toggleUiMode,
-    reset: resetAllFilters,
     install: () => byId("install-pwa-btn")?.click(),
     "restore-all": handleRestoreAllTrash,
     "close-sheet": closeSheet,
@@ -648,6 +650,10 @@ export function initNouvelle() {
     byId("app-next")?.addEventListener("click", (e) => {
         if (e.target.id === "nx-sheet") {
             closeSheet();
+            return;
+        }
+        if (e.target.id === "nx-filters") {
+            FILTER_ACTIONS["close-filters"]();
             return;
         }
         const target = e.target.closest("[data-nx]");
