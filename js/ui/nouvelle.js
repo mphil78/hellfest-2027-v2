@@ -305,7 +305,7 @@ function tileHtml(b) {
     return `
         <article class="nx-tile ${rowClasses(b)}">
             <button type="button" class="nx-tile-main" data-nx="open" data-key="${b.key}">
-                <span class="nx-tile-time">${b.time}</span>
+                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${getBandFlagHtml(b.item.country, true)}</span>
                 <span class="nx-tile-name">${escapeHtml(b.item.band)}</span>
                 <span class="nx-meta">${marks(b)}</span>
                 ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}

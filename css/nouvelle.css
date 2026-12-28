@@ -143,6 +143,12 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-tile { position: relative; display: flex; min-height: 112px; background: var(--nx-card); }
 .nx-tile-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 10px 12px 12px; text-align: left; }
 .nx-tile-time { font-size: 14px; font-weight: 600; }
+/* Le drapeau tient dans la hauteur de l'horaire, même carré. */
+.nx-tile-top { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.nx-tile-top .nx-tile-time { white-space: nowrap; }
+.nx-tile .band-flag-img { flex: none; width: auto; max-width: 24px; max-height: 16px; }
+.nx-tile .band-flag-globe { flex: none; justify-content: flex-end; width: 24px; font-size: 17px; line-height: 16px; }
+.nx-tile.is-mine .band-flag-img { border-color: #17120f; }
 .nx-tile-name { font-family: 'Anton', 'Inter', sans-serif; font-size: 20px; line-height: 1.17; text-transform: uppercase; overflow-wrap: anywhere; }
 .nx-tile-stage { display: flex; align-items: center; gap: 6px; margin-top: auto; padding: 6px 38px 0 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
 .nx-tile-add { position: absolute; right: 0; bottom: 0; width: 46px; height: 46px; display: grid; place-items: center; }
