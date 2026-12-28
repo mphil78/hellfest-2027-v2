@@ -22,7 +22,7 @@ La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dan
 
 ## Service worker
 
-À chaque changement d'un fichier servi, incrémenter `CACHE_NAME` dans `sw.js`. Le logo part de `icons/logo.svg` (source des PNG `icon-*` et `apple-touch-icon.png`, hors précache ; `favicon-32.png` est une version épaissie). Tout nouveau fichier doit aussi être ajouté à `PRECACHE_PATHS` (`cache.addAll` échoue en bloc si un chemin est faux).
+À chaque changement d'un fichier servi, incrémenter `CACHE_NAME` dans `sw.js`. La page y lit sa version au démarrage (`index.html`) et ne se recharge à la mise à jour que si elle diffère de celle du service worker (`ui/pwa.js`). Le logo part de `icons/logo.svg` (source des PNG `icon-*` et `apple-touch-icon.png`, hors précache ; `favicon-32.png` est une version épaissie). Tout nouveau fichier doit aussi être ajouté à `PRECACHE_PATHS` (`cache.addAll` échoue en bloc si un chemin est faux).
 
 ## Architecture
 

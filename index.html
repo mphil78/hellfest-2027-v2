@@ -17,6 +17,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <script>
+        // Version des fichiers que cette page charge, lue dans sw.js par le même chemin qu'eux (js/ui/pwa.js s'en sert).
+        self.APP_VERSION = fetch("./sw.js").then((r) => r.text()).then((t) => t.match(/CACHE_NAME = "([^"]+)"/)[1]).catch(() => null);
+        // Le service worker signale un fichier venu du cache : écouté dès ici, avant le chargement des modules.
+        navigator.serviceWorker?.addEventListener("message", (e) => {
+            if (e.data === "from-cache") self.APP_FROM_CACHE = true;
+        });
+    </script>
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/splash.css">

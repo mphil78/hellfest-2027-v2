@@ -1,8 +1,9 @@
-const CACHE_NAME = "festivall-pwa-v92";
+const CACHE_NAME = "festivall-pwa-v93"; // lu aussi par la page (index.html) : garder cette forme
 
 const PRECACHE_PATHS = [
     "./",
     "./index.html",
+    "./sw.js",
     "./manifest.webmanifest",
     "./css/variables.css",
     "./css/base.css",
@@ -109,6 +110,17 @@ self.addEventListener("activate", (event) => {
     );
 });
 
+// La page compare sa version à celle-ci avant de se recharger (js/ui/pwa.js).
+self.addEventListener("message", (event) => {
+    if (event.data === "version") event.ports[0]?.postMessage(CACHE_NAME);
+});
+
+// Prévient la page qu'un de ses fichiers vient du cache : elle peut mélanger deux versions.
+async function reportFallback(clientId) {
+    const client = clientId && await self.clients.get(clientId);
+    client?.postMessage("from-cache");
+}
+
 self.addEventListener("fetch", (event) => {
     const { request } = event;
     if (request.method !== "GET") return;
@@ -145,7 +157,10 @@ self.addEventListener("fetch", (event) => {
                 })
                 .catch(async () => {
                     const cached = await caches.match(request);
-                    if (cached) return cached;
+                    if (cached) {
+                        event.waitUntil(reportFallback(event.clientId || event.resultingClientId));
+                        return cached;
+                    }
                     if (request.mode === "navigate") {
                         return caches.match(new URL("./index.html", self.registration.scope).toString());
                     }
