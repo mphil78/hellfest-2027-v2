@@ -171,6 +171,9 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-bubble .nx-heart--red { color: #f0555c; }
 .nx-bubble .nx-heart--pink { color: #f47ab3; }
 .nx-bubble .nx-heart--gray { color: #b5afb1; }
+.nx-bubble:focus { outline: none; }
+.nx-bubble--crew ul { list-style: none; max-width: min(260px, calc(100vw - 24px)); max-height: max(88px, calc(var(--nx-room, 100vh) - 16px)); margin: 0; padding: 8px 14px; overflow-y: auto; overscroll-behavior: contain; font-size: 16px; font-weight: 600; line-height: 26px; }
+.nx-bubble--crew li { overflow-wrap: anywhere; }
 .nx-bubble--clashes { width: min(300px, calc(100vw - 16px)); flex-direction: column; }
 .nx-bubble--clashes > strong { padding: 6px 10px 4px; font-size: 14px; line-height: 18px; }
 .nx-bubble--clashes > div { max-height: max(88px, calc(var(--nx-room, 100vh) - 44px)); overflow-y: auto; overscroll-behavior: contain; }
@@ -373,8 +376,8 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-sheet-head h2.is-long { font-size: 19px; white-space: normal; overflow-wrap: anywhere; }
 .nx-sheet-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px calc(20px + env(safe-area-inset-bottom)); }
 .nx-sheet-body > .nx-main-btn { flex: none; }
-.nx-sheet-style { height: 48px; display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 24px; }
-.nx-sheet-style > div { flex: 1; min-width: 0; }
+.nx-sheet-style { height: 28px; display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 24px; }
+.nx-sheet-style > p { flex: 1; min-width: 0; }
 .nx-sheet-head > .nx-icon-btn:focus-visible { outline-color: currentColor; outline-offset: -3px; }
 .nx-sheet-info { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 12px; padding-right: 10px; }
 .nx-sheet-info > div { flex: 1; min-width: 0; }
@@ -384,6 +387,14 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-marks > div { display: flex; }
 .nx-star, .nx-stamp { width: min(40px, 10.2vw); height: 44px; display: grid; place-items: center; }
 .nx-star { color: var(--nx-star-off); }
+/* Fiche : étoiles serrées, cœurs serrés, la bande au bout de la ligne. */
+.nx-sheet .nx-marks { justify-content: flex-start; margin: 0 0 0 -4px; }
+.nx-sheet .nx-star { width: min(32px, 9vw); }
+.nx-sheet .nx-stamp { width: min(33px, 9.2vw); }
+.nx-sheet .nx-marks > div + div { margin-left: min(18px, 3vw); }
+.nx-sheet-crew { position: relative; height: 44px; margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; }
+.nx-sheet-crew svg { flex: none; width: 22px; height: 22px; }
+.nx-sheet-crew::after { content: ""; position: absolute; inset: 0 -12px 0 -4px; }
 .nx-star.is-on { color: #f0a91b; }
 /* Pavés pleins : actions et liens de la fiche, des cartes et des fenêtres */
 .nx-paves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

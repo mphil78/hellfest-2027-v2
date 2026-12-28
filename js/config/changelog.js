@@ -2,6 +2,14 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 24,
+        date: "28 décembre 2026",
+        title: "Une fiche plus courte",
+        items: [
+            "Nouvelle interface : dans la fiche d'un groupe, étoiles, cœurs et membres de la bande tiennent sur une ligne. Touche le pictogramme de la bande pour voir qui a ce groupe dans son programme."
+        ]
+    },
+    {
         id: 23,
         date: "28 décembre 2026",
         title: "Toutes les vues dans Groupes",

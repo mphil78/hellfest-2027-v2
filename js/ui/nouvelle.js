@@ -452,6 +452,11 @@ function moreHtml() {
 
 /* ---------- Fiche d'un groupe ---------- */
 
+// Qui a ce groupe dans son programme : le pictogramme et le nombre des cartes, les prénoms dans une bulle (openCrew).
+const crewButtonHtml = (b) => b.crew.length
+    ? `<button type="button" class="nx-sheet-crew" data-nx="crew" data-key="${b.key}" aria-haspopup="dialog" aria-expanded="false" aria-label="Dans le programme de ${escapeHtml(new Intl.ListFormat("fr").format(b.crew))}">${paveIcon("members")}<span>${b.crew.length}</span></button>`
+    : "";
+
 // La fiche a la même taille pour tous les groupes : chaque élément garde sa place, sur une ligne qui défile s'il est long.
 function sheetHtml(b) {
     const { item, key } = b;
@@ -471,10 +476,9 @@ function sheetHtml(b) {
                 </div>
             </header>
             <div class="nx-sheet-body">
-                <div class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<div><p class="nx-oneline">${escapeHtml(item.style)}</p>${item.song ? `<p class="nx-oneline nx-soft">♪ ${escapeHtml(item.song)}</p>` : ""}</div></div>
-                <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
+                <div class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<p class="nx-oneline">${escapeHtml(item.style)}</p></div>
+                <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${crewButtonHtml(b)}</div>
                 ${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}
-                <p class="nx-oneline">${b.crew.length ? `Dans le programme de : <strong>${escapeHtml(b.crew.join(", "))}</strong>` : "Dans le programme de personne pour le moment."}</p>
                 ${actionsHtml(b, comments, mine)}
                 <div class="nx-links">${listenLinksHtml(item)}</div>
             </div>
@@ -541,7 +545,7 @@ function renderDays() {
     });
 }
 
-/* Bulle ouverte par un bouton (tampons d'une carte étroite, clashs d'une fiche) : au-dessus de lui, ou dessous s'il y a plus de place. */
+/* Bulle ouverte par un bouton (tampons d'une carte étroite, clashs, bande d'une fiche) : au-dessus de lui, ou dessous s'il y a plus de place. */
 
 let bubbleOpener = null; // retrouvé par ses données : le bouton est recréé à chaque rendu
 
@@ -553,6 +557,7 @@ function openBubble(btn, { className, label, html }) {
     box.className = `nx-bubble ${className}`;
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", label);
+    box.tabIndex = -1; // reçoit le focus si elle n'a aucun bouton
     box.innerHTML = html;
     byId("app-next").append(box);
     const inSheet = Boolean(btn.closest("#nx-sheet"));
@@ -572,7 +577,7 @@ function openBubble(btn, { className, label, html }) {
     box.style.top = `${above ? anchor.top - box.offsetHeight : anchor.bottom}px`;
     box.style.setProperty("--nx-arrow", `${middle - left}px`);
     btn.setAttribute("aria-expanded", "true");
-    (box.querySelector('[aria-pressed="true"]') || box.querySelector("button")).focus({ preventScroll: true });
+    (box.querySelector('[aria-pressed="true"]') || box.querySelector("button") || box).focus({ preventScroll: true });
 }
 
 function closeBubble(refocus = false) {
@@ -601,6 +606,16 @@ function openClashes(btn) {
         className: "nx-bubble--clashes",
         label: "En même temps",
         html: `<strong>En même temps</strong><div>${list.map((c) => `<button type="button" class="${c.palette}" data-nx="open" data-key="${c.key}"><span class="nx-square"></span><span><strong>${escapeHtml(c.item.band)}</strong><span>${c.time}, ${escapeHtml(c.item.stage)}</span></span></button>`).join("")}</div>`
+    });
+}
+
+function openCrew(btn) {
+    const item = getLineup().find((b) => getBandKey(b) === btn.dataset.key);
+    const { crew } = describe(item, buildContext());
+    openBubble(btn, {
+        className: "nx-bubble--crew",
+        label: "Dans le programme de",
+        html: `<ul>${crew.map((name) => `<li>${escapeHtml(name)}</li>`).join("")}</ul>`
     });
 }
 
@@ -1010,6 +1025,7 @@ const ACTIONS = {
         closeBubble(true);
     },
     clashes: (_, btn) => openClashes(btn),
+    crew: (_, btn) => openCrew(btn),
     seen: ({ key }) => handleToggleSeen(key),
     hide: ({ key }) => {
         closeSheet();
