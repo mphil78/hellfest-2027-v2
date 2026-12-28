@@ -84,6 +84,9 @@ export function getCountryLabel(code) {
 }
 
 // large : images plus fines, pour les drapeaux agrandis de la nouvelle interface.
+// Éclair des clashs de la nouvelle interface : fiche, petites cartes et « Mon programme ».
+export const BOLT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1L4 14h6l-1 9 11-14h-7z"></path></svg>`;
+
 export function getBandFlagHtml(countryCode, large = false) {
     const code = String(countryCode || "int").toLowerCase();
     const countryLabel = getCountryLabel(code);

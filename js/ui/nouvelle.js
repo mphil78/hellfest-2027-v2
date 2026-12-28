@@ -15,6 +15,7 @@ import {
 } from "../services/userActions.js";
 import { weatherBadgeHtml } from "../services/weather.js";
 import {
+    BOLT,
     IS_ANDROID,
     buildArtistUrl,
     buildDeezerSearchUrl,
@@ -225,9 +226,6 @@ function marks(b, withRating = true) {
         b.crew.length ? `<span class="nx-soft" title="${escapeHtml(b.crew.join(", "))}">${b.crew.length} de la bande</span>` : ""
     ].join("");
 }
-
-// Éclair des clashs : bandeau de la fiche et petites cartes.
-const BOLT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1L4 14h6l-1 9 11-14h-7z"></path></svg>`;
 
 const clashText = (b) => b.clash.length ? `Clash : ${b.clash.map((c) => c.band).join(", ")}` : "";
 const rowClasses = (b) => `${b.palette} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;

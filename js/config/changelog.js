@@ -2,6 +2,15 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 19,
+        date: "28 décembre 2026",
+        title: "Un programme plus compact",
+        items: [
+            "Nouvelle interface, onglet Programme : un clash est signalé par un éclair, sans ligne en plus. Touche la carte pour voir les noms des groupes.",
+            "Le bouton « Garder » choisit ce concert et retire de ton programme ceux qui jouent en même temps."
+        ]
+    },
+    {
         id: 18,
         date: "28 décembre 2026",
         title: "Choisir les jours au doigt",

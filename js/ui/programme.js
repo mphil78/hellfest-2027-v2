@@ -4,7 +4,7 @@ import { getLineup, getDays, getStage, getStageOrder } from "../state/edition.js
 import { state, notifyUiUpdate } from "../state/store.js";
 import { handleKeepOnly } from "../services/userActions.js";
 import { weatherBadgeHtml } from "../services/weather.js";
-import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
+import { BOLT, escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { getConcertSpan, currentTime } from "../utils/time.js";
 
 const GAP_MIN = 30; // en dessous, on ne signale pas de trou
@@ -65,7 +65,7 @@ const crewHtml = crew => crew.length
     ? `<span class="programme-crew">${crew.map(m => `<span class="member-chip" style="--member-color:${m.color}">${escapeHtml(m.nickname)}</span>`).join("")}</span>`
     : "";
 
-function rowHtml(concert, { me, fans, myDocId }, { extra = "", note = "", classes = "", endAt = "", except = myDocId } = {}) {
+function rowHtml(concert, { me, fans, myDocId }, { extra = "", mark = "", note = "", classes = "", endAt = "", except = myDocId } = {}) {
     const { item, key } = concert;
     const cfg = getStage(item.stage);
     const notes = [item.cancelled ? "Annulé" : "", note].filter(Boolean).join(" • ");
@@ -77,7 +77,7 @@ function rowHtml(concert, { me, fans, myDocId }, { extra = "", note = "", classe
                     <span class="programme-band">${escapeHtml(item.band)}</span>
                     <span class="programme-meta"><span class="stage-dot"></span>${escapeHtml(item.stage)}${notes ? ` • ${escapeHtml(notes)}` : ""}</span>
                     ${crewHtml(fans(key, except))}
-                </span>
+                </span>${mark}
             </button>
             ${extra}
         </li>
@@ -126,6 +126,18 @@ function liveHtml(ctx) {
     return `<h2 class="font-metal day-section-title"><span class="day-section-accent"></span>En ce moment</h2>${blocks}`;
 }
 
+// Nouvelle interface : l'éclair seul dans la carte et un bouton court à droite, sans ligne en plus.
+function compactClash({ item, key }, clashes, canKeep) {
+    const names = clashes.map(c => c.item.band).join(", ");
+    const label = escapeHtml(`En même temps que ${names}`);
+    return {
+        mark: `<span class="programme-bolt" title="${label}">${BOLT}<span class="nx-sr">${label}</span></span>`,
+        extra: canKeep
+            ? `<button type="button" class="programme-keep-btn" data-keep-band="${key}" data-drop-bands="${clashes.map(c => c.key).join(" ")}" aria-label="${escapeHtml(`Garder ${item.band} et retirer ${names}`)}"><span>Garder</span></button>`
+            : ""
+    };
+}
+
 // Trous et clashs n'ont de sens que pour le programme d'une personne.
 function dayHtml(dayName, concerts, ctx) {
     const now = currentTime();
@@ -145,14 +157,15 @@ function dayHtml(dayName, concerts, ctx) {
             if (concert.e !== null) busyUntil = Math.max(busyUntil ?? 0, concert.e);
         }
 
-        const extra = clashes.length
+        const compact = clashes.length && state.uiMode === "nouvelle" ? compactClash(concert, clashes, ctx.who === "me") : null;
+        const extra = compact ? compact.extra : clashes.length
             ? `<div class="programme-clash">
                 <span>⚡ En même temps que ${escapeHtml(clashes.map(c => c.item.band).join(", "))}</span>
                 ${ctx.who === "me" ? `<button type="button" class="programme-keep-btn" data-keep-band="${concert.key}" data-drop-bands="${clashes.map(c => c.key).join(" ")}">Garder celui-ci</button>` : ""}
             </div>`
             : "";
-        const classes = `${clashes.length ? "has-clash" : ""} ${concert.endAt <= now ? "is-past" : ""}`;
-        return gap + rowHtml(concert, ctx, { extra, classes, endAt: concert.endAt, except });
+        const classes = `${clashes.length ? "has-clash" : ""} ${compact?.extra ? "has-keep" : ""} ${concert.endAt <= now ? "is-past" : ""}`;
+        return gap + rowHtml(concert, ctx, { extra, mark: compact?.mark, classes, endAt: concert.endAt, except });
     }).join("");
 
     return `
