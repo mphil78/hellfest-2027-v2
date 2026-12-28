@@ -172,7 +172,12 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-grid--fit .nx-grid-body { height: max(780px, calc(100vh - 330px)); }
 .nx-grid--fit .nx-grid-ruler { position: static; width: 26px; }
 .nx-grid--fit .nx-grid-col { flex: 1 1 0; min-width: 0; }
-.nx-grid--fit .nx-grid-stage { padding: 0 1px; font-size: 12px; }
+.nx-grid--fit .nx-grid-stage { padding: 0; font-size: 12px; container-type: inline-size; }
+.nx-stage-code { display: none; font-size: 14px; }
+@container (max-width: 74px) {
+    .nx-stage-name { display: none; }
+    .nx-stage-code { display: inline; }
+}
 .nx-grid--fit .nx-grid-tile { justify-content: flex-start; min-height: 0; padding: 1px 3px; }
 .nx-grid--fit .nx-grid-name { flex: none; font-size: 12px; line-height: 1.15; }
 .nx-grid--fit .nx-grid-ruler span { font-size: 12px; line-height: 1; }
@@ -494,6 +499,7 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     .nx-print-panel { overflow-y: auto; }
 }
 @media (max-width: 359px) {
+    .nx-logo img { max-width: 84px; }
     .nx-card .nx-links { grid-template-columns: repeat(2, 1fr); }
     .nx-fold-body .nx-lines-2 { grid-template-columns: 1fr; }
 }

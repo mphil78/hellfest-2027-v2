@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v83";
+const CACHE_NAME = "festivall-pwa-v84";
 
 const PRECACHE_PATHS = [
     "./",

@@ -333,6 +333,14 @@ function hoursDayHtml(bands) {
 }
 
 // Timeline : grille à l'échelle, qui défile. Option Compact : toutes les scènes dans la largeur de l'écran.
+// Deux lettres quand la colonne est trop étroite : WARZONE donne WA, MS 1 donne M1.
+function stageLabelHtml(stage) {
+    const { shortName } = getStage(stage);
+    const digit = shortName.match(/\d$/)?.[0];
+    const code = digit ? shortName[0] + digit : shortName.slice(0, 2);
+    return `<span class="nx-sr">${escapeHtml(stage)}</span><span class="nx-stage-name" aria-hidden="true">${escapeHtml(shortName)}</span><span class="nx-stage-code" aria-hidden="true">${escapeHtml(code)}</span>`;
+}
+
 function gridDayHtml(bands, now, fit) {
     const timed = bands.filter((b) => b.span.s !== null && b.span.e !== null);
     if (!timed.length) return hoursDayHtml(bands);
@@ -346,7 +354,7 @@ function gridDayHtml(bands, now, fit) {
     const hours = Array.from({ length: (end - start) / 60 }, (_, i) => `<span style="top:${pct(i * 60)}">${fit ? `${Math.floor(start / 60 + i) % 24}h` : formatMinutesLabel(start + i * 60)}</span>`).join("");
     const columns = getStageOrder().filter((stage) => timed.some((b) => b.item.stage === stage)).map((stage) => `
         <div class="nx-grid-col ${getStage(stage).theme}">
-            <div class="nx-grid-stage" title="${escapeHtml(stage)}">${escapeHtml(getStage(stage).shortName)}</div>
+            <div class="nx-grid-stage" title="${escapeHtml(stage)}">${fit ? stageLabelHtml(stage) : escapeHtml(getStage(stage).shortName)}</div>
             <div class="nx-grid-body" style="${bodyStyle}">
                 ${timed.filter((b) => b.item.stage === stage).map((b) => `
                     <button type="button" class="nx-grid-tile ${rowClasses(b)}" style="top:${pct(b.span.s - start)};height:calc(${pct(b.span.e - b.span.s)} - 2px)" data-nx="open" data-key="${b.key}" title="${escapeHtml(`${b.item.band}, ${b.time}`)}">
