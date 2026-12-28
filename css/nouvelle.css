@@ -229,13 +229,22 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 /* Fiche d'un groupe */
 .nx-sheet-backdrop { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.65); }
 .nx-sheet { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; background: var(--nx-card); }
-.nx-sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; gap: 8px; padding: 14px 8px 12px 18px; background: var(--nx-stage); color: #17120f; }
-.nx-sheet-head > div { flex: 1; min-width: 0; }
+.nx-sheet-head { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 8px; padding: 14px 8px 12px 18px; background: var(--nx-stage); color: #17120f; }
 .nx-sheet-head h2 { font-family: 'Anton', 'Inter', sans-serif; font-size: 38px; line-height: 1.15; text-transform: uppercase; overflow-wrap: anywhere; }
 .nx-sheet-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px calc(20px + env(safe-area-inset-bottom)); }
 .nx-sheet-body > .nx-main-btn { flex: none; }
 .nx-sheet-style { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.nx-sheet-clash { font-weight: 700; color: var(--nx-gold); }
+.nx-sheet-head > .nx-icon-btn:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+.nx-sheet-info { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; padding-right: 10px; }
+.nx-sheet-info > div:first-child { flex: none; max-width: 100%; }
+/* Clashs en bas à droite du bandeau : les noms se partagent la hauteur des deux lignes de gauche. */
+.nx-sheet-clash { flex: 1 1 90px; min-width: 0; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 10px; font-size: 12px; font-weight: 700; line-height: 13px; }
+.nx-sheet-clash[data-count="3"] { font-size: 11px; }
+.nx-sheet-clash button { position: relative; max-width: 100%; display: flex; align-items: flex-end; text-align: right; overflow-wrap: anywhere; }
+.nx-sheet-clash button > span { min-width: 0; }
+.nx-sheet-clash svg { display: inline; margin-right: 3px; vertical-align: -1px; }
+.nx-bolted { white-space: nowrap; }
+.nx-sheet-clash button::after { content: ""; position: absolute; inset: 0 -5px; }
 .nx-marks { display: flex; justify-content: space-between; margin: 0 -8px; }
 .nx-marks > div { display: flex; }
 .nx-star, .nx-stamp { width: min(40px, 10.2vw); height: 44px; display: grid; place-items: center; }

@@ -25,7 +25,7 @@ import {
     getBandKey,
     getUserDocId
 } from "../utils/helpers.js";
-import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflicts } from "../utils/time.js";
+import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflictBands } from "../utils/time.js";
 import { countActiveFilters, filterLineupBands, toggleInSet, updateFilterCounters } from "./filters.js";
 import { CHEVRON, FILTER_ACTIONS, TICK, renderFilters } from "./nouvelleFiltres.js";
 import { applyWindowTexts, initWindows, openAccountPanel } from "./nouvelleFenetres.js";
@@ -150,7 +150,7 @@ function buildContext() {
     const clashes = new Map();
     getDays().forEach((day) => {
         const mine = getLineup().filter((b) => b.day === day && me?.runningOrder?.[getBandKey(b)]);
-        getDayConflicts(mine).forEach((list, key) => clashes.set(key, list));
+        getDayConflictBands(mine).forEach((list, key) => clashes.set(key, list));
     });
     return { me, users: Object.values(state.allUsersData), clashes, now: currentTime() };
 }
@@ -226,7 +226,7 @@ function marks(b, withRating = true) {
     ].join("");
 }
 
-const clashText = (b) => b.clash.length ? `Clash : ${b.clash.map((c) => c.replace(/ \([^()]*\)$/, "")).join(", ")}` : "";
+const clashText = (b) => b.clash.length ? `Clash : ${b.clash.map((c) => c.band).join(", ")}` : "";
 const rowClasses = (b) => `${b.palette} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;
 
 /* ---------- Groupes ---------- */
@@ -402,6 +402,17 @@ function moreHtml() {
 
 /* ---------- Fiche d'un groupe ---------- */
 
+// Dans le bandeau, à droite de l'horaire : chaque nom ouvre la fiche du groupe.
+function sheetClashHtml({ clash }) {
+    if (!clash.length) return "";
+    const bolt = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1L4 14h6l-1 9 11-14h-7z"></path></svg>`;
+    return `<div class="nx-sheet-clash" data-count="${Math.min(clash.length, 3)}">${clash.map((c, i) => {
+        const [first, ...rest] = escapeHtml(c.band).split(" ");
+        const name = i ? escapeHtml(c.band) : `<span class="nx-bolted">${bolt}${first}</span> ${rest.join(" ")}`;
+        return `<button type="button" data-nx="open" data-key="${getBandKey(c)}" aria-label="${escapeHtml(`En même temps que ${c.band}, ouvrir sa fiche`)}"><span>${name.trim()}</span></button>`;
+    }).join("")}</div>`;
+}
+
 function sheetHtml(b) {
     const { item, key } = b;
     const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
@@ -409,16 +420,18 @@ function sheetHtml(b) {
     return `
         <section class="nx-sheet ${b.palette}" role="dialog" aria-modal="true" aria-labelledby="nx-sheet-title">
             <header class="nx-sheet-head">
-                <div>
-                    <h2 id="nx-sheet-title">${escapeHtml(item.band)}</h2>
-                    <p><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
-                    <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
-                </div>
+                <h2 id="nx-sheet-title">${escapeHtml(item.band)}</h2>
                 <button type="button" class="nx-icon-btn" data-nx="close-sheet" aria-label="Fermer">${icon("close", 24)}</button>
+                <div class="nx-sheet-info">
+                    <div>
+                        <p><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
+                        <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
+                    </div>
+                    ${sheetClashHtml(b)}
+                </div>
             </header>
             <div class="nx-sheet-body">
                 <p class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<span>${escapeHtml(item.style)}${item.song ? `<br><span class="nx-soft">♪ ${escapeHtml(item.song)}</span>` : ""}</span></p>
-                ${b.clash.length ? `<p class="nx-sheet-clash">${escapeHtml(`En même temps que ${b.clash.join(", ")}`)}</p>` : ""}
                 <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
                 ${programmeButton(b)}
                 <p>${b.crew.length ? `Dans le programme de : <strong>${escapeHtml(b.crew.join(", "))}</strong>` : "Dans le programme de personne pour le moment."}</p>
@@ -447,7 +460,9 @@ export const isSheetOpen = () => Boolean(view.sheetKey);
 let sheetOpener = null;
 
 export function openSheet(key) {
-    sheetOpener = key;
+    // D'une fiche à l'autre, Fermer ramène au groupe ouvert en premier dans la page.
+    if (!view.sheetKey) sheetOpener = key;
+    else if (view.sheetKey !== key) byId("nx-sheet").innerHTML = ""; // repart du haut
     view.sheetKey = key;
     renderSheet(buildContext());
     byId("nx-sheet").classList.remove("hidden");

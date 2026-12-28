@@ -50,7 +50,8 @@ export function formatMinutesLabel(totalMin) {
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-export function getDayConflicts(dayBands) {
+// Clé d'un groupe -> groupes joués en même temps sur une autre scène.
+export function getDayConflictBands(dayBands) {
     const conflictsMap = new Map();
     const timed = dayBands
         .map(item => ({
@@ -69,10 +70,15 @@ export function getDayConflicts(dayBands) {
             if (a.s < b.e && b.s < a.e) {
                 if (!conflictsMap.has(a.bKey)) conflictsMap.set(a.bKey, []);
                 if (!conflictsMap.has(b.bKey)) conflictsMap.set(b.bKey, []);
-                conflictsMap.get(a.bKey).push(`${b.item.band} (${b.item.stage})`);
-                conflictsMap.get(b.bKey).push(`${a.item.band} (${a.item.stage})`);
+                conflictsMap.get(a.bKey).push(b.item);
+                conflictsMap.get(b.bKey).push(a.item);
             }
         }
     }
     return conflictsMap;
+}
+
+export function getDayConflicts(dayBands) {
+    const entries = [...getDayConflictBands(dayBands)];
+    return new Map(entries.map(([key, items]) => [key, items.map((item) => `${item.band} (${item.stage})`)]));
 }
