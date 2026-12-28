@@ -75,6 +75,10 @@ const view = {
 };
 
 const ICONS = {
+    festival: "M3 6h18v4a2 2 0 000 4v4H3v-4a2 2 0 000-4zM14.5 6v2.5M14.5 10.8v2.4M14.5 15.5V18",
+    deezer: "M4 19v-4M9.3 19v-9M14.7 19V5M20 19v-7",
+    youtube: "M5 5h14a3 3 0 013 3v8a3 3 0 01-3 3H5a3 3 0 01-3-3V8a3 3 0 013-3zM10 9l5 3-5 3z",
+    wiki: "M2.5 6l4.8 12L12 7.5 16.7 18 21.5 6",
     plus: "M12 4v16M4 12h16",
     check: "M4 12l6 6L20 6",
     restore: "M3 10h10a7 7 0 017 7v2M3 10l6 6M3 10l6-6",
@@ -198,38 +202,40 @@ function programmeButton(b) {
 
 // Vu, avis, masquer : trois pavés, sur la fiche comme sur les cartes.
 function actionsHtml(b, commentCount) {
-    const pave = (action, iconName, label, on, short = "") => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}<span class="nx-long">${label}</span><span class="nx-short">${short}</span></button>`;
-    return `<div class="nx-paves">${pave("seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen, b.seen ? "✓" : "")}${pave("comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false, commentCount || "")}${pave("hide", b.hidden ? "eye" : "eyeOff", b.hidden ? "Restaurer" : "Masquer", b.hidden)}</div>`;
+    const pave = (action, iconName, label, on, badge = 0) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}<span class="nx-long">${label}</span>${badge ? `<span class="nx-short nx-badge">${badge}</span>` : ""}</button>`;
+    return `<div class="nx-paves">${pave("seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${pave("comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false, commentCount)}${pave("hide", b.hidden ? "eye" : "eyeOff", b.hidden ? "Restaurer" : "Masquer", b.hidden)}</div>`;
 }
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
 const stampsHtml = (b) => `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
 
+// Sur les cartes (short) : noms courts, et une icône à la place du nom si la carte est étroite.
 function listenLinksHtml(item, short = false) {
     return [
-        [(!short && getEditionConfig()?.name) || "Festival", buildArtistUrl(item.band), false],
-        ["Deezer", buildDeezerSearchUrl(item.band), IS_ANDROID],
-        ["YouTube", buildYoutubeSearchUrl(item.band), false],
-        [short ? "Wiki" : "Wikipédia", buildWikipediaSearchUrl(item.band), false]
+        [(!short && getEditionConfig()?.name) || "Festival", buildArtistUrl(item.band), false, "festival"],
+        ["Deezer", buildDeezerSearchUrl(item.band), IS_ANDROID, "deezer"],
+        ["YouTube", buildYoutubeSearchUrl(item.band), false, "youtube"],
+        [short ? "Wiki" : "Wikipédia", buildWikipediaSearchUrl(item.band), false, "wiki"]
     ]
         .filter(([, url]) => url)
-        .map(([label, url, sameTab]) => `<a href="${escapeHtml(url)}" ${sameTab ? "" : `target="_blank" rel="noopener noreferrer"`}>${escapeHtml(label)}</a>`)
+        .map(([label, url, sameTab, name]) => `<a href="${escapeHtml(url)}" ${sameTab ? "" : `target="_blank" rel="noopener noreferrer"`}${short ? ` aria-label="${label}" title="${label}"` : ""}>${short ? `<span class="nx-short">${paveIcon(name)}</span><span class="nx-long">${label}</span>` : escapeHtml(label)}</a>`)
         .join("");
 }
 
-// Sur une carte, la note et le tampon ont déjà leurs boutons.
-function marks(b, withRating = true) {
+const tags = (b) => `${b.item.cancelled ? `<span class="nx-tag">Annulé</span>` : ""}${b.live ? `<span class="nx-tag nx-tag--live">En cours</span>` : ""}`;
+
+function marks(b) {
     return [
-        b.item.cancelled ? `<span class="nx-tag">Annulé</span>` : "",
-        b.live ? `<span class="nx-tag nx-tag--live">En cours</span>` : "",
-        withRating && b.rating ? `<span class="nx-mark-star">★ ${b.rating}</span>` : "",
-        withRating && b.heart ? `<span class="nx-heart nx-heart--${b.heart}" title="${escapeHtml(HEART_STAMPS[b.heart].label)}">♥ ${HEART_COLORS.indexOf(b.heart) + 1}</span>` : "",
+        tags(b),
+        b.rating ? `<span class="nx-mark-star">★ ${b.rating}</span>` : "",
+        b.heart ? `<span class="nx-heart nx-heart--${b.heart}" title="${escapeHtml(HEART_STAMPS[b.heart].label)}">♥ ${HEART_COLORS.indexOf(b.heart) + 1}</span>` : "",
         b.seen ? `<span>Vu</span>` : "",
         b.crew.length ? `<span class="nx-soft" title="${escapeHtml(b.crew.join(", "))}">${b.crew.length} de la bande</span>` : ""
     ].join("");
 }
 
 const clashText = (b) => b.clash.length ? `Clash : ${b.clash.map((c) => c.band).join(", ")}` : "";
+const boltHtml = (b) => b.clash.length ? `<span class="nx-clash" title="${escapeHtml(clashText(b))}">${BOLT}<span class="nx-sr">${escapeHtml(clashText(b))}</span></span>` : "";
 const rowClasses = (b) => `${b.palette} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;
 
 /* ---------- Groupes ---------- */
@@ -266,18 +272,18 @@ function groupsDayHtml(bands, withHero) {
     return `${hero ? heroHtml(hero) : ""}<div class="nx-rows">${sorted.map(groupRowHtml).join("")}</div>`;
 }
 
-// Une colonne par scène, avec toutes les actions sur chaque groupe.
+// Une colonne par scène, avec toutes les actions sur chaque groupe. Rien de ce qu'un bouton change
+// (clash, bande, vu, avis) n'ajoute de ligne : la carte garde sa hauteur.
 function cardHtml(b) {
     const { item, key } = b;
     const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
     return `
         <article class="nx-card ${rowClasses(b)}">
             <button type="button" class="nx-card-main" data-nx="open" data-key="${key}">
-                <span class="nx-tile-time">${b.time}</span>
+                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${boltHtml(b)}${b.crew.length ? `<span class="nx-crew nx-soft" title="Dans le programme de : ${escapeHtml(b.crew.join(", "))}">${paveIcon("members")}${b.crew.length}<span class="nx-sr"> de la bande</span></span>` : ""}</span>
                 <span class="nx-card-name">${escapeHtml(item.band)}</span>
                 <span class="nx-card-style">${getBandFlagHtml(item.country, true)}<span>${escapeHtml(item.style)}</span></span>
-                <span class="nx-meta">${marks(b, false)}</span>
-                ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
+                ${tags(b) ? `<span class="nx-meta">${tags(b)}</span>` : ""}
             </button>
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
             ${programmeButton(b)}
@@ -310,7 +316,7 @@ function tileHtml(b) {
     return `
         <article class="nx-tile ${rowClasses(b)}">
             <button type="button" class="nx-tile-main" data-nx="open" data-key="${b.key}">
-                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${b.clash.length ? `<span class="nx-clash" title="${escapeHtml(clashText(b))}">${BOLT}<span class="nx-sr">${escapeHtml(clashText(b))}</span></span>` : ""}${getBandFlagHtml(b.item.country, true)}</span>
+                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${boltHtml(b)}${getBandFlagHtml(b.item.country, true)}</span>
                 <span class="nx-tile-name">${escapeHtml(b.item.band)}</span>
                 <span class="nx-meta">${marks(b)}</span>
                 <span class="nx-tile-stage"><span class="nx-square"></span>${escapeHtml(b.item.stage)}</span>
