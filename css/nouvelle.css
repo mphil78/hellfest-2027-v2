@@ -238,6 +238,10 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-switch, .nx .programme-who { display: flex; flex-wrap: wrap; gap: 0 min(22px, 4.2vw); padding-top: 6px; border-bottom: 1px solid var(--nx-rule); }
 :is(.nx-switch button, .nx .programme-who-btn) { min-height: 46px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-size: 17px; font-weight: 600; color: var(--nx-soft); }
 :is(.nx-switch button.is-on, .nx .programme-who-btn.is-active) { border-bottom-color: var(--nx-accent); background: none; font-weight: 700; color: var(--nx-ink); }
+/* Les cinq vues tiennent sur une ligne, à 320 px aussi. */
+.nx-switch { flex-wrap: nowrap; gap: 0 clamp(8px, 2.8vw, 26px); }
+.nx .nx-switch button { font-size: clamp(13px, 4.1vw, 17px); white-space: nowrap; }
+.nx-programme { margin-top: 14px; }
 .nx-hour { margin-bottom: 18px; scroll-margin-top: 130px; }
 .nx-hour-title { margin-bottom: 6px; font-family: 'Anton', 'Inter', sans-serif; font-size: 26px; line-height: 1.2; }
 .nx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; }

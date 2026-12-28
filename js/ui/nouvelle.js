@@ -43,8 +43,7 @@ const GRID_PX_PER_MIN = 1.8;
 const byId = (id) => document.getElementById(id);
 
 // Présentations de l'onglet Groupes ; la première est celle par défaut.
-const LAYOUTS = [["liste", "Liste"], ["cartes", "Cartes"], ["heures", "Par heure"], ["timeline", "Timeline"]];
-const TABS = ["groupes", "programme"];
+const LAYOUTS = [["liste", "Liste"], ["cartes", "Cartes"], ["heures", "Heures"], ["timeline", "Timeline"], ["programme", "Programme"]];
 
 function savedChoice(key, allowed) {
     const saved = readStorage(key);
@@ -57,15 +56,18 @@ if (readStorage(STORAGE_KEYS.nextHoraires) === "epuree") {
     writeStorage(STORAGE_KEYS.nextCompact, "1");
 }
 
-// « Par heure » et « Timeline » étaient dans un onglet Horaires : qui l'avait ouvert garde la même vue.
-if (readStorage(STORAGE_KEYS.nextTab) === "horaires") {
+// « Horaires » et « Programme » étaient des onglets : qui les avait ouverts garde la même vue.
+const OLD_TABS = { horaires: () => readStorage(STORAGE_KEYS.nextHoraires) || "heures", programme: () => "programme" };
+const oldTab = OLD_TABS[readStorage(STORAGE_KEYS.nextTab)];
+if (oldTab) {
+    writeStorage(STORAGE_KEYS.nextGroupes, oldTab());
     writeStorage(STORAGE_KEYS.nextTab, "groupes");
-    writeStorage(STORAGE_KEYS.nextGroupes, readStorage(STORAGE_KEYS.nextHoraires) || "heures");
 }
 
 const view = {
-    tab: savedChoice(STORAGE_KEYS.nextTab, TABS),
+    tab: "groupes", // ou « plus »
     layout: savedChoice(STORAGE_KEYS.nextGroupes, LAYOUTS.map(([id]) => id)),
+    lastList: "liste", // vue à retrouver pour une recherche lancée depuis le programme
     compact: readStorage(STORAGE_KEYS.nextCompact) === "1", // option de la Timeline
     light: readStorage(STORAGE_KEYS.nextLight) === "1",
     searching: false,
@@ -697,13 +699,17 @@ function emptyHtml() {
         </div>`;
 }
 
+function switchHtml() {
+    const current = view.layout;
+    return `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}" aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
+}
+
 function listHtml(filtered, ctx) {
     const withHero = !state.searchQuery.trim() && countActiveFilters() === state.selectedDays.size;
     const banner = state.showHiddenOnly
         ? `<div class="nx-banner"><span>Tes groupes masqués. Les autres filtres sont ignorés.</span><button type="button" class="nx-btn" data-nx="restore-all">Tout restaurer</button></div>`
         : "";
     const current = view.layout;
-    const layout = `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}" aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
     const dayBody = {
         liste: (bands) => groupsDayHtml(bands, withHero),
         cartes: cardsDayHtml,
@@ -711,7 +717,7 @@ function listHtml(filtered, ctx) {
         timeline: (bands) => gridDayHtml(bands, ctx.now, view.compact)
     }[current];
     const days = getDays().filter((day) => filtered.some((b) => b.day === day));
-    return banner + layout + (days.map((day) => {
+    return banner + switchHtml() + (days.map((day) => {
         const bands = filtered.filter((b) => b.day === day).map((b) => describe(b, ctx));
         const info = `${bands.length} groupe${bands.length > 1 ? "s" : ""}${getEditionConfig()?.scheduleEstimated ? ", horaires simulés" : ""}`;
         return `
@@ -950,8 +956,11 @@ export function renderNouvelle() {
         const main = byId("nx-main");
         renderHeader();
         main.classList.toggle("nx-main--wide", view.tab === "groupes" && ["cartes", "timeline"].includes(view.layout));
-        if (view.tab === "programme") {
-            const count = keepWhoRow(() => renderProgramme(main, { onOpenBand: openSheet }));
+        if (view.tab === "groupes" && view.layout === "programme") {
+            const count = keepWhoRow(() => {
+                main.innerHTML = `${switchHtml()}<div class="nx-programme"></div>`;
+                return renderProgramme(main.querySelector(".nx-programme"), { onOpenBand: openSheet });
+            });
             updateFilterCounters(count, "Voir mon programme");
             renderFilters("Voir mon programme");
         } else {
@@ -1027,7 +1036,10 @@ const ACTIONS = {
         view.searching = !open;
         if (open) state.searchQuery = "";
         // Mon programme n'est pas filtré par la recherche, comme dans l'interface actuelle.
-        if (!open) view.tab = "groupes";
+        if (!open) {
+            view.tab = "groupes";
+            if (view.layout === "programme") view.layout = view.lastList;
+        }
         renderNouvelle();
         if (!open) byId("nx-search-input").focus();
     },
@@ -1039,6 +1051,7 @@ const ACTIONS = {
     },
     layout: ({ value }) => {
         view.layout = value;
+        if (value !== "programme") view.lastList = value;
         view.scrolledToNow = false;
         window.scrollTo(0, 0);
         // Les colonnes d'une vue ne sont pas celles d'une autre : on repart de la première.
@@ -1054,7 +1067,6 @@ const ACTIONS = {
     },
     tab: ({ value }) => {
         view.tab = value;
-        if (TABS.includes(value)) writeStorage(STORAGE_KEYS.nextTab, value);
         window.scrollTo(0, 0);
         renderNouvelle();
     }

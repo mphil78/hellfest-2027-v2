@@ -3,7 +3,6 @@ const svg = (path, size = 22) => `<svg width="${size}" height="${size}" fill="no
 
 const TABS = [
     ["groupes", "Groupes", "M4 6h16M4 12h16M4 18h10"],
-    ["programme", "Programme", "M4 5h16v15H4zM8 13l3 3 5-6"],
     ["plus", "Plus", "M4 12a1 1 0 102 0 1 1 0 10-2 0M11 12a1 1 0 102 0 1 1 0 10-2 0M18 12a1 1 0 102 0 1 1 0 10-2 0"]
 ];
 

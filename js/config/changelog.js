@@ -2,11 +2,11 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
-        id: 21,
+        id: 22,
         date: "28 décembre 2026",
         title: "Toutes les vues dans Groupes",
         items: [
-            "Nouvelle interface : Liste, Cartes, Par heure et Timeline sont réunies dans l'onglet Groupes. L'onglet Horaires disparaît, Programme ne change pas.",
+            "Nouvelle interface : Liste, Cartes, Heures, Timeline et Programme sont réunies dans l'onglet Groupes. Les onglets Horaires et Programme disparaissent.",
             "L'appli rouvre la dernière vue choisie sur cet appareil."
         ]
     },
