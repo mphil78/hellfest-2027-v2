@@ -235,7 +235,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 
 /* Horaires */
 /* Onglets de texte : trait rouge sous le choix en cours */
-.nx-switch, .nx .programme-who { display: flex; flex-wrap: wrap; gap: 0 22px; padding-top: 6px; border-bottom: 1px solid var(--nx-rule); }
+.nx-switch, .nx .programme-who { display: flex; flex-wrap: wrap; gap: 0 min(22px, 4.2vw); padding-top: 6px; border-bottom: 1px solid var(--nx-rule); }
 :is(.nx-switch button, .nx .programme-who-btn) { min-height: 46px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-size: 17px; font-weight: 600; color: var(--nx-soft); }
 :is(.nx-switch button.is-on, .nx .programme-who-btn.is-active) { border-bottom-color: var(--nx-accent); background: none; font-weight: 700; color: var(--nx-ink); }
 .nx-hour { margin-bottom: 18px; scroll-margin-top: 130px; }

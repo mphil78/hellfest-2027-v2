@@ -42,12 +42,9 @@ import { renderProgramme } from "./programme.js";
 const GRID_PX_PER_MIN = 1.8;
 const byId = (id) => document.getElementById(id);
 
-// Présentations de chaque onglet ; la première est celle par défaut.
-const LAYOUTS = {
-    groupes: [["liste", "Liste"], ["cartes", "Cartes"]],
-    horaires: [["heures", "Par heure"], ["timeline", "Timeline"]]
-};
-const TABS = ["groupes", "horaires", "programme"];
+// Présentations de l'onglet Groupes ; la première est celle par défaut.
+const LAYOUTS = [["liste", "Liste"], ["cartes", "Cartes"], ["heures", "Par heure"], ["timeline", "Timeline"]];
+const TABS = ["groupes", "programme"];
 
 function savedChoice(key, allowed) {
     const saved = readStorage(key);
@@ -60,12 +57,15 @@ if (readStorage(STORAGE_KEYS.nextHoraires) === "epuree") {
     writeStorage(STORAGE_KEYS.nextCompact, "1");
 }
 
+// « Par heure » et « Timeline » étaient dans un onglet Horaires : qui l'avait ouvert garde la même vue.
+if (readStorage(STORAGE_KEYS.nextTab) === "horaires") {
+    writeStorage(STORAGE_KEYS.nextTab, "groupes");
+    writeStorage(STORAGE_KEYS.nextGroupes, readStorage(STORAGE_KEYS.nextHoraires) || "heures");
+}
+
 const view = {
     tab: savedChoice(STORAGE_KEYS.nextTab, TABS),
-    layout: {
-        groupes: savedChoice(STORAGE_KEYS.nextGroupes, LAYOUTS.groupes.map(([id]) => id)),
-        horaires: savedChoice(STORAGE_KEYS.nextHoraires, LAYOUTS.horaires.map(([id]) => id))
-    },
+    layout: savedChoice(STORAGE_KEYS.nextGroupes, LAYOUTS.map(([id]) => id)),
     compact: readStorage(STORAGE_KEYS.nextCompact) === "1", // option de la Timeline
     light: readStorage(STORAGE_KEYS.nextLight) === "1",
     searching: false,
@@ -702,8 +702,8 @@ function listHtml(filtered, ctx) {
     const banner = state.showHiddenOnly
         ? `<div class="nx-banner"><span>Tes groupes masqués. Les autres filtres sont ignorés.</span><button type="button" class="nx-btn" data-nx="restore-all">Tout restaurer</button></div>`
         : "";
-    const current = view.layout[view.tab];
-    const layout = `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS[view.tab].map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}" aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
+    const current = view.layout;
+    const layout = `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}" aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
     const dayBody = {
         liste: (bands) => groupsDayHtml(bands, withHero),
         cartes: cardsDayHtml,
@@ -934,7 +934,7 @@ function keepVisibleDay(render) {
 }
 
 function scrollToNowOnce() {
-    if (view.scrolledToNow || view.tab !== "horaires" || (view.layout.horaires === "timeline" && view.compact)) return;
+    if (view.scrolledToNow || view.tab !== "groupes" || !["heures", "timeline"].includes(view.layout) || (view.layout === "timeline" && view.compact)) return;
     const target = byId("nx-main").querySelector(".nx-hour.is-live, .nx-grid-now");
     if (!target) return;
     view.scrolledToNow = true;
@@ -949,7 +949,7 @@ export function renderNouvelle() {
     keepPlace(() => {
         const main = byId("nx-main");
         renderHeader();
-        main.classList.toggle("nx-main--wide", ["cartes", "timeline"].includes(view.layout[view.tab]));
+        main.classList.toggle("nx-main--wide", view.tab === "groupes" && ["cartes", "timeline"].includes(view.layout));
         if (view.tab === "programme") {
             const count = keepWhoRow(() => renderProgramme(main, { onOpenBand: openSheet }));
             updateFilterCounters(count, "Voir mon programme");
@@ -1027,7 +1027,7 @@ const ACTIONS = {
         view.searching = !open;
         if (open) state.searchQuery = "";
         // Mon programme n'est pas filtré par la recherche, comme dans l'interface actuelle.
-        if (!open && !LAYOUTS[view.tab]) view.tab = "groupes";
+        if (!open) view.tab = "groupes";
         renderNouvelle();
         if (!open) byId("nx-search-input").focus();
     },
@@ -1038,10 +1038,12 @@ const ACTIONS = {
         notifyUiUpdate();
     },
     layout: ({ value }) => {
-        view.layout[view.tab] = value;
+        view.layout = value;
         view.scrolledToNow = false;
         window.scrollTo(0, 0);
-        writeStorage(view.tab === "groupes" ? STORAGE_KEYS.nextGroupes : STORAGE_KEYS.nextHoraires, value);
+        // Les colonnes d'une vue ne sont pas celles d'une autre : on repart de la première.
+        byId("nx-main").querySelectorAll(".nx-scroll").forEach((el) => { el.scrollLeft = 0; });
+        writeStorage(STORAGE_KEYS.nextGroupes, value);
         renderNouvelle();
     },
     compact: () => {
