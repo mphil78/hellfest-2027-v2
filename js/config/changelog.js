@@ -2,6 +2,15 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 12,
+        date: "28 décembre 2026",
+        title: "Un nouveau logo",
+        items: [
+            "Festiv'All change de logo : des projecteurs qui dessinent une étoile.",
+            "Sur l'écran d'accueil du téléphone, l'icône peut mettre du temps à changer. Si elle reste l'ancienne, désinstalle l'appli puis réinstalle-la : tes choix sont gardés avec ton compte."
+        ]
+    },
+    {
         id: 11,
         date: "28 décembre 2026",
         title: "La nouvelle interface se complète",

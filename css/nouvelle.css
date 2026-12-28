@@ -407,7 +407,6 @@ html[data-ui="nouvelle"] .gate-card { max-height: none; padding: 24px 18px; }
 html[data-ui="nouvelle"] .gate-title { font-size: 44px; color: var(--nx-ink); }
 html[data-ui="nouvelle"] .gate-message { font-size: 16px; }
 html[data-ui="nouvelle"] .app-splash { background: var(--nx-bg); font-family: 'Barlow', 'Inter', sans-serif; }
-html[data-ui="nouvelle"] .splash-emblem-wrap { border: 0; border-radius: 0; box-shadow: none; animation: none; }
 html[data-ui="nouvelle"] .splash-title { font-size: 48px; letter-spacing: 0; color: var(--nx-ink); text-shadow: none; }
 html[data-ui="nouvelle"] .splash-subtitle { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--nx-soft); }
 html[data-ui="nouvelle"] .splash-progress-track { height: 6px; border: 0; border-radius: 0; background: var(--nx-chip); }

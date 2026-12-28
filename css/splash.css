@@ -33,15 +33,8 @@
 .splash-emblem-wrap {
     width: 104px;
     height: 104px;
-    border-radius: 26px;
-    background: #09090b;
-    border: 1px solid rgba(230, 152, 44, 0.45);
-    box-shadow: 0 0 36px rgba(220, 38, 38, 0.32), 0 0 16px rgba(230, 152, 44, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    border-radius: 22%;
     overflow: hidden;
-    animation: splash-pulse-glow 2.2s ease-in-out infinite;
 }
 
 .splash-emblem {
@@ -99,17 +92,6 @@
     font-weight: 500;
     color: #a1a1aa;
     min-height: 18px;
-}
-
-@keyframes splash-pulse-glow {
-    0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 0 26px rgba(220, 38, 38, 0.28), 0 0 12px rgba(230, 152, 44, 0.18);
-    }
-    50% {
-        transform: scale(1.04);
-        box-shadow: 0 0 44px rgba(239, 68, 68, 0.48), 0 0 22px rgba(230, 152, 44, 0.35);
-    }
 }
 
 @keyframes splash-bar-sweep {
