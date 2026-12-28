@@ -156,6 +156,9 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-switch, .nx .programme-who { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 12px; }
 .nx-switch button { flex: 1; min-height: 44px; border: 2px solid var(--nx-line); font-size: 15px; font-weight: 700; }
 .nx-switch button.is-on { border-color: var(--nx-ink); background: var(--nx-ink); color: var(--nx-bg); }
+.nx-option { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; font-size: 15px; font-weight: 700; text-align: left; }
+.nx-option-box { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--nx-line); }
+.nx-option[aria-checked="true"] .nx-option-box { border-color: var(--nx-ink); background: var(--nx-ink); color: var(--nx-bg); }
 .nx-hour { margin-bottom: 18px; scroll-margin-top: 130px; }
 .nx-hour-title { margin-bottom: 6px; font-family: 'Anton', 'Inter', sans-serif; font-size: 26px; line-height: 1.2; }
 .nx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; }
@@ -185,7 +188,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-grid-name { font-family: 'Anton', 'Inter', sans-serif; font-size: 14px; line-height: 1.2; text-transform: uppercase; overflow: hidden; overflow-wrap: anywhere; }
 .nx-grid-info { flex: none; font-size: 12px; font-weight: 600; line-height: 1.2; }
 .nx-grid + .nx-hour { margin-top: 18px; }
-/* Vue épurée : tout tient dans la largeur, et dans la hauteur quand l'écran le permet. */
+/* Timeline compacte : tout tient dans la largeur, et dans la hauteur quand l'écran le permet. */
 .nx-grid--fit { max-height: none; margin: 0 -12px; overflow: visible; }
 .nx-grid--fit .nx-grid-inner { width: 100%; gap: 2px; }
 .nx-grid--fit .nx-grid-body { height: max(780px, calc(100vh - 330px)); }

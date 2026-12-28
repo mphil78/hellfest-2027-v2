@@ -7,7 +7,7 @@ export const CHANGELOG = [
         title: "La nouvelle interface se complète",
         items: [
             "Si tu essaies la nouvelle interface : toutes les fenêtres, les filtres et l'impression en ont maintenant le style.",
-            "« Groupes » s'affiche en liste ou en cartes par scène, « Horaires » par heure, en Timeline ou en vue épurée. Ton choix est retenu sur cet appareil."
+            "« Groupes » s'affiche en liste ou en cartes par scène, « Horaires » par heure ou en Timeline, avec une option « Compact » qui montre toutes les scènes d'un coup. Ton choix est retenu sur cet appareil."
         ]
     },
     {

@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
     nextTab: `${STORAGE_PREFIX}:next-tab`,
     nextGroupes: `${STORAGE_PREFIX}:next-groupes`,
     nextHoraires: `${STORAGE_PREFIX}:next-horaires`,
+    nextCompact: `${STORAGE_PREFIX}:next-compact`,
     edition: `${STORAGE_PREFIX}:edition`,
     defaultEdition: `${STORAGE_PREFIX}:default-edition`,
     usersCache: (editionId) => `${STORAGE_PREFIX}:${editionId}:users-cache`
