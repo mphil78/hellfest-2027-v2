@@ -26,8 +26,8 @@ import {
     getUserDocId
 } from "../utils/helpers.js";
 import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflicts } from "../utils/time.js";
-import { countActiveFilters, filterLineupBands, updateFilterCounters } from "./filters.js";
-import { FILTER_ACTIONS, renderFilters } from "./nouvelleFiltres.js";
+import { countActiveFilters, filterLineupBands, toggleInSet, updateFilterCounters } from "./filters.js";
+import { CHEVRON, FILTER_ACTIONS, TICK, renderFilters } from "./nouvelleFiltres.js";
 import { openAdminModal } from "./admin.js";
 import { openFestivalModal } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
@@ -175,6 +175,12 @@ function toggleButton(b, className) {
     return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${b.inRo ? "Retirer" : "Ajouter"} ${name}">${icon(b.inRo ? "check" : "plus", 20)}</button>`;
 }
 
+// Bouton plein sur la fiche, simple ligne à cocher sur une carte.
+function programmeButton(b, className) {
+    if (!b.canToggle) return "";
+    return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}"><span class="nx-line-label">${b.inRo ? "Dans mon programme" : "Ajouter à mon programme"}</span>${b.inRo ? TICK : className === "nx-line" ? icon("plus", 20) : ""}</button>`;
+}
+
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
 const stampsHtml = (b) => `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
 
@@ -215,7 +221,7 @@ function heroHtml(b) {
             <p class="nx-meta nx-meta--hero"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</p>
             <p class="nx-soft">${escapeHtml(b.item.style)}</p>
             <div class="nx-hero-actions">
-                ${b.canToggle ? `<button type="button" class="nx-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}">${b.inRo ? "✓ Dans mon programme" : "Ajouter à mon programme"}</button>` : ""}
+                ${programmeButton(b, "nx-main-btn")}
                 <button type="button" class="nx-btn" data-nx="open" data-key="${b.key}">Voir la fiche</button>
             </div>
         </article>`;
@@ -253,13 +259,13 @@ function cardHtml(b) {
                 ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
             </button>
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
-            ${b.canToggle ? `<button type="button" class="nx-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${key}" aria-pressed="${b.inRo}">${b.inRo ? "✓ Dans mon programme" : "Ajouter à mon programme"}</button>` : ""}
+            ${programmeButton(b, "nx-line")}
             <div class="nx-links">
-                <button type="button" class="${b.seen ? "is-on" : ""}" data-nx="seen" data-key="${key}" aria-pressed="${b.seen}">${b.seen ? "✓ Vu" : "Vu"}</button>
+                <button type="button" class="${b.seen ? "is-on" : ""}" data-nx="seen" data-key="${key}" aria-pressed="${b.seen}">Vu${b.seen ? TICK : ""}</button>
                 <button type="button" data-nx="comment" data-key="${key}">Avis${comments ? ` (${comments})` : ""}</button>
                 <button type="button" data-nx="hide" data-key="${key}">${b.hidden ? "Restaurer" : "Masquer"}</button>
             </div>
-            <div class="nx-links nx-links--listen">${listenLinksHtml(item, true)}</div>
+            <div class="nx-links">${listenLinksHtml(item, true)}</div>
         </article>`;
 }
 
@@ -356,7 +362,7 @@ function moreHtml() {
     const cfg = getEditionConfig();
     const canInstall = !byId("install-pwa-btn")?.classList.contains("hidden");
     const site = cfg?.links?.official || cfg?.links?.lineup || "";
-    const row = (action, title, text) => `<button type="button" class="nx-more-row" data-nx="${action}"><strong>${title}</strong><span class="nx-soft">${text}</span></button>`;
+    const row = (action, title, text) => `<button type="button" class="nx-more-row" data-nx="${action}"><span><strong>${title}</strong><span class="nx-soft">${text}</span></span>${CHEVRON}</button>`;
     return `
         <h2 class="nx-title">${escapeHtml(cfg?.name || "Festival")} ${cfg?.year || ""}</h2>
         <p id="nx-countdown" class="nx-countdown">${countdownText()}</p>
@@ -367,7 +373,7 @@ function moreHtml() {
             ${row("news", "Nouveautés et mode d'emploi", "Ce qui a changé dans l'appli")}
             ${state.isAdmin ? row("admin", "Administration des membres", "Demandes, code et QR code d'invitation") : ""}
             ${canInstall ? row("install", "Installer l'appli", "L'ajouter à l'écran d'accueil") : ""}
-            ${site ? `<a class="nx-more-row" href="${escapeHtml(site)}" target="_blank" rel="noopener noreferrer"><strong>Site officiel</strong><span class="nx-soft">${escapeHtml(cfg.links.officialLabel || site)}</span></a>` : ""}
+            ${site ? `<a class="nx-more-row" href="${escapeHtml(site)}" target="_blank" rel="noopener noreferrer"><span><strong>Site officiel</strong><span class="nx-soft">${escapeHtml(cfg.links.officialLabel || site)}</span></span>${CHEVRON}</a>` : ""}
             ${row("classic", "Revenir à l'interface actuelle", "Tes choix sont les mêmes dans les deux")}
         </div>`;
 }
@@ -392,15 +398,15 @@ function sheetHtml(b) {
                 <p class="nx-sheet-style">${getBandFlagHtml(item.country)}<span>${escapeHtml(item.style)}${item.song ? `<br><span class="nx-soft">♪ ${escapeHtml(item.song)}</span>` : ""}</span></p>
                 ${b.clash.length ? `<p class="nx-sheet-clash">${escapeHtml(`En même temps que ${b.clash.join(", ")}`)}</p>` : ""}
                 <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
-                ${b.canToggle ? `<button type="button" class="nx-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${key}" aria-pressed="${b.inRo}">${b.inRo ? "✓ Dans mon programme" : "Ajouter à mon programme"}</button>` : ""}
+                ${programmeButton(b, "nx-main-btn")}
                 <p>${b.crew.length ? `Dans le programme de : <strong>${escapeHtml(b.crew.join(", "))}</strong>` : "Dans le programme de personne pour le moment."}</p>
-                <div class="nx-links">${listenLinksHtml(item)}</div>
-                <div class="nx-links">
-                    <button type="button" class="${b.seen ? "is-on" : ""}" data-nx="seen" data-key="${key}" aria-pressed="${b.seen}">${b.seen ? "✓ Vu en live" : "Je l'ai vu"}</button>
-                    <button type="button" data-nx="hide" data-key="${key}">${b.hidden ? "Restaurer" : "Masquer"}</button>
+                <div>
+                    <button type="button" class="nx-line ${b.seen ? "is-on" : ""}" data-nx="seen" data-key="${key}" aria-pressed="${b.seen}"><span class="nx-line-label">Je l'ai vu en live</span>${TICK}</button>
+                    <button type="button" class="nx-line" data-nx="comment" data-key="${key}"><span class="nx-line-label">${mine ? "Modifier mon avis" : "Donner mon avis"}</span>${comments ? `<span class="nx-line-count">${comments}</span>` : ""}${CHEVRON}</button>
+                    <button type="button" class="nx-line" data-nx="hide" data-key="${key}"><span class="nx-line-label">${b.hidden ? "Restaurer ce groupe" : "Masquer ce groupe"}</span></button>
                 </div>
-                <button type="button" class="nx-btn" data-nx="comment" data-key="${key}">${mine ? "Modifier mon commentaire" : "Commenter"}${comments ? ` (${comments} dans la bande)` : ""}</button>
                 ${mine ? `<p class="nx-soft">« ${escapeHtml(mine)} »</p>` : ""}
+                <div class="nx-links">${listenLinksHtml(item)}</div>
             </div>
         </section>`;
 }
@@ -494,7 +500,7 @@ function listHtml(filtered, ctx) {
         ? `<div class="nx-banner"><span>Tes groupes masqués. Les autres filtres sont ignorés.</span><button type="button" class="nx-btn" data-nx="restore-all">Tout restaurer</button></div>`
         : "";
     const current = view.layout[view.tab];
-    const layout = `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS[view.tab].map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}" aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-option" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-option-box">${view.compact ? icon("check", 18) : ""}</span><span>Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span></button>` : ""}`;
+    const layout = `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS[view.tab].map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}" aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
     const dayBody = {
         liste: (bands) => groupsDayHtml(bands, withHero),
         cartes: cardsDayHtml,
@@ -506,7 +512,7 @@ function listHtml(filtered, ctx) {
         const bands = filtered.filter((b) => b.day === day).map((b) => describe(b, ctx));
         const info = `${bands.length} groupe${bands.length > 1 ? "s" : ""}${getEditionConfig()?.scheduleEstimated ? ", horaires simulés" : ""}`;
         return `
-            <section class="nx-day-section">
+            <section class="nx-day-section" data-day="${escapeHtml(day)}">
                 <div class="nx-day-head"><h2 class="${days.length > 1 ? "nx-title" : "nx-sr"}">${escapeHtml(day)}</h2><span class="nx-soft">${info}</span>${weatherBadgeHtml(day)}</div>
                 ${dayBody(bands)}
             </section>`;
@@ -519,15 +525,30 @@ function keepPlace(render) {
     const active = document.activeElement?.closest?.("#app-next [data-nx]");
     const inSheet = Boolean(active?.closest("#nx-sheet"));
     const { nx, key, value } = active?.dataset || {};
-    const grids = [...main.querySelectorAll(".nx-scroll")].map((g) => [g.scrollLeft, g.scrollTop]);
+    const dayOf = (el) => el.closest(".nx-day-section").dataset.day;
+    const grids = new Map([...main.querySelectorAll(".nx-scroll")].map((g) => [dayOf(g), [g.scrollLeft, g.scrollTop]]));
     render();
-    main.querySelectorAll(".nx-scroll").forEach((g, i) => {
-        if (grids[i]) [g.scrollLeft, g.scrollTop] = grids[i];
+    main.querySelectorAll(".nx-scroll").forEach((g) => {
+        if (grids.has(dayOf(g))) [g.scrollLeft, g.scrollTop] = grids.get(dayOf(g));
     });
     if (!active || active.isConnected) return;
     [...(inSheet ? byId("nx-sheet") : byId("app-next")).querySelectorAll(`[data-nx="${nx}"]`)]
         .find((el) => el.dataset.key === key && el.dataset.value === value)
         ?.focus({ preventScroll: true });
+}
+
+// Ajouter ou enlever un jour ne déplace pas celui qu'on est en train de lire.
+function keepVisibleDay(render) {
+    const sections = () => [...byId("nx-main").querySelectorAll(".nx-day-section")];
+    const top = document.querySelector(".nx-header").getBoundingClientRect().bottom;
+    const reading = window.scrollY > 0 ? sections().find((s) => s.getBoundingClientRect().bottom > top) : null;
+    const { day } = reading?.dataset || {};
+    const before = reading?.getBoundingClientRect().top;
+    render();
+    if (!reading) return;
+    const after = sections().find((s) => s.dataset.day === day);
+    if (after) window.scrollBy(0, after.getBoundingClientRect().top - before);
+    else window.scrollTo(0, 0);
 }
 
 function scrollToNowOnce() {
@@ -611,15 +632,12 @@ const ACTIONS = {
         renderNouvelle();
         if (!open) byId("nx-search-input").focus();
     },
-    // Un jour à la fois ; retoucher le jour affiché montre tous les jours.
+    // Plusieurs jours possibles, comme dans le volet des filtres ; aucun = tous les jours.
     day: ({ value }) => {
-        const only = state.selectedDays.size === 1 && state.selectedDays.has(value);
-        state.selectedDays.clear();
-        if (!only) state.selectedDays.add(value);
+        toggleInSet(state.selectedDays, value);
         view.autoDay = null;
         if (view.tab === "plus") view.tab = "groupes";
-        window.scrollTo(0, 0);
-        notifyUiUpdate();
+        keepVisibleDay(notifyUiUpdate);
     },
     "all-days": () => {
         state.selectedDays.clear();

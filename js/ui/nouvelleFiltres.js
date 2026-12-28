@@ -22,8 +22,8 @@ const opened = { scenes: false, styles: false };
 let opener = null;
 
 const svg = (path, attrs) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${attrs}><path d="${path}"></path></svg>`;
-const TICK = svg("M4 12l6 6L20 6", `class="nx-tick" fill="none" stroke="currentColor" stroke-width="3.4"`);
-const CHEVRON = svg("M5 9l7 7 7-7", `class="nx-chevron" fill="none" stroke="currentColor" stroke-width="2.8"`);
+export const TICK = svg("M4 12l6 6L20 6", `class="nx-tick" fill="none" stroke="currentColor" stroke-width="3.4"`);
+export const CHEVRON = svg("M5 9l7 7 7-7", `class="nx-chevron" fill="none" stroke="currentColor" stroke-width="2.8"`);
 const STAR = svg("M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.4l-6 3.4 1.3-6.7-5-4.6 6.8-.8z", `width="26" height="26" fill="currentColor"`);
 const heart = (on) => svg("M12 20S3.5 14.5 3.5 8.8A4.5 4.5 0 0112 6.8a4.5 4.5 0 018.5 2C20.5 14.5 12 20 12 20z", `width="26" height="26" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.4"`);
 const RESET = svg("M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8m0-5v5h5", `width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"`);
