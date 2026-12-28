@@ -144,6 +144,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-crew { flex: none; position: relative; display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 600; }
 .nx-crew svg { width: 16px; height: 16px; }
 .nx-short { display: none; }
+.nx-link-logo { width: 24px; height: 24px; object-fit: contain; }
 /* Téléphone : deux scènes entières côte à côte (une seule prend toute la largeur). */
 @media (max-width: 619px) {
     .nx-jump { display: none; } /* les deux titres suffisent */

@@ -2,6 +2,7 @@
 // Le programme, l'impression et les fenêtres (profil, festival, commentaire…) sont ceux de
 // l'interface actuelle, habillés par css/nouvelle.css ; seuls l'en-tête, les listes, les cartes, les grilles
 // et la fiche d'un groupe sont propres à celle-ci.
+import { BRAND_LOGOS } from "../config/brandLogos.js";
 import { HEART_COLORS, HEART_STAMPS, STORAGE_KEYS } from "../config/uiConstants.js";
 import { getDays, getEditionConfig, getEditionId, getLineup, getStage, getStageOrder } from "../state/edition.js";
 import { state, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
@@ -75,10 +76,6 @@ const view = {
 };
 
 const ICONS = {
-    festival: "M3 6h18v4a2 2 0 000 4v4H3v-4a2 2 0 000-4zM14.5 6v2.5M14.5 10.8v2.4M14.5 15.5V18",
-    deezer: "M4 19v-4M9.3 19v-9M14.7 19V5M20 19v-7",
-    youtube: "M5 5h14a3 3 0 013 3v8a3 3 0 01-3 3H5a3 3 0 01-3-3V8a3 3 0 013-3zM10 9l5 3-5 3z",
-    wiki: "M2.5 6l4.8 12L12 7.5 16.7 18 21.5 6",
     plus: "M12 4v16M4 12h16",
     check: "M4 12l6 6L20 6",
     restore: "M3 10h10a7 7 0 017 7v2M3 10l6 6M3 10l6-6",
@@ -209,16 +206,18 @@ function actionsHtml(b, commentCount) {
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
 const stampsHtml = (b) => `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
 
-// Sur les cartes (short) : noms courts, et une icône à la place du nom si la carte est étroite.
+// Sur les cartes (short) : noms courts, et le logo à la place du nom si la carte est étroite.
 function listenLinksHtml(item, short = false) {
+    const { linkIcon, artistIcon } = getEditionConfig()?.assets || {};
+    const festivalLogo = `<img src="${escapeHtml(linkIcon || artistIcon || "")}" alt="" width="24" height="24" class="nx-link-logo">`;
     return [
-        [(!short && getEditionConfig()?.name) || "Festival", buildArtistUrl(item.band), false, "festival"],
-        ["Deezer", buildDeezerSearchUrl(item.band), IS_ANDROID, "deezer"],
-        ["YouTube", buildYoutubeSearchUrl(item.band), false, "youtube"],
-        [short ? "Wiki" : "Wikipédia", buildWikipediaSearchUrl(item.band), false, "wiki"]
+        [(!short && getEditionConfig()?.name) || "Festival", buildArtistUrl(item.band), false, festivalLogo],
+        ["Deezer", buildDeezerSearchUrl(item.band), IS_ANDROID, BRAND_LOGOS.deezer],
+        ["YouTube", buildYoutubeSearchUrl(item.band), false, BRAND_LOGOS.youtube],
+        [short ? "Wiki" : "Wikipédia", buildWikipediaSearchUrl(item.band), false, BRAND_LOGOS.wikipedia]
     ]
         .filter(([, url]) => url)
-        .map(([label, url, sameTab, name]) => `<a href="${escapeHtml(url)}" ${sameTab ? "" : `target="_blank" rel="noopener noreferrer"`}${short ? ` aria-label="${label}" title="${label}"` : ""}>${short ? `<span class="nx-short">${paveIcon(name)}</span><span class="nx-long">${label}</span>` : escapeHtml(label)}</a>`)
+        .map(([label, url, sameTab, logo]) => `<a href="${escapeHtml(url)}" ${sameTab ? "" : `target="_blank" rel="noopener noreferrer"`}${short ? ` aria-label="${label}" title="${label}"` : ""}>${short ? `<span class="nx-short">${logo}</span><span class="nx-long">${label}</span>` : escapeHtml(label)}</a>`)
         .join("");
 }
 

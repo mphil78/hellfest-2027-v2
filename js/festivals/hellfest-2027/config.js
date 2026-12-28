@@ -40,6 +40,7 @@ export const FESTIVAL_CONFIG = {
     assets: {
         emblem: "./hellfest-h.png",
         artistIcon: "./hellfest-h-32.png",
+        linkIcon: "./icons/hellfest-h-96.png", // cartes de la nouvelle interface
         logo: "./icons/hellfest-logo.png",
         logoFallback: "./icons/hellfest-logo.png",
         favicons: [
