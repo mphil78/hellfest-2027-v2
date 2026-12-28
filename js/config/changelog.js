@@ -2,11 +2,12 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
-        id: 22,
+        id: 23,
         date: "28 décembre 2026",
         title: "Toutes les vues dans Groupes",
         items: [
-            "Nouvelle interface : Liste, Cartes, Heures, Timeline et Programme sont réunies dans l'onglet Groupes. Les onglets Horaires et Programme disparaissent.",
+            "Nouvelle interface : Liste, Scènes, Timeline et RO sont réunies dans l'onglet Groupes. « Scènes » remplace « Cartes », et « RO » (running order) remplace « Programme ».",
+            "La vue par heure disparaît : la Timeline montre les mêmes concerts.",
             "L'appli rouvre la dernière vue choisie sur cet appareil."
         ]
     },
@@ -15,7 +16,7 @@ export const CHANGELOG = [
         date: "28 décembre 2026",
         title: "Deux scènes côte à côte",
         items: [
-            "Nouvelle interface, sur téléphone : la vue Cartes montre deux scènes entières. Leurs noms restent affichés sous les jours quand tu descends, et suivent quand tu fais glisser les cartes.",
+            "Nouvelle interface, sur téléphone : la vue Scènes montre deux scènes entières. Leurs noms restent affichés sous les jours quand tu descends, et suivent quand tu fais glisser les cartes.",
             "Ces cartes sont plus courtes et toutes de la même taille : logos des sites et boutons en icônes, chacun sur une ligne, un éclair pour un clash, et le nombre de membres de la bande à côté de l'heure. « Masquer » est à côté d'« Ajouter » ; « Vu » et « Avis » sont dans la fiche. Le drapeau est en haut à droite, le style tient sur une ligne (en entier dans la fiche).",
             "Sur ces cartes, un seul cœur suit les étoiles : touche-le pour choisir 1, 2 ou plan B. Retouche la couleur choisie pour l'enlever.",
             "Timeline : les noms des scènes restent affichés sous les jours quand tu descends. La page défile d'un geste d'un jour au suivant.",

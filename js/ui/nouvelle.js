@@ -43,7 +43,7 @@ const GRID_PX_PER_MIN = 1.8;
 const byId = (id) => document.getElementById(id);
 
 // Présentations de l'onglet Groupes ; la première est celle par défaut.
-const LAYOUTS = [["liste", "Liste"], ["cartes", "Cartes"], ["heures", "Heures"], ["timeline", "Timeline"], ["programme", "Programme"]];
+const LAYOUTS = [["liste", "Liste"], ["cartes", "Scènes"], ["timeline", "Timeline"], ["programme", "RO", "RO, Running Order"]];
 
 function savedChoice(key, allowed) {
     const saved = readStorage(key);
@@ -56,13 +56,14 @@ if (readStorage(STORAGE_KEYS.nextHoraires) === "epuree") {
     writeStorage(STORAGE_KEYS.nextCompact, "1");
 }
 
-// « Horaires » et « Programme » étaient des onglets : qui les avait ouverts garde la même vue.
-const OLD_TABS = { horaires: () => readStorage(STORAGE_KEYS.nextHoraires) || "heures", programme: () => "programme" };
+// « Horaires » et « Programme » étaient des onglets, « Heures » une vue : qui les avait ouverts retrouve la vue la plus proche.
+const OLD_TABS = { horaires: "timeline", programme: "programme" };
 const oldTab = OLD_TABS[readStorage(STORAGE_KEYS.nextTab)];
 if (oldTab) {
-    writeStorage(STORAGE_KEYS.nextGroupes, oldTab());
+    writeStorage(STORAGE_KEYS.nextGroupes, oldTab);
     writeStorage(STORAGE_KEYS.nextTab, "groupes");
 }
+if (readStorage(STORAGE_KEYS.nextGroupes) === "heures") writeStorage(STORAGE_KEYS.nextGroupes, "timeline");
 
 const view = {
     tab: "groupes", // ou « plus »
@@ -358,6 +359,7 @@ function tileHtml(b) {
         </article>`;
 }
 
+// Par heure : ce que la Timeline montre pour les groupes sans horaire complet.
 function hoursDayHtml(bands) {
     const order = getStageOrder();
     const groups = new Map();
@@ -701,7 +703,7 @@ function emptyHtml() {
 
 function switchHtml() {
     const current = view.layout;
-    return `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}" aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
+    return `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label, title]) => `<button type="button" data-nx="layout" data-value="${id}"${title ? ` aria-label="${title}" title="${title}"` : ""} aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
 }
 
 function listHtml(filtered, ctx) {
@@ -713,7 +715,6 @@ function listHtml(filtered, ctx) {
     const dayBody = {
         liste: (bands) => groupsDayHtml(bands, withHero),
         cartes: cardsDayHtml,
-        heures: hoursDayHtml,
         timeline: (bands) => gridDayHtml(bands, ctx.now, view.compact)
     }[current];
     const days = getDays().filter((day) => filtered.some((b) => b.day === day));
@@ -940,7 +941,7 @@ function keepVisibleDay(render) {
 }
 
 function scrollToNowOnce() {
-    if (view.scrolledToNow || view.tab !== "groupes" || !["heures", "timeline"].includes(view.layout) || (view.layout === "timeline" && view.compact)) return;
+    if (view.scrolledToNow || view.tab !== "groupes" || view.layout !== "timeline" || view.compact) return;
     const target = byId("nx-main").querySelector(".nx-hour.is-live, .nx-grid-now");
     if (!target) return;
     view.scrolledToNow = true;
