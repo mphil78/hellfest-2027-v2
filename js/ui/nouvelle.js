@@ -206,6 +206,12 @@ function actionsHtml(b, commentCount) {
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
 const stampsHtml = (b) => `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
 
+// Carte étroite : un seul cœur au bout des étoiles, qui ouvre la bulle de choix (openStamps).
+const oneStampHtml = (b) => {
+    const label = b.heart ? HEART_STAMPS[b.heart].label : "Tampon : aucun";
+    return `<button type="button" class="nx-stamp nx-stamp-one ${b.heart ? `nx-heart--${b.heart}` : ""}" data-nx="stamps" data-key="${b.key}" data-value="${b.heart}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${icon("heart", 26, Boolean(b.heart))}</button>`;
+};
+
 // Sur les cartes (short) : noms courts, et le logo à la place du nom si la carte est étroite.
 function listenLinksHtml(item, short = false) {
     const { linkIcon, artistIcon } = getEditionConfig()?.assets || {};
@@ -283,7 +289,7 @@ function cardHtml(b) {
                 <span class="nx-card-name">${escapeHtml(item.band)}</span>
                 <span class="nx-card-style">${tags(b)}<span class="nx-card-genre" title="${escapeHtml(item.style)}">${escapeHtml(item.style)}</span>${b.crew.length ? `<span class="nx-crew nx-soft" title="Dans le programme de : ${escapeHtml(b.crew.join(", "))}">${paveIcon("members")}${b.crew.length}<span class="nx-sr"> de la bande</span></span>` : ""}</span>
             </button>
-            <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
+            <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${oneStampHtml(b)}</div>
             ${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}
             ${actionsHtml(b, comments)}
             <div class="nx-links">${listenLinksHtml(item, true)}</div>
@@ -523,6 +529,65 @@ function renderDays() {
         const on = state.selectedDays.has(btn.dataset.value);
         btn.classList.toggle("is-on", on);
         btn.setAttribute("aria-pressed", String(on));
+    });
+}
+
+/* Carte étroite : bulle des trois tampons, au-dessus du cœur touché (dessous s'il n'y a pas la place). */
+
+const stampButton = (key) => [...byId("nx-main").querySelectorAll(".nx-stamp-one")].find((btn) => btn.dataset.key === key);
+
+function openStamps(btn) {
+    const { key, value } = btn.dataset;
+    const box = document.createElement("div");
+    box.id = "nx-stamps";
+    box.className = "nx-stamps";
+    box.dataset.key = key;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Choisir un tampon");
+    box.innerHTML = HEART_COLORS.map((color, i) => `<button type="button" data-nx="stamp-pick" data-key="${key}" data-value="${color}" aria-pressed="${value === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}"><span class="nx-heart--${color}">${icon("heart", 26, true)}</span>${["1", "2", "Plan B"][i]}</button>`).join("");
+    byId("app-next").append(box);
+
+    const heart = btn.getBoundingClientRect();
+    const middle = heart.left + heart.width / 2;
+    const left = Math.max(8, Math.min(middle - box.offsetWidth / 2, window.innerWidth - box.offsetWidth - 8));
+    const free = btn.closest(".nx-day-section").querySelector(".nx-heads").getBoundingClientRect().bottom;
+    const above = heart.top - box.offsetHeight >= Math.max(free, 0);
+    box.classList.toggle("is-below", !above);
+    box.style.left = `${left}px`;
+    box.style.top = `${above ? heart.top - box.offsetHeight : heart.bottom}px`;
+    box.style.setProperty("--nx-arrow", `${middle - left}px`);
+    btn.setAttribute("aria-expanded", "true");
+    (box.querySelector('[aria-pressed="true"]') || box.firstElementChild).focus({ preventScroll: true });
+}
+
+function closeStamps(refocus = false) {
+    const box = byId("nx-stamps");
+    if (!box) return;
+    box.remove();
+    const btn = stampButton(box.dataset.key);
+    btn?.setAttribute("aria-expanded", "false");
+    if (refocus) btn?.focus({ preventScroll: true });
+}
+
+function initStamps() {
+    // Un appui à côté ferme la bulle et ne fait rien d'autre.
+    document.addEventListener("click", (e) => {
+        const box = byId("nx-stamps");
+        if (!box || box.contains(e.target)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeStamps(true);
+    }, true);
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !byId("nx-stamps")) return;
+        e.stopPropagation();
+        closeStamps(true);
+    }, true);
+    window.addEventListener("scroll", () => closeStamps(), { capture: true, passive: true });
+    window.addEventListener("resize", () => closeStamps());
+    byId("app-next").addEventListener("focusout", (e) => {
+        const box = byId("nx-stamps");
+        if (box?.contains(e.target) && e.relatedTarget && !box.contains(e.relatedTarget)) closeStamps();
     });
 }
 
@@ -892,6 +957,11 @@ const ACTIONS = {
     ro: ({ key }) => handleToggleRunningOrder(key),
     rate: ({ key, value }) => handleRateBand(key, Number(value)),
     heart: ({ key, value }) => handleToggleHeart(key, value),
+    stamps: (_, btn) => openStamps(btn),
+    "stamp-pick": ({ key, value }) => {
+        handleToggleHeart(key, value); // la couleur déjà choisie s'enlève
+        closeStamps(true);
+    },
     seen: ({ key }) => handleToggleSeen(key),
     hide: ({ key }) => {
         closeSheet();
@@ -1022,6 +1092,7 @@ export function initNouvelle() {
     initDayPress();
     initReadingDay();
     initCardNames();
+    initStamps();
     initHeadsSync();
     initJumpFollow();
     byId("app-next")?.addEventListener("click", (e) => {
