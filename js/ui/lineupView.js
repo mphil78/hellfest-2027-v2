@@ -5,12 +5,14 @@ import { filterLineupBands } from "./filters.js";
 import { renderBandCardHtml, bindCardActionListeners } from "./bandCard.js";
 import { renderProgramme, refreshProgrammeLive } from "./programme.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
-import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts } from "../utils/time.js";
+import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts, getConcertSpan, currentTime } from "../utils/time.js";
+import { weatherBadgeHtml } from "../services/weather.js";
 
 let zoomedBandKey = null;
 let isSyncingTracks = false;
 let activeTouchTrack = null;
 let syncUnlockTimer = null;
+let scrolledToNow = false;
 
 export function isTileZoomModalOpen() {
     const tileZoomModalEl = document.getElementById("tile-zoom-modal");
@@ -277,6 +279,29 @@ function initStageNavigation() {
     requestAnimationFrame(() => updateJumpBarState(true));
 }
 
+// Ligne « maintenant » de la Timeline : visible sur la seule journée en cours.
+function refreshNowLines() {
+    const now = currentTime();
+    document.querySelectorAll(".timeline-now").forEach(line => {
+        const min = (now - Number(line.dataset.midnight)) / 60000;
+        const visible = min >= Number(line.dataset.startMin) && min <= Number(line.dataset.endMin);
+        line.classList.toggle("hidden", !visible);
+        if (!visible) return;
+        line.style.top = `${(min - Number(line.dataset.startMin)) * TIMELINE_PX_PER_MIN}px`;
+        const label = line.querySelector(".timeline-now-label");
+        if (label) label.textContent = formatMinutesLabel(Math.floor(min));
+    });
+}
+
+// Au premier affichage de la Timeline pendant le festival, on descend jusqu'à l'heure courante.
+function scrollToNowOnce() {
+    if (scrolledToNow) return;
+    const line = document.querySelector(".timeline-ruler .timeline-now:not(.hidden)");
+    if (!line || !line.offsetParent) return;
+    scrolledToNow = true;
+    line.scrollIntoView({ block: "center" });
+}
+
 function shouldKeepZoomModalOpen() {
     return state.viewMode === "compact" || state.viewMode === "programme" || (state.viewMode === "timeline" && window.innerWidth < 640);
 }
@@ -349,7 +374,8 @@ function renderCompactDaySection(dayName, dayBands, visibleStages, myUserObj) {
             const stateClasses = [
                 cfg.theme,
                 isHiddenByMe ? "is-trashed" : "",
-                !isHiddenByMe && item.headliner ? "is-headliner" : "",
+                item.cancelled ? "is-cancelled" : "",
+                !isHiddenByMe && item.headliner && !item.cancelled ? "is-headliner" : "",
                 !isHiddenByMe && isInMyRo ? "is-in-ro" : ""
             ].filter(Boolean).join(" ");
 
@@ -359,7 +385,7 @@ function renderCompactDaySection(dayName, dayBands, visibleStages, myUserObj) {
                     data-zoom-band="${bKey}"
                     class="compact-band-tile ${stateClasses}"
                     style="top:${topPx.toFixed(1)}px;height:${heightPx.toFixed(1)}px"
-                    title="${escapeHtml(item.band)} (${escapeHtml(item.start || "")}–${escapeHtml(item.end || "")})"
+                    title="${escapeHtml(item.band)} (${escapeHtml(item.start || "")}–${escapeHtml(item.end || "")})${item.cancelled ? " • Annulé" : ""}"
                 >
                     <span class="compact-band-name">${escapeHtml(item.band)}</span>
                     ${marksHtml ? `<span class="compact-band-foot">${marksHtml}</span>` : ""}
@@ -382,6 +408,7 @@ function renderCompactDaySection(dayName, dayBands, visibleStages, myUserObj) {
                     <span class="day-section-accent"></span>
                     ${escapeHtml(dayName)}
                 </h2>
+                ${weatherBadgeHtml(dayName)}
                 <span class="day-section-count">
                     ${dayBands.length} groupe${dayBands.length > 1 ? "s" : ""}
                 </span>
@@ -542,6 +569,14 @@ export function renderLineup() {
             : 0;
         const timelineHeight = (dayEndMin - dayStartMin) * TIMELINE_PX_PER_MIN;
 
+        // Minuit de la journée, pour placer la ligne « maintenant ».
+        const nowRef = timedDayBands[0];
+        const nowLineHtml = (label) => {
+            if (!isTimeline || !nowRef) return "";
+            const span = getConcertSpan(nowRef);
+            return `<div class="timeline-now hidden" data-midnight="${span.startAt - span.s * 60000}" data-start-min="${dayStartMin}" data-end-min="${dayEndMin}">${label ? `<span class="timeline-now-label"></span>` : ""}</div>`;
+        };
+
         visibleStages.forEach(stageName => {
             const stageBands = dayBands.filter(b => b.stage === stageName && (!isTimeline || timedDayBands.includes(b)));
             const cfg = getStage(stageName);
@@ -556,7 +591,7 @@ export function renderLineup() {
             })).join("");
 
             const columnBodyHtml = isTimeline
-                ? `<div class="timeline-stage-body" style="height:${timelineHeight}px;background-image:repeating-linear-gradient(to bottom, rgba(63,63,70,0.55) 0, rgba(63,63,70,0.55) 1px, transparent 1px, transparent ${60 * TIMELINE_PX_PER_MIN}px)">${cardsHtml}</div>`
+                ? `<div class="timeline-stage-body" style="height:${timelineHeight}px;background-image:repeating-linear-gradient(to bottom, rgba(63,63,70,0.55) 0, rgba(63,63,70,0.55) 1px, transparent 1px, transparent ${60 * TIMELINE_PX_PER_MIN}px)">${cardsHtml}${nowLineHtml(false)}</div>`
                 : `<div class="stage-cards-stack">${cardsHtml}</div>`;
 
             stagesHtml += `
@@ -580,6 +615,7 @@ export function renderLineup() {
                     ${Array.from({ length: (dayEndMin - dayStartMin) / 60 + 1 }, (_, i) => `
                         <span class="timeline-hour-label" style="top:${i * 60 * TIMELINE_PX_PER_MIN}px">${formatMinutesLabel(dayStartMin + i * 60)}</span>
                     `).join("")}
+                    ${nowLineHtml(true)}
                 </div>
             </div>` : "";
 
@@ -590,6 +626,7 @@ export function renderLineup() {
                         <span class="day-section-accent"></span>
                         ${escapeHtml(dayName)}
                     </h2>
+                    ${weatherBadgeHtml(dayName)}
                     <span class="day-section-count">
                         ${dayBands.length} groupe${dayBands.length > 1 ? "s" : ""}
                     </span>
@@ -624,7 +661,9 @@ export function renderLineup() {
                 track.scrollLeft = previousScrollLeft;
             });
             updateJumpBarState(true);
+            scrollToNowOnce();
         });
+        refreshNowLines();
 
         bindCardActionListeners(lineupContainerEl, {
             onOpenTileZoom: openTileZoomModal
@@ -689,6 +728,7 @@ export function initLineupEvents() {
 
     setInterval(() => {
         if (state.viewMode === "programme") refreshProgrammeLive({ onOpenBand: openTileZoomModal });
+        if (state.viewMode === "timeline") refreshNowLines();
     }, 30000);
 
     if (closeTileZoomBtn) closeTileZoomBtn.addEventListener("click", closeTileZoomModal);

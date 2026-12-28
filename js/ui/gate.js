@@ -48,7 +48,17 @@ export function renderGate() {
     byId("auth-error-msg").classList.add("hidden");
 }
 
+// Lien du QR code d'invitation : le code est prérempli puis retiré de l'adresse.
+function readInviteLink() {
+    const code = new URLSearchParams(window.location.hash.slice(1)).get("invite");
+    if (!code) return;
+    byId("invite-input").value = code;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+
 export function initGateEvents() {
+    readInviteLink();
+    window.addEventListener("hashchange", readInviteLink);
     byId("user-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const errorEl = byId("auth-error-msg");

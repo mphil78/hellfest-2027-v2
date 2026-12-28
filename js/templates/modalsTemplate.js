@@ -19,8 +19,8 @@ export function getModalsHtml() {
                 </div>
 
                 <div>
-                    <div class="form-label">Année</div>
-                    <div id="edition-year-pills" class="edition-year-pills" role="group" aria-label="Choisir l'année"></div>
+                    <label for="edition-year-select" class="form-label">Année</label>
+                    <select id="edition-year-select" class="edition-select" aria-label="Choisir l'année"></select>
                 </div>
 
                 <div id="festival-route-box" class="hidden festival-route-box">
@@ -29,6 +29,8 @@ export function getModalsHtml() {
                         <span>📍 Itinéraire Maps (depuis ma position)</span>
                     </a>
                 </div>
+
+                <div id="festival-weather-box" class="hidden festival-weather-box"></div>
 
                 <a id="festival-official-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn btn-secondary btn-block">
                     Site officiel ↗
@@ -50,8 +52,11 @@ export function getModalsHtml() {
                 </div>
 
                 <div>
-                    <label for="account-default-edition-select" class="form-label">Festival à afficher à la connexion <span class="auth-hint-inline">(si aucun en mémoire)</span></label>
-                    <select id="account-default-edition-select" class="form-input"></select>
+                    <label for="account-default-festival-select" class="form-label">Festival à afficher à la connexion <span class="auth-hint-inline">(si aucun en mémoire)</span></label>
+                    <div class="edition-selects-row">
+                        <select id="account-default-festival-select" class="edition-select" aria-label="Festival"></select>
+                        <select id="account-default-year-select" class="edition-select" aria-label="Année"></select>
+                    </div>
                 </div>
 
                 <button type="button" id="account-news-btn" class="btn btn-secondary btn-block">
@@ -154,6 +159,18 @@ export function getModalsHtml() {
                     </div>
                     <button type="submit" class="btn btn-secondary btn-block">Changer le code</button>
                 </form>
+                <div>
+                    <label for="admin-festival-select" class="form-label">Festival ouvert par le QR code</label>
+                    <div class="edition-selects-row">
+                        <select id="admin-festival-select" class="edition-select" aria-label="Festival"></select>
+                        <select id="admin-year-select" class="edition-select" aria-label="Année"></select>
+                    </div>
+                </div>
+                <button type="button" id="admin-qr-btn" class="btn btn-secondary btn-block" aria-expanded="false">QR code d'invitation</button>
+                <div id="admin-qr-box" class="hidden admin-qr-box">
+                    <div id="admin-qr-image" class="admin-qr-image" role="img" aria-label="QR code d'invitation"></div>
+                    <p>À faire scanner : le code d'invitation sera prérempli. Tu devras toujours valider la demande.</p>
+                </div>
                 <button type="button" id="admin-backup-btn" class="btn btn-secondary btn-block">Télécharger une sauvegarde</button>
             </div>
         </div>

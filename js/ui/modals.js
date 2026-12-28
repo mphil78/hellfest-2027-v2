@@ -7,7 +7,7 @@ import {
     logoutUserProfile,
     updateCurrentUserAddress
 } from "../services/userActions.js";
-import { activateEdition } from "./editionSwitcher.js";
+import { activateEdition, fillEditionSelects, bindEditionSelects } from "./editionSwitcher.js";
 import { openAdminModal } from "./admin.js";
 import { openNewsModal } from "./news.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
@@ -39,7 +39,6 @@ function setAuthFeedback(el, message, isError) {
 export function openAccountModal() {
     const accountModalEl = document.getElementById("account-modal");
     const subtitleEl = document.getElementById("account-modal-subtitle");
-    const defaultSelectEl = document.getElementById("account-default-edition-select");
     const addressSectionEl = document.getElementById("account-address-section");
     const addressInputEl = document.getElementById("account-address-input");
     const addressMsgEl = document.getElementById("account-address-msg");
@@ -53,9 +52,11 @@ export function openAccountModal() {
     const homeAddress = state.homeLocation?.address || "";
     if (subtitleEl) subtitleEl.textContent = `Connecté en tant que ${state.currentUser}.`;
     document.getElementById("account-admin-btn")?.classList.toggle("hidden", !state.isAdmin);
-    if (defaultSelectEl) {
-        defaultSelectEl.value = readStorage(STORAGE_KEYS.defaultEdition) || getEditionId() || "";
-    }
+    fillEditionSelects(
+        document.getElementById("account-default-festival-select"),
+        document.getElementById("account-default-year-select"),
+        readStorage(STORAGE_KEYS.defaultEdition) || getEditionId()
+    );
     if (addressSectionEl) addressSectionEl.classList.toggle("hidden", !isLoggedIn);
     if (changePwdSectionEl) changePwdSectionEl.classList.toggle("hidden", !isLoggedIn);
     if (addressInputEl) addressInputEl.value = homeAddress;
@@ -153,7 +154,6 @@ export function initModalsEvents() {
 
     const accountModalEl = document.getElementById("account-modal");
     const closeAccountModalBtn = document.getElementById("close-account-modal-btn");
-    const accountDefaultSelectEl = document.getElementById("account-default-edition-select");
     const accountAddressFormEl = document.getElementById("account-address-form");
     const accountAddressInputEl = document.getElementById("account-address-input");
     const accountAddressSaveBtn = document.getElementById("account-address-save-btn");
@@ -188,13 +188,14 @@ export function initModalsEvents() {
             if (e.target === accountModalEl) closeAccountModal();
         });
     }
-    if (accountDefaultSelectEl) {
-        accountDefaultSelectEl.addEventListener("change", (e) => {
-            const chosenId = e.target.value;
+    bindEditionSelects(
+        document.getElementById("account-default-festival-select"),
+        document.getElementById("account-default-year-select"),
+        (chosenId) => {
             writeStorage(STORAGE_KEYS.defaultEdition, chosenId);
             activateEdition(chosenId);
-        });
-    }
+        }
+    );
     if (accountAddressFormEl) {
         accountAddressFormEl.addEventListener("submit", async (e) => {
             e.preventDefault();

@@ -1,9 +1,7 @@
 import {
-    EDITIONS,
     findEdition,
     getFestivalsList,
-    getEditionsForFestival,
-    getEditionLabel
+    getEditionsForFestival
 } from "../festivals/registry.js";
 import { STORAGE_KEYS } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId, getEditionTitle, getLineup } from "../state/edition.js";
@@ -153,51 +151,41 @@ export async function activateEdition(nextEditionId) {
     }
 }
 
+const optionHtml = (value, label) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
+
+// Paire de listes « festival » + « année » ; la valeur de la liste des années est l'identifiant d'édition.
+export function fillEditionSelects(festivalEl, yearEl, editionId) {
+    const entry = findEdition(editionId) || findEdition(getEditionId());
+    if (!festivalEl || !yearEl || !entry) return;
+    festivalEl.innerHTML = getFestivalsList().map(f => optionHtml(f.festivalId, f.festival)).join("");
+    festivalEl.value = entry.festivalId;
+    yearEl.innerHTML = getEditionsForFestival(entry.festivalId).map(ed => optionHtml(ed.id, String(ed.year))).join("");
+    yearEl.value = entry.id;
+}
+
+// En changeant de festival, on garde l'année si elle existe, sinon on prend la plus récente.
+export function bindEditionSelects(festivalEl, yearEl, onChange) {
+    if (!festivalEl || !yearEl) return;
+    festivalEl.addEventListener("change", () => {
+        const year = findEdition(yearEl.value)?.year;
+        const available = getEditionsForFestival(festivalEl.value);
+        const target = available.find(ed => ed.year === year) || available[0];
+        if (!target) return;
+        fillEditionSelects(festivalEl, yearEl, target.id);
+        onChange(target.id);
+    });
+    yearEl.addEventListener("change", () => onChange(yearEl.value));
+}
+
+const byId = id => document.getElementById(id);
+
 export function renderEditionSelector() {
-    const festivalSelectEl = document.getElementById("festival-select");
-    const yearPillsEl = document.getElementById("edition-year-pills");
-    const accountDefaultSelectEl = document.getElementById("account-default-edition-select");
-
-    const currentId = getEditionId();
-    const currentEntry = findEdition(currentId);
-    if (!currentEntry) return;
-
-    const festivals = getFestivalsList();
-    const editionsOfFestival = getEditionsForFestival(currentEntry.festivalId);
-
-    if (festivalSelectEl) {
-        festivalSelectEl.innerHTML = festivals.map(f =>
-            `<option value="${escapeHtml(f.festivalId)}">${escapeHtml(f.festival)}</option>`
-        ).join("");
-        festivalSelectEl.value = currentEntry.festivalId;
-    }
-
-    if (accountDefaultSelectEl) {
-        accountDefaultSelectEl.innerHTML = EDITIONS.map(ed =>
-            `<option value="${escapeHtml(ed.id)}">${escapeHtml(getEditionLabel(ed))}</option>`
-        ).join("");
-        accountDefaultSelectEl.value = readStorage(STORAGE_KEYS.defaultEdition) || currentId;
-    }
-
-    if (yearPillsEl) {
-        yearPillsEl.innerHTML = editionsOfFestival.map(ed => {
-            const isActive = ed.id === currentId;
-            return `
-                <button
-                    type="button"
-                    data-edition-id="${escapeHtml(ed.id)}"
-                    aria-pressed="${isActive}"
-                    class="edition-year-btn ${isActive ? "is-active" : ""}"
-                >${escapeHtml(String(ed.year))}</button>
-            `;
-        }).join("");
-
-        yearPillsEl.querySelectorAll("[data-edition-id]").forEach(btn => {
-            btn.addEventListener("click", () => {
-                activateEdition(btn.getAttribute("data-edition-id"));
-            });
-        });
-    }
+    fillEditionSelects(byId("festival-select"), byId("edition-year-select"), getEditionId());
+    fillEditionSelects(
+        byId("account-default-festival-select"),
+        byId("account-default-year-select"),
+        readStorage(STORAGE_KEYS.defaultEdition) || getEditionId()
+    );
 }
 
 export function isFestivalModalOpen() {
@@ -228,19 +216,5 @@ export function initEditionSelectorEvents({ onEditionChanged }) {
         });
     }
 
-    const festivalSelectEl = document.getElementById("festival-select");
-    if (festivalSelectEl) {
-        festivalSelectEl.addEventListener("change", (e) => {
-            const nextFestivalId = e.target.value;
-            const currentEntry = findEdition(getEditionId());
-            const available = getEditionsForFestival(nextFestivalId);
-            if (available.length === 0) return;
-
-            const matchingYear = currentEntry
-                ? available.find(ed => ed.year === currentEntry.year)
-                : null;
-            const target = matchingYear || available[0];
-            activateEdition(target.id);
-        });
-    }
+    bindEditionSelects(byId("festival-select"), byId("edition-year-select"), activateEdition);
 }

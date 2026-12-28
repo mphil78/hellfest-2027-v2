@@ -34,6 +34,8 @@ La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dan
 
 **Thèmes et scènes** : `config.theme` correspond à un bloc `[data-festival-theme="…"]` de `css/variables.css`. Chaque palette de scène est définie deux fois : la classe `stage-palette-<nom>` en CSS pour l'écran et `STAGE_PALETTES` (`config/uiConstants.js`) pour l'impression.
 
+**Annulations et météo** : un groupe annulé reste dans `lineup.js` avec `cancelled: true` (barré, ignoré des clashs et du direct). `services/weather.js` interroge Open-Meteo quand un jour de l'édition est à moins de 16 jours. `js/vendor/` contient les bibliothèques copiées telles quelles (`qrcode.js`, MIT).
+
 **Horaires** : un concert avant `dayRolloverHour` appartient à la journée précédente. Passer par `utils/time.js`.
 
 ## Données et sécurité

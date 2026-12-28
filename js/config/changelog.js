@@ -2,6 +2,18 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 9,
+        date: "28 décembre 2026",
+        title: "La bande, le direct et la météo",
+        items: [
+            "« Mon programme » affiche aussi le Running Order de toute la bande ou d'un membre, avec une couleur par personne.",
+            "Un groupe annulé reste visible, barré, et ne compte plus dans les clashs.",
+            "Pendant le festival, la Timeline montre une ligne à l'heure actuelle.",
+            "La météo des jours du festival apparaît environ deux semaines avant.",
+            "Le festival et l'année se choisissent dans deux listes, et l'en-tête ne bouge plus quand on en change."
+        ]
+    },
+    {
         id: 8,
         date: "27 décembre 2026",
         title: "Filtrer par style",

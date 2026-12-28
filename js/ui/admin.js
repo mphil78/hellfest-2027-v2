@@ -10,6 +10,9 @@ import {
 } from "../services/adminService.js";
 import { state } from "../state/store.js";
 import { escapeHtml, getUserDocId } from "../utils/helpers.js";
+import { getEditionId } from "../state/edition.js";
+import qrcode from "../vendor/qrcode.js";
+import { fillEditionSelects, bindEditionSelects } from "./editionSwitcher.js";
 
 const STATUS_LABELS = { pending: "En attente", active: "Actif", blocked: "Bloqué", removed: "Supprimé" };
 
@@ -43,6 +46,7 @@ export function isAdminModalOpen() {
 
 export function closeAdminModal() {
     byId("admin-modal")?.classList.add("hidden");
+    hideQr();
 }
 
 function showMessage(message, isError = false) {
@@ -100,6 +104,7 @@ async function attempt(task, success = "", label = "Action") {
 
 export function openAdminModal() {
     byId("admin-modal")?.classList.remove("hidden");
+    fillEditionSelects(byId("admin-festival-select"), byId("admin-year-select"), getEditionId());
     byId("admin-member-list").innerHTML = "Chargement…";
     loadAdminData();
 }
@@ -113,6 +118,34 @@ async function loadAdminData() {
     const codeError = byId("admin-msg").classList.contains("is-error") ? byId("admin-msg").textContent : "";
     await attempt(renderMembers, "", "Liste des membres");
     if (codeError && !byId("admin-msg").textContent) showMessage(codeError, true);
+}
+
+function hideQr() {
+    byId("admin-qr-box")?.classList.add("hidden");
+    byId("admin-qr-btn")?.setAttribute("aria-expanded", "false");
+    const imageEl = byId("admin-qr-image");
+    if (imageEl) imageEl.innerHTML = "";
+}
+
+// Le code voyage après le « # » : il n'est jamais envoyé au serveur qui héberge la page.
+async function showQr() {
+    await attempt(async () => {
+        const code = await getInviteCode();
+        if (!code) throw Object.assign(new Error("Aucun code"), { code: "aucun code enregistré" });
+        const url = new URL(".", window.location.href);
+        url.searchParams.set("edition", byId("admin-year-select").value);
+        url.hash = `invite=${encodeURIComponent(code)}`;
+        const qr = qrcode(0, "M");
+        qr.addData(url.href);
+        qr.make();
+        byId("admin-qr-image").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+        byId("admin-qr-box").classList.remove("hidden");
+        byId("admin-qr-btn").setAttribute("aria-expanded", "true");
+    }, "", "QR code");
+}
+
+function toggleQr() {
+    return byId("admin-qr-box").classList.contains("hidden") ? showQr() : hideQr();
 }
 
 function downloadBackup() {
@@ -133,10 +166,15 @@ export function initAdminEvents() {
     });
     byId("close-admin-modal-btn")?.addEventListener("click", closeAdminModal);
     byId("admin-backup-btn")?.addEventListener("click", downloadBackup);
+    byId("admin-qr-btn")?.addEventListener("click", toggleQr);
+    bindEditionSelects(byId("admin-festival-select"), byId("admin-year-select"), () => {
+        if (!byId("admin-qr-box").classList.contains("hidden")) showQr();
+    });
 
     byId("admin-code-form")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const code = byId("admin-code-input").value.trim();
+        hideQr();
         if (code) attempt(() => setInviteCode(code), "Code enregistré.", "Changement du code");
     });
 

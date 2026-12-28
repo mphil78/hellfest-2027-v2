@@ -234,7 +234,7 @@ function renderPrintGridPage(dayName, dayBands, allVisibleStages, conflictsMap, 
                 <div data-band-key="${bKey}" style="position:absolute;left:0px;right:0px;top:${topPx.toFixed(1)}px;height:${heightPx.toFixed(1)}px;background:${bg};border:${outline};border-left:${leftBorder};border-radius:0px;padding:${blockPad};overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;line-height:1.12;">
                     ${heartStampHtml}
                     <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:2px;min-width:0;">
-                        <span style="font-size:${titleSize};font-weight:${item.headliner || isInMyRo ? "800" : "700"};color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${escapeHtml(item.band)}</span>
+                        <span style="font-size:${titleSize};font-weight:${item.headliner || isInMyRo ? "800" : "700"};color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;${item.cancelled ? "text-decoration:line-through;" : ""}">${escapeHtml(item.band)}${item.cancelled ? " (annulé)" : ""}</span>
                         <span style="display:inline-flex;align-items:center;gap:2px;font-size:${isDenseCols ? "7px" : "8px"};font-weight:700;color:#52525b;white-space:nowrap;flex-shrink:0;">${seenBadge}${conflictIcon}${starsText}</span>
                     </div>
                     ${!compactMode && timeStr ? `<div style="position:relative;z-index:2;font-size:${isDenseCols ? "7px" : "8px"};font-weight:600;color:#3f3f46;font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(timeStr)}${printState.showCrew && roFans.length > 0 && !showCrewLine ? ` • ${escapeHtml(roFans.join(", "))}` : ""}</div>` : ""}
@@ -339,7 +339,7 @@ function renderPrintChronoPage(dayName, dayBands, conflictsMap, myUserObj, allUs
                     <div style="display:flex;align-items:center;gap:6px;min-width:0;">
                         <span style="font-size:10px;font-weight:800;color:#111827;font-variant-numeric:tabular-nums;white-space:nowrap;">${escapeHtml(item.start || "--:--")}–${escapeHtml(item.end || "--:--")}</span>
                         <span style="${stageBadgeStyle}font-size:8px;font-weight:800;padding:1px 5px;border-radius:3px;text-transform:uppercase;white-space:nowrap;">${escapeHtml(item.stage)}</span>
-                        <span style="font-size:11px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.band)}</span>
+                        <span style="font-size:11px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${item.cancelled ? "text-decoration:line-through;" : ""}">${escapeHtml(item.band)}${item.cancelled ? " (annulé)" : ""}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:9px;font-weight:700;color:#52525b;">
                         ${isSeenByMe ? `<span style="color:${printState.useColors ? "#059669" : "#111827"};font-weight:800;">✓ Vu</span>` : ""}

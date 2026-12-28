@@ -60,6 +60,7 @@ export const state = {
     heartFilters: new Set(),
     showTrashInline: false,
     searchQuery: "",
+    programmeWho: "me", // programme affiché : "me", "all" ou l'identifiant d'un membre
     viewMode: loadSavedViewMode(),
     currentUser: readStorage(STORAGE_KEYS.member),
     firebaseReady: false,
@@ -112,6 +113,7 @@ export function clearMember() {
     state.currentUser = null;
     state.homeLocation = null;
     state.allUsersData = {};
+    state.programmeWho = "me";
     removeStorage(STORAGE_KEYS.member);
     removeStorage(STORAGE_KEYS.homeCache);
     clearAllPending();

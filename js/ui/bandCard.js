@@ -53,6 +53,10 @@ export function renderBandCardHtml(
         .filter(u => Boolean(u.runningOrder?.[bKey]))
         .map(u => u.nickname);
 
+    // Un groupe annulé reste affiché ; on peut seulement le retirer de son Running Order.
+    const canToggleRo = !isHiddenByMe && (!item.cancelled || isInMyRo);
+    const cancelledTagHtml = item.cancelled ? `<span class="cancelled-tag">Annulé</span>` : "";
+
     const starIconClass = zoomed ? "icon-lg" : "icon-xs";
     const starsHtml = [1, 2, 3, 4, 5].map(star => {
         const active = star <= myRating;
@@ -94,7 +98,8 @@ export function renderBandCardHtml(
     const stateClasses = [
         cfg.theme,
         isHiddenByMe ? "is-trashed" : "",
-        !isHiddenByMe && item.headliner ? "is-headliner" : "",
+        item.cancelled ? "is-cancelled" : "",
+        !isHiddenByMe && item.headliner && !item.cancelled ? "is-headliner" : "",
         !isHiddenByMe && isInMyRo ? "is-in-ro" : ""
     ].filter(Boolean).join(" ");
 
@@ -281,6 +286,7 @@ export function renderBandCardHtml(
                     <div class="zoomed-time-row">
                         ${item.start && item.end ? `<button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn time-badge-btn time-badge-btn--zoomed" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>` : ""}
                         ${clashHintHtml}
+                        ${cancelledTagHtml}
                         <span class="zoomed-style-label">${escapeHtml(item.style)}</span>
                     </div>
                     ${item.song ? `<p class="band-song-line">♪ ${escapeHtml(item.song)}</p>` : ""}
@@ -293,7 +299,7 @@ export function renderBandCardHtml(
                         </div>
                         <div class="card-ro-group">
                             ${fansInlineHtml}
-                            ${!isHiddenByMe ? `
+                            ${canToggleRo ? `
                             <button
                                 type="button"
                                 data-ro-key="${bKey}"
@@ -322,7 +328,7 @@ export function renderBandCardHtml(
         const inlineStampHtml = stampRank
             ? `<button type="button" data-stamp-toggle="${bKey}" title="${escapeHtml(HEART_STAMPS[myHeart].label)} (cliquer pour changer)" class="stamp-trigger-btn stamp-badge ${stampVariantClass} inline-stamp-btn">♥${stampRank}</button>`
             : "";
-        const roBtnHtml = !isHiddenByMe
+        const roBtnHtml = canToggleRo
             ? `<button type="button" data-ro-key="${bKey}" title="${isInMyRo ? "Retirer du Running Order" : "Ajouter au Running Order"}" class="toggle-ro-btn ro-toggle-btn ro-toggle-btn--timeline ${isInMyRo ? "is-active" : ""}">${isInMyRo ? "✓ RO" : "+ RO"}</button>`
             : "";
         return `
@@ -335,6 +341,7 @@ export function renderBandCardHtml(
                     </div>
                     <div class="card-meta-row">
                         <button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn time-badge-btn time-badge-btn--timeline" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>
+                        ${cancelledTagHtml}
                         ${clashHintHtml}
                         ${inlineStampHtml}
                         ${roBtnHtml}
@@ -367,6 +374,7 @@ export function renderBandCardHtml(
                 <div class="card-meta-row ${stampRank ? "has-stamp" : ""}">
                     ${item.start && item.end ? `<button type="button" data-stamp-toggle="${bKey}" class="stamp-trigger-btn time-badge-btn" title="Cliquer pour tamponner (Choix 1 Rouge / 2 Rose / 3 Gris)">${escapeHtml(item.start)}–${escapeHtml(item.end)}</button>` : ""}
                     ${clashHintHtml}
+                    ${cancelledTagHtml}
                     <p class="band-style" title="${escapeHtml(item.style)} • ♪ ${escapeHtml(item.song)}">
                         ${escapeHtml(item.style)}
                     </p>
@@ -380,7 +388,7 @@ export function renderBandCardHtml(
                     </div>
                     <div class="card-ro-group">
                         ${fansInlineHtml}
-                        ${!isHiddenByMe ? `
+                        ${canToggleRo ? `
                         <button
                             type="button"
                             data-ro-key="${bKey}"

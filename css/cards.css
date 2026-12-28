@@ -777,8 +777,21 @@
 .programme-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .programme-band { font-size: 14px; font-weight: 800; color: #ffffff; }
 .programme-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--zinc-400); }
-.programme-crew { font-size: 11px; color: var(--zinc-300); }
 .programme-clash { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 8px 64px; font-size: 11px; color: var(--amber-300); }
 .programme-keep-btn { flex-shrink: 0; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--zinc-700); background-color: var(--zinc-800); font-size: 11px; font-weight: 700; color: #ffffff; }
 .programme-gap { text-align: center; font-size: 11px; color: var(--zinc-500); }
 .programme-empty { text-align: center; padding: 32px 16px; font-size: 13px; color: var(--zinc-400); }
+
+/* Groupe annulé */
+.band-card.is-cancelled, .compact-band-tile.is-cancelled, .programme-item.is-cancelled { opacity: 0.55; border-style: dashed; }
+.band-card.is-cancelled .band-title,
+.compact-band-tile.is-cancelled .compact-band-name,
+.programme-item.is-cancelled .programme-band { text-decoration: line-through; }
+.cancelled-tag { flex-shrink: 0; padding: 1px 6px; border-radius: 4px; background-color: var(--red-600); color: #ffffff; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+
+/* Programme de la bande */
+.programme-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.programme-who-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--zinc-700); border-left: 4px solid var(--member-color, var(--zinc-500)); background-color: var(--zinc-900); font-size: 12px; font-weight: 700; color: var(--zinc-300); }
+.programme-who-btn.is-active { background-color: var(--zinc-700); border-color: var(--member-color, var(--zinc-300)); color: #ffffff; }
+.programme-crew { display: flex; flex-wrap: wrap; gap: 4px; }
+.member-chip { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--member-color); color: var(--member-color); font-size: 11px; font-weight: 700; }

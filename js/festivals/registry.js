@@ -5,6 +5,7 @@
 //      en prenant hellfest-2026 ou hellfest-2027 comme modèle.
 //   2. Ajouter une entrée ci-dessous avec festivalId (identifiant commun aux éditions d'un même festival),
 //      festival (nom affiché), year (année) et folder (nom du dossier).
+//   Un groupe annulé reste dans lineup.js avec « cancelled: true » : il s'affiche barré.
 //   3. Ajouter les deux fichiers dans PRECACHE_PATHS de sw.js pour le mode hors-ligne immédiat.
 
 export const EDITIONS = [

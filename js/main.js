@@ -11,6 +11,7 @@ import {
     initEditionSelectorEvents
 } from "./ui/editionSwitcher.js";
 import { initPwa } from "./ui/pwa.js";
+import { refreshWeather, renderWeatherBox } from "./services/weather.js";
 import { initHeader } from "./ui/header.js";
 import {
     renderDayFilters,
@@ -63,6 +64,8 @@ function updateUI() {
     renderStageFilters();
     renderStyleFilters();
     renderFestivalRouteWidget();
+    renderWeatherBox();
+    refreshWeather();
     renderLineup();
     if (isPrintModalOpen()) {
         renderPrintOutput();

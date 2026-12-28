@@ -13,6 +13,21 @@ export function parseFestivalTimeToMinutes(timeStr) {
     return h < getDayRolloverHour() ? total + 1440 : total;
 }
 
+// `?now=2027-06-17T21:30:00+02:00` permet d'essayer le direct avant le festival.
+export function currentTime() {
+    const forced = new URLSearchParams(window.location.search).get("now");
+    const parsed = forced ? Date.parse(forced.replace(" ", "+")) : NaN;
+    return Number.isNaN(parsed) ? Date.now() : parsed;
+}
+
+// Date calendaire (AAAA-MM-JJ) d'une journée de l'édition.
+export function getDayDate(dayName) {
+    const [y, m, d] = (getEditionConfig()?.startDate || "").slice(0, 10).split("-").map(Number);
+    const index = getDays().indexOf(dayName);
+    if (!y || index < 0) return "";
+    return new Date(Date.UTC(y, m - 1, d + index)).toISOString().slice(0, 10);
+}
+
 // Instants réels d'un concert : les jours d'une édition se suivent à partir de startDate.
 export function getConcertSpan(item) {
     const startDate = getEditionConfig()?.startDate || "";
@@ -44,7 +59,7 @@ export function getDayConflicts(dayBands) {
             s: parseFestivalTimeToMinutes(item.start),
             e: parseFestivalTimeToMinutes(item.end)
         }))
-        .filter(x => x.s !== null && x.e !== null);
+        .filter(x => x.s !== null && x.e !== null && !x.item.cancelled);
 
     for (let i = 0; i < timed.length; i++) {
         for (let j = i + 1; j < timed.length; j++) {
