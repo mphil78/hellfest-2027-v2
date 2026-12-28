@@ -552,6 +552,46 @@ function listHtml(filtered, ctx) {
     }).join("") || emptyHtml());
 }
 
+/* Rangée des membres de « Mon programme » : une seule ligne qui défile. */
+
+const WHO_FADE = 32; // largeur du fondu (css/nouvelle.css)
+
+function updateWhoFades(row) {
+    row.classList.toggle("has-before", row.scrollLeft > 1);
+    row.classList.toggle("has-after", row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+}
+
+// Amène le nom choisi hors des fondus, sans toucher au défilement de la page.
+function revealWho(row) {
+    const chosen = row.querySelector('[aria-pressed="true"]');
+    if (!chosen) return;
+    const box = row.getBoundingClientRect();
+    const { left, right } = chosen.getBoundingClientRect();
+    const before = left - box.left - WHO_FADE;
+    const after = right - box.right + WHO_FADE;
+    if (before < 0) row.scrollLeft += before;
+    else if (after > 0) row.scrollLeft += Math.min(after, before);
+}
+
+// Le rendu recrée la rangée : garde sa position et le focus, et ne la déplace que si le choix change.
+function keepWhoRow(render) {
+    const main = byId("nx-main");
+    const chosenIn = (row) => row?.querySelector('[aria-pressed="true"]')?.dataset.who;
+    const old = main.querySelector(".programme-who");
+    const scrollLeft = old?.scrollLeft || 0;
+    const focused = old?.contains(document.activeElement) ? document.activeElement.dataset.who : null;
+    const result = render();
+    const row = main.querySelector(".programme-who");
+    if (!row) return result;
+    row.scrollLeft = scrollLeft;
+    if (chosenIn(row) !== chosenIn(old)) revealWho(row);
+    if (focused) [...row.children].find((btn) => btn.dataset.who === focused)?.focus({ preventScroll: true });
+    updateWhoFades(row);
+    row.addEventListener("scroll", () => updateWhoFades(row), { passive: true });
+    new ResizeObserver(() => updateWhoFades(row)).observe(row);
+    return result;
+}
+
 // Après un rendu, remet le focus et le défilement horizontal où ils étaient.
 function keepPlace(render) {
     const main = byId("nx-main");
@@ -603,7 +643,7 @@ export function renderNouvelle() {
         renderHeader();
         main.classList.toggle("nx-main--wide", ["cartes", "timeline"].includes(view.layout[view.tab]));
         if (view.tab === "programme") {
-            const count = renderProgramme(main, { onOpenBand: openSheet });
+            const count = keepWhoRow(() => renderProgramme(main, { onOpenBand: openSheet }));
             updateFilterCounters(count, "Voir mon programme");
             renderFilters("Voir mon programme");
         } else {

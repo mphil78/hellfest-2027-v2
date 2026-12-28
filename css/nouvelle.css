@@ -185,7 +185,26 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 
 /* Mon programme : rendu commun (ui/programme.js), habillé ici */
 .nx .programme { max-width: 720px; gap: 18px; }
-.nx .programme-who-btn { display: flex; align-items: center; gap: 7px; }
+/* Une seule ligne qui défile ; le fondu signale les noms cachés, le trait du dessous reste entier. */
+.nx .programme-who {
+    --before: 0px;
+    --after: 0px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 32px;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent), linear-gradient(#000 0 0) bottom / 100% 1px no-repeat;
+    mask: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent), linear-gradient(#000 0 0) bottom / 100% 1px no-repeat;
+}
+.nx .programme-who.has-before { --before: 32px; }
+.nx .programme-who.has-after { --after: 32px; }
+.nx .programme-who-btn { flex: none; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.nx .programme-who-btn:focus-visible { outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) {
+    .nx .programme-who { scrollbar-width: thin; scrollbar-color: var(--nx-line) transparent; }
+}
 .nx .programme-who-btn[style]::before { content: ""; width: 10px; height: 10px; background: var(--member-color); }
 .nx .day-section-header { border-color: var(--nx-rule); }
 .nx .day-section-title { font-family: 'Anton', 'Inter', sans-serif; font-size: 26px; font-weight: 400; letter-spacing: 0; line-height: 1.2; color: var(--nx-ink); }
