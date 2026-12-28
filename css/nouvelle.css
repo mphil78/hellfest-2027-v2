@@ -122,9 +122,14 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-main--wide { max-width: 1700px; }
 .nx-jump { display: flex; gap: 6px; margin: 0 -18px; padding: 0 18px 8px; overflow-x: auto; scrollbar-width: none; }
 .nx-jump button { flex: none; min-height: 44px; padding: 0 14px; background: var(--nx-stage); color: #17120f; font-size: 14px; font-weight: 700; }
-.nx-columns { display: flex; align-items: flex-start; gap: 10px; margin: 0 -18px; padding: 0 18px 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 18px; }
-.nx-column { flex: 1 0 min(290px, 84vw); min-width: 0; max-width: 420px; display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; }
-.nx-column-title { display: flex; justify-content: space-between; padding: 6px 12px; background: var(--nx-stage); color: #17120f; font-family: 'Anton', 'Inter', sans-serif; font-size: 20px; text-transform: uppercase; }
+/* Titres et colonnes : mêmes largeurs, mêmes marges, même aimantation (voir syncHeads). */
+:is(.nx-heads, .nx-columns) { display: flex; gap: 10px; margin: 0 -18px; padding: 0 18px 8px; overflow-x: auto; scroll-padding: 0 18px; }
+:is(.nx-column, .nx-column-title) { flex: 1 0 min(290px, 84vw); min-width: 0; max-width: 420px; scroll-snap-align: start; }
+.nx-heads { position: sticky; top: calc(var(--nx-header, 116px) - 1px); z-index: 5; padding-top: 1px; background: var(--nx-bg); overscroll-behavior-x: contain; scrollbar-width: none; }
+.nx-day-section:not(.is-heads-lead) > .nx-columns, .is-heads-lead > .nx-heads { scroll-snap-type: x proximity; }
+.nx-columns { align-items: flex-start; }
+.nx-column { display: flex; flex-direction: column; gap: 10px; }
+.nx-column-title { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: var(--nx-stage); color: #17120f; font-family: 'Anton', 'Inter', sans-serif; font-size: 20px; text-transform: uppercase; }
 .nx-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--nx-card); }
 .nx-card .nx-main-btn { height: 48px; font-size: 16px; }
 .nx-card .nx-pave { min-height: 58px; font-size: 14px; }
@@ -136,15 +141,18 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-short { display: none; }
 /* Téléphone : deux scènes entières côte à côte (une seule prend toute la largeur). */
 @media (max-width: 619px) {
-    .nx-columns { gap: 8px; margin: 0; padding: 0 0 8px; scroll-padding: 0; scroll-snap-type: x mandatory; }
-    .nx-column { flex-basis: calc(50% - 4px); max-width: none; container-type: inline-size; }
+    .nx-jump { display: none; } /* les deux titres suffisent */
+    :is(.nx-heads, .nx-columns) { gap: 8px; margin: 0; padding-inline: 0; scroll-padding: 0; }
+    .nx-day-section:not(.is-heads-lead) > .nx-columns, .is-heads-lead > .nx-heads { scroll-snap-type: x mandatory; }
+    :is(.nx-column, .nx-column-title) { flex-basis: calc(50% - 4px); max-width: none; }
+    .nx-column { container-type: inline-size; }
+    .nx-column-title:not(:only-child) { gap: 6px; padding: 6px 8px; font-size: 16px; overflow-wrap: anywhere; }
 }
 /* Carte étroite : mêmes fonctions, textes courts et icônes. */
 @container (max-width: 285px) {
     .nx-long { display: none; }
     .nx-short { display: inline; }
     .nx-short:empty { display: none; }
-    .nx-column-title { gap: 6px; padding: 6px 8px; font-size: 16px; overflow-wrap: anywhere; }
     .nx-card { gap: 6px; padding: 8px; }
     .nx-card-name { font-size: 19px; }
     .nx-card-style { gap: 6px; font-size: 13px; line-height: 1.2; }

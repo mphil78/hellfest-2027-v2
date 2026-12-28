@@ -291,15 +291,17 @@ function cardsDayHtml(bands) {
     const jump = stages.length > 1
         ? `<div class="nx-jump" role="group" aria-label="Aller à une scène">${stages.map((stage) => `<button type="button" class="${getStage(stage).theme}" data-nx="jump" data-value="${escapeHtml(stage)}">${escapeHtml(stage)}</button>`).join("")}</div>`
         : "";
-    const columns = stages.map((stage) => {
-        const list = bands.filter((b) => b.item.stage === stage).sort((a, b) => (a.span.s ?? Infinity) - (b.span.s ?? Infinity));
+    const lists = stages.map((stage) => bands.filter((b) => b.item.stage === stage).sort((a, b) => (a.span.s ?? Infinity) - (b.span.s ?? Infinity)));
+    // Les titres sont hors des colonnes : ils restent collés sous les jours quand on descend.
+    const heads = stages.map((stage, i) => `<h3 class="nx-column-title ${getStage(stage).theme}">${escapeHtml(stage)}<span>${lists[i].length}</span></h3>`).join("");
+    const columns = stages.map((stage, i) => {
+        const list = lists[i];
         return `
-            <section class="nx-column ${getStage(stage).theme}" data-stage="${escapeHtml(stage)}">
-                <h3 class="nx-column-title">${escapeHtml(stage)}<span>${list.length}</span></h3>
+            <section class="nx-column ${getStage(stage).theme}" data-stage="${escapeHtml(stage)}" aria-label="${escapeHtml(stage)}">
                 ${list.map(cardHtml).join("")}
             </section>`;
     }).join("");
-    return `${jump}<div class="nx-columns nx-scroll">${columns}</div>`;
+    return `${jump}<div class="nx-heads">${heads}</div><div class="nx-columns nx-scroll">${columns}</div>`;
 }
 
 /* ---------- Horaires ---------- */
@@ -606,7 +608,48 @@ function keepWhoRow(render) {
     return result;
 }
 
-/* Vue Cartes : la ligne des scènes suit le défilement des colonnes, jamais l'inverse. */
+/* Vue Cartes : la ligne des titres et les colonnes ont toujours la même position. Celle que l'on
+   touche mène, l'autre copie ; l'aimantation de celle qui copie est coupée (« is-heads-lead »). */
+
+const headsOf = (track) => track.parentElement.querySelector(".nx-heads");
+let touchedHeads = null; // ligne de titres que l'on fait glisser
+
+function syncHeads(e) {
+    const el = e.target;
+    if (!el.matches?.(".nx-heads, .nx-columns")) return;
+    const day = el.parentElement;
+    const track = day.querySelector(".nx-columns");
+    const heads = day.querySelector(".nx-heads");
+    if (el === heads) {
+        if (touchedHeads !== heads || Math.abs(heads.scrollLeft - track.scrollLeft) < 0.5) return;
+        day.classList.add("is-heads-lead");
+        track.scrollLeft = heads.scrollLeft;
+    } else if (!day.classList.contains("is-heads-lead")) heads.scrollLeft = track.scrollLeft;
+}
+
+function initHeadsSync() {
+    const main = byId("nx-main");
+    if (!main) return;
+    const release = (day) => {
+        touchedHeads = null;
+        day?.classList.remove("is-heads-lead");
+    };
+    main.addEventListener("scroll", syncHeads, { capture: true, passive: true });
+    main.addEventListener("scrollend", (e) => {
+        if (e.target.matches?.(".nx-heads") && e.target.parentElement.matches(".is-heads-lead")) release(e.target.parentElement);
+    }, true);
+    ["pointerdown", "wheel", "focusin"].forEach((type) => main.addEventListener(type, (e) => {
+        const heads = e.target.closest(".nx-heads");
+        if (heads) touchedHeads = heads;
+        else release(e.target.closest(".nx-day-section"));
+    }, { passive: true }));
+
+    // La hauteur de l'en-tête change avec la recherche : les titres se collent juste dessous.
+    const header = document.querySelector(".nx-header");
+    new ResizeObserver(() => byId("app-next").style.setProperty("--nx-header", `${header.getBoundingClientRect().height}px`)).observe(header);
+}
+
+/* Tablette et ordinateur : les boutons d'accès direct suivent aussi, s'il y a des scènes hors de l'écran. */
 
 const followed = new WeakMap(); // colonnes -> position déjà prise en compte
 let jumpFrame = 0;
@@ -615,7 +658,8 @@ let jumpFrame = 0;
 function syncJump(track) {
     const row = track.parentElement.querySelector(".nx-jump");
     followed.set(track, track.scrollLeft);
-    if (!row) return null;
+    row?.classList.toggle("hidden", track.scrollWidth <= track.clientWidth + 1);
+    if (!row?.offsetParent) return null;
     const columns = [...track.children];
     const view = track.getBoundingClientRect();
     const box = row.getBoundingClientRect();
@@ -684,7 +728,10 @@ function initJumpFollow() {
     main?.addEventListener("pointerdown", (e) => {
         if (e.target.closest(".nx-jump")) cancelAnimationFrame(jumpFrame);
     });
-    window.addEventListener("resize", () => main?.querySelectorAll(".nx-columns").forEach(placeJump));
+    window.addEventListener("resize", () => main?.querySelectorAll(".nx-columns").forEach((track) => {
+        headsOf(track).scrollLeft = track.scrollLeft;
+        placeJump(track);
+    }));
 }
 
 // Après un rendu, remet le focus et le défilement horizontal où ils étaient.
@@ -701,6 +748,7 @@ function keepPlace(render) {
         if (grids.has(dayOf(g))) [g.scrollLeft, g.scrollTop] = grids.get(dayOf(g));
     });
     main.querySelectorAll(".nx-columns").forEach((track) => {
+        headsOf(track).scrollLeft = track.scrollLeft;
         const row = track.parentElement.querySelector(".nx-jump");
         if (!row) return;
         if (jumps.has(dayOf(track))) {
@@ -916,6 +964,7 @@ function initDayPress() {
 export function initNouvelle() {
     initWindows();
     initDayPress();
+    initHeadsSync();
     initJumpFollow();
     byId("app-next")?.addEventListener("click", (e) => {
         if (e.target.id === "nx-sheet") {

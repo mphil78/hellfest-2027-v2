@@ -6,7 +6,7 @@ export const CHANGELOG = [
         date: "28 décembre 2026",
         title: "Deux scènes côte à côte",
         items: [
-            "Nouvelle interface, sur téléphone : la vue Cartes montre deux scènes entières. La ligne des scènes suit quand tu fais glisser les cartes.",
+            "Nouvelle interface, sur téléphone : la vue Cartes montre deux scènes entières. Leurs noms restent affichés sous les jours quand tu descends, et suivent quand tu fais glisser les cartes.",
             "Retouche un jour choisi pour l'enlever. Sans aucun jour choisi, tous s'affichent."
         ]
     },
