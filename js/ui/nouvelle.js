@@ -390,9 +390,10 @@ function gridDayHtml(bands, now, fit) {
     const nowMin = (now - (timed[0].span.startAt - timed[0].span.s * 60000)) / 60000;
     const nowLine = nowMin >= start && nowMin <= end ? `<div class="nx-grid-now" style="top:${pct(nowMin - start)}"></div>` : "";
     const hours = Array.from({ length: (end - start) / 60 }, (_, i) => `<span style="top:${pct(i * 60)}">${fit ? `${Math.floor(start / 60 + i) % 24}h` : formatMinutesLabel(start + i * 60)}</span>`).join("");
-    const columns = getStageOrder().filter((stage) => timed.some((b) => b.item.stage === stage)).map((stage) => `
+    const stages = getStageOrder().filter((stage) => timed.some((b) => b.item.stage === stage));
+    const heads = stages.map((stage) => `<div class="nx-grid-stage ${getStage(stage).theme}" title="${escapeHtml(stage)}">${fit ? stageLabelHtml(stage) : escapeHtml(getStage(stage).shortName)}</div>`).join("");
+    const columns = stages.map((stage) => `
         <div class="nx-grid-col ${getStage(stage).theme}">
-            <div class="nx-grid-stage" title="${escapeHtml(stage)}">${fit ? stageLabelHtml(stage) : escapeHtml(getStage(stage).shortName)}</div>
             <div class="nx-grid-body" style="${bodyStyle}">
                 ${timed.filter((b) => b.item.stage === stage).map((b) => `
                     <button type="button" class="nx-grid-tile ${rowClasses(b)}" style="top:${pct(b.span.s - start)};height:calc(${pct(b.span.e - b.span.s)} - 2px)" data-nx="open" data-key="${b.key}" title="${escapeHtml(`${b.item.band}, ${b.time}`)}">
@@ -402,10 +403,14 @@ function gridDayHtml(bands, now, fit) {
                 ${nowLine}
             </div>
         </div>`).join("");
-    return `<div class="nx-grid nx-scroll ${fit ? "nx-grid--fit" : ""}" tabindex="0" role="region" aria-label="Grille des scènes"><div class="nx-grid-inner">
-        <div class="nx-grid-ruler"><div class="nx-grid-stage"></div><div class="nx-grid-body" style="${bodyStyle}">${hours}</div></div>
-        ${columns}
-    </div></div>${untimed.length ? hoursDayHtml(untimed) : ""}`;
+    // Les noms restent sous l'en-tête jusqu'à la fin de la grille du jour, qui les emmène avec elle.
+    return `<div class="nx-grid-day ${fit ? "nx-grid-day--fit" : ""}" style="--nx-stages:${stages.length}">
+        <div class="nx-grid-heads"><div class="nx-grid-inner"><div class="nx-grid-ruler"></div>${heads}</div></div>
+        <div class="nx-grid nx-scroll ${fit ? "nx-grid--fit" : ""}" tabindex="0" role="region" aria-label="Grille des scènes"><div class="nx-grid-inner">
+            <div class="nx-grid-ruler"><div class="nx-grid-body" style="${bodyStyle}">${hours}</div></div>
+            ${columns}
+        </div></div>
+    </div>${untimed.length ? hoursDayHtml(untimed) : ""}`;
 }
 
 /* ---------- Plus ---------- */
@@ -733,15 +738,18 @@ function keepWhoRow(render) {
 /* Vue Cartes : la ligne des titres et les colonnes ont toujours la même position. Celle que l'on
    touche mène, l'autre copie ; l'aimantation de celle qui copie est coupée (« is-heads-lead »). */
 
-const headsOf = (track) => track.parentElement.querySelector(".nx-heads");
+// Cartes et Timeline : une ligne de titres collée sous l'en-tête, et les colonnes qui défilent de côté.
+const HEADS = ".nx-heads, .nx-grid-heads";
+const TRACKS = ".nx-columns, .nx-grid";
+const headsOf = (track) => track.parentElement.querySelector(HEADS);
 let touchedHeads = null; // ligne de titres que l'on fait glisser
 
 function syncHeads(e) {
     const el = e.target;
-    if (!el.matches?.(".nx-heads, .nx-columns")) return;
+    if (!el.matches?.(`${HEADS}, ${TRACKS}`)) return;
     const day = el.parentElement;
-    const track = day.querySelector(".nx-columns");
-    const heads = day.querySelector(".nx-heads");
+    const track = day.querySelector(TRACKS);
+    const heads = headsOf(track);
     if (el === heads) {
         if (touchedHeads !== heads || Math.abs(heads.scrollLeft - track.scrollLeft) < 0.5) return;
         day.classList.add("is-heads-lead");
@@ -752,18 +760,18 @@ function syncHeads(e) {
 function initHeadsSync() {
     const main = byId("nx-main");
     if (!main) return;
-    const release = (day) => {
+    const release = () => {
         touchedHeads = null;
-        day?.classList.remove("is-heads-lead");
+        main.querySelectorAll(".is-heads-lead").forEach((day) => day.classList.remove("is-heads-lead"));
     };
     main.addEventListener("scroll", syncHeads, { capture: true, passive: true });
     main.addEventListener("scrollend", (e) => {
-        if (e.target.matches?.(".nx-heads") && e.target.parentElement.matches(".is-heads-lead")) release(e.target.parentElement);
+        if (e.target.matches?.(HEADS) && e.target.parentElement.matches(".is-heads-lead")) release();
     }, true);
     ["pointerdown", "wheel", "focusin"].forEach((type) => main.addEventListener(type, (e) => {
-        const heads = e.target.closest(".nx-heads");
+        const heads = e.target.closest(HEADS);
         if (heads) touchedHeads = heads;
-        else release(e.target.closest(".nx-day-section"));
+        else release();
     }, { passive: true }));
 
     // La hauteur de l'en-tête change avec la recherche : les titres se collent juste dessous.
@@ -863,13 +871,13 @@ function keepPlace(render) {
     const inSheet = Boolean(active?.closest("#nx-sheet"));
     const { nx, key, value } = active?.dataset || {};
     const dayOf = (el) => el.closest(".nx-day-section").dataset.day;
-    const grids = new Map([...main.querySelectorAll(".nx-scroll")].map((g) => [dayOf(g), [g.scrollLeft, g.scrollTop]]));
+    const grids = new Map([...main.querySelectorAll(".nx-scroll")].map((g) => [dayOf(g), g.scrollLeft]));
     const jumps = new Map([...main.querySelectorAll(".nx-jump")].map((row) => [dayOf(row), row.scrollLeft]));
     render();
     main.querySelectorAll(".nx-scroll").forEach((g) => {
-        if (grids.has(dayOf(g))) [g.scrollLeft, g.scrollTop] = grids.get(dayOf(g));
+        if (grids.has(dayOf(g))) g.scrollLeft = grids.get(dayOf(g));
     });
-    main.querySelectorAll(".nx-columns").forEach((track) => {
+    main.querySelectorAll(TRACKS).forEach((track) => {
         headsOf(track).scrollLeft = track.scrollLeft;
         const row = track.parentElement.querySelector(".nx-jump");
         if (!row) return;
@@ -903,8 +911,7 @@ function scrollToNowOnce() {
     const target = byId("nx-main").querySelector(".nx-hour.is-live, .nx-grid-now");
     if (!target) return;
     view.scrolledToNow = true;
-    const grid = target.closest(".nx-grid");
-    if (grid) grid.scrollTop = target.offsetTop - grid.clientHeight / 2; // la grille défile seule, la page reste en haut
+    if (target.matches(".nx-grid-now")) target.scrollIntoView({ block: "center", inline: "nearest" });
     else target.scrollIntoView({ block: "start" });
 }
 

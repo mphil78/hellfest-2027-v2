@@ -237,26 +237,30 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-tile.is-mine :is(.nx-soft, .nx-mark-star, .nx-heart, .nx-clash) { color: #17120f; }
 .nx-tile.is-mine .nx-square { background: #17120f; }
 
-.nx-grid { max-height: calc(100vh - 290px); min-height: 320px; overflow: auto; background: var(--nx-bg); }
-.nx-grid-inner { display: flex; gap: 4px; width: max-content; min-width: 100%; }
+/* La page seule défile vers le bas. Noms et grille défilent de côté ensemble (syncHeads) : même largeur calculée. */
+.nx-grid, .nx-grid-heads { overflow: auto hidden; background: var(--nx-bg); overscroll-behavior-x: contain; }
+.nx-grid-heads { position: sticky; top: calc(var(--nx-header, 116px) - 1px); z-index: 5; padding: 1px 0 3px; scrollbar-width: none; }
+/* L'accroche évite un arrêt entre deux pixels, qui bloquait parfois le geste suivant ; 48px : la colonne des heures. */
+.nx-grid-day:not(.is-heads-lead) > .nx-grid, .is-heads-lead > .nx-grid-heads { scroll-snap-type: x proximity; scroll-padding-left: 48px; }
+:is(.nx-grid-col, .nx-grid-stage) { scroll-snap-align: start; }
+.nx-grid-inner { display: flex; gap: 4px; width: max(100%, calc(44px + var(--nx-stages) * 108px)); }
 .nx-grid-ruler { position: sticky; left: 0; z-index: 3; flex: none; width: 44px; background: var(--nx-bg); }
-.nx-grid-ruler .nx-grid-stage { background: var(--nx-bg); }
 .nx-grid-ruler span { position: absolute; left: 0; font-size: 13px; font-weight: 600; color: var(--nx-soft); }
-.nx-grid-col { flex: 1 0 104px; }
-.nx-grid-stage { position: sticky; top: 0; z-index: 2; height: 32px; padding: 0 4px; background: var(--nx-stage); color: #17120f; font-size: 13px; font-weight: 700; line-height: 32px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-grid-col, .nx-grid-stage { flex: 1 1 0; min-width: 0; }
+.nx-grid-stage { height: 32px; padding: 0 4px; background: var(--nx-stage); color: #17120f; font-size: 13px; font-weight: 700; line-height: 32px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nx-grid-body { position: relative; }
 .nx-grid-col .nx-grid-body { background: repeating-linear-gradient(to bottom, var(--nx-rule) 0 1px, transparent 1px var(--nx-hour)); }
 .nx-grid-tile { position: absolute; left: 0; right: 0; min-height: 40px; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 6px; background: var(--nx-card); text-align: left; overflow: hidden; }
 .nx-grid-name { font-family: 'Anton', 'Inter', sans-serif; font-size: 14px; line-height: 1.2; text-transform: uppercase; overflow: hidden; overflow-wrap: anywhere; }
 .nx-grid-info { flex: none; font-size: 12px; font-weight: 600; line-height: 1.2; }
-.nx-grid + .nx-hour { margin-top: 18px; }
+.nx-grid-day + .nx-hour { margin-top: 18px; }
 /* Timeline compacte : tout tient dans la largeur, et dans la hauteur quand l'écran le permet. */
-.nx-grid--fit { max-height: none; margin: 0 -12px; overflow: visible; }
-.nx-grid--fit .nx-grid-inner { width: 100%; gap: 2px; }
+.nx-grid-day--fit { margin: 0 -12px; }
+.nx-grid-day--fit > * { overflow: visible; }
+.nx-grid-day--fit .nx-grid-inner { width: 100%; gap: 2px; }
 .nx-grid--fit .nx-grid-body { height: max(780px, calc(100vh - 330px)); }
-.nx-grid--fit .nx-grid-ruler { position: static; width: 26px; }
-.nx-grid--fit .nx-grid-col { flex: 1 1 0; min-width: 0; }
-.nx-grid--fit .nx-grid-stage { padding: 0; font-size: 12px; container-type: inline-size; }
+.nx-grid-day--fit .nx-grid-ruler { position: static; width: 26px; }
+.nx-grid-day--fit .nx-grid-stage { padding: 0; font-size: 12px; container-type: inline-size; }
 .nx-stage-code { display: none; font-size: 14px; }
 @container (max-width: 74px) {
     .nx-stage-name { display: none; }

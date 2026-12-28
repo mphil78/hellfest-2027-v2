@@ -9,6 +9,7 @@ export const CHANGELOG = [
             "Nouvelle interface, sur téléphone : la vue Cartes montre deux scènes entières. Leurs noms restent affichés sous les jours quand tu descends, et suivent quand tu fais glisser les cartes.",
             "Ces cartes sont plus courtes et toutes de la même taille : logos des sites et boutons en icônes, chacun sur une ligne, un éclair pour un clash, et le nombre de membres de la bande à côté de l'heure. « Masquer » est à côté d'« Ajouter » ; « Vu » et « Avis » sont dans la fiche. Le drapeau est en haut à droite, le style tient sur une ligne (en entier dans la fiche).",
             "Sur ces cartes, un seul cœur suit les étoiles : touche-le pour choisir 1, 2 ou plan B. Retouche la couleur choisie pour l'enlever.",
+            "Horaires, Timeline : les noms des scènes restent affichés sous les jours quand tu descends. La page défile d'un geste d'un jour au suivant.",
             "Retouche un jour choisi pour l'enlever. Sans aucun jour choisi, tous s'affichent, et un trait blanc sous les jours indique celui que tu regardes."
         ]
     },
