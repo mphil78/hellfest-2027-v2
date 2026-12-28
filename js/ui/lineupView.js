@@ -1,7 +1,7 @@
 import { TIMELINE_PX_PER_MIN } from "../config/uiConstants.js";
 import { getLineup, getDays, getStageOrder, getStage } from "../state/edition.js";
 import { state } from "../state/store.js";
-import { filterLineupBands } from "./filters.js";
+import { countActiveFilters, filterLineupBands, updateFilterCounters } from "./filters.js";
 import { renderBandCardHtml, bindCardActionListeners } from "./bandCard.js";
 import { renderProgramme, refreshProgrammeLive } from "./programme.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
@@ -56,6 +56,13 @@ export function openTileZoomModal(bKey) {
     zoomedBandKey = bKey;
     renderTileZoomModal();
     tileZoomModalEl.classList.remove("hidden");
+}
+
+// Nouvelle interface : la vue actuelle est vidée (pas d'identifiants en double) ; seul le zoom de l'aperçu PDF reste à jour.
+export function clearLineup() {
+    const lineupContainerEl = document.getElementById("lineup-container");
+    if (lineupContainerEl) lineupContainerEl.innerHTML = "";
+    if (zoomedBandKey) renderTileZoomModal();
 }
 
 export function closeTileZoomModal() {
@@ -434,11 +441,6 @@ function renderCompactDaySection(dayName, dayBands, visibleStages, myUserObj) {
 export function renderLineup() {
     const lineupContainerEl = document.getElementById("lineup-container");
     const trashBannerEl = document.getElementById("trash-banner");
-    const visibleCountEl = document.getElementById("visible-count");
-    const applyMobileFiltersBtn = document.getElementById("apply-mobile-filters");
-    const mobileActiveFiltersBadge = document.getElementById("mobile-active-filters-badge");
-    const resetFiltersBtn = document.getElementById("reset-filters");
-    const clearSearchBtn = document.getElementById("clear-search");
     const stageJumpBarEl = document.getElementById("stage-jump-bar");
     const emptyStateEl = document.getElementById("empty-state");
     const emptyTitleEl = document.getElementById("empty-title");
@@ -457,44 +459,15 @@ export function renderLineup() {
 
     const filtered = filterLineupBands();
 
-    if (visibleCountEl) visibleCountEl.textContent = filtered.length;
-    const mobileFilterRatioEl = document.getElementById("mobile-filter-ratio");
-    if (mobileFilterRatioEl) mobileFilterRatioEl.textContent = `${filtered.length}/${getLineup().length}`;
-    if (applyMobileFiltersBtn) {
-        applyMobileFiltersBtn.textContent = `Voir les ${filtered.length} groupe${filtered.length > 1 ? "s" : ""}`;
-    }
-
-    const activeFilterCount =
-        state.selectedDays.size +
-        state.selectedStages.size +
-        state.selectedStyles.size +
-        state.roFilters.size +
-        (state.showHiddenOnly ? 1 : 0) +
-        state.ratingFilters.size +
-        state.heartFilters.size +
-        (state.showTrashInline ? 1 : 0);
-
-    if (mobileActiveFiltersBadge) {
-        mobileActiveFiltersBadge.textContent = activeFilterCount;
-        mobileActiveFiltersBadge.classList.toggle("hidden", activeFilterCount === 0);
-    }
-
-    const hasActiveFilter = activeFilterCount > 0 || state.searchQuery.trim() !== "";
-    if (resetFiltersBtn) {
-        resetFiltersBtn.classList.toggle("is-invisible", !hasActiveFilter);
-    }
-    if (clearSearchBtn) {
-        clearSearchBtn.classList.toggle("hidden", state.searchQuery.length === 0);
-    }
+    updateFilterCounters(filtered.length);
+    const activeFilterCount = countActiveFilters();
 
     if (state.viewMode === "programme") {
         if (emptyStateEl) emptyStateEl.classList.add("hidden");
         if (stageJumpBarEl) stageJumpBarEl.classList.add("hidden");
         lineupContainerEl.classList.remove("hidden");
         const count = renderProgramme(lineupContainerEl, { onOpenBand: openTileZoomModal });
-        if (visibleCountEl) visibleCountEl.textContent = count;
-        if (mobileFilterRatioEl) mobileFilterRatioEl.textContent = `${count}/${getLineup().length}`;
-        if (applyMobileFiltersBtn) applyMobileFiltersBtn.textContent = "Voir mon programme";
+        updateFilterCounters(count, "Voir mon programme");
         if (zoomedBandKey) renderTileZoomModal();
         return;
     }
@@ -727,6 +700,7 @@ export function initLineupEvents() {
     }
 
     setInterval(() => {
+        if (state.uiMode === "nouvelle") return;
         if (state.viewMode === "programme") refreshProgrammeLive({ onOpenBand: openTileZoomModal });
         if (state.viewMode === "timeline") refreshNowLines();
     }, 30000);

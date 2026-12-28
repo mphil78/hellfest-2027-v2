@@ -7,6 +7,8 @@ export const STORAGE_KEYS = {
     lastPseudo: `${STORAGE_PREFIX}:last-pseudo`,
     homeCache: `${STORAGE_PREFIX}:home-cache`,
     viewMode: `${STORAGE_PREFIX}:view-mode`,
+    uiMode: `${STORAGE_PREFIX}:ui-mode`, // "actuelle" ou "nouvelle" (en test)
+    nextLight: `${STORAGE_PREFIX}:next-light`,
     edition: `${STORAGE_PREFIX}:edition`,
     defaultEdition: `${STORAGE_PREFIX}:default-edition`,
     usersCache: (editionId) => `${STORAGE_PREFIX}:${editionId}:users-cache`

@@ -10,6 +10,7 @@ import {
 import { activateEdition, fillEditionSelects, bindEditionSelects } from "./editionSwitcher.js";
 import { openAdminModal } from "./admin.js";
 import { openNewsModal } from "./news.js";
+import { isNouvelle, toggleUiMode } from "./nouvelle.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 
 let activeCommentBandKey = null;
@@ -52,6 +53,10 @@ export function openAccountModal() {
     const homeAddress = state.homeLocation?.address || "";
     if (subtitleEl) subtitleEl.textContent = `Connecté en tant que ${state.currentUser}.`;
     document.getElementById("account-admin-btn")?.classList.toggle("hidden", !state.isAdmin);
+    const uiBtnEl = document.getElementById("account-ui-btn");
+    if (uiBtnEl) {
+        uiBtnEl.textContent = isNouvelle() ? "Revenir à l'interface actuelle" : "Essayer la nouvelle interface (en test)";
+    }
     fillEditionSelects(
         document.getElementById("account-default-festival-select"),
         document.getElementById("account-default-year-select"),
@@ -181,6 +186,10 @@ export function initModalsEvents() {
     document.getElementById("account-admin-btn")?.addEventListener("click", () => {
         closeAccountModal();
         openAdminModal();
+    });
+    document.getElementById("account-ui-btn")?.addEventListener("click", () => {
+        closeAccountModal();
+        toggleUiMode();
     });
     if (closeAccountModalBtn) closeAccountModalBtn.addEventListener("click", closeAccountModal);
     if (accountModalEl) {

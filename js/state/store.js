@@ -62,6 +62,7 @@ export const state = {
     searchQuery: "",
     programmeWho: "me", // programme affiché : "me", "all" ou l'identifiant d'un membre
     viewMode: loadSavedViewMode(),
+    uiMode: readStorage(STORAGE_KEYS.uiMode) === "nouvelle" ? "nouvelle" : "actuelle",
     currentUser: readStorage(STORAGE_KEYS.member),
     firebaseReady: false,
     syncReady: false, // données de l'édition reçues du serveur

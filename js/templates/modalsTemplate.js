@@ -67,6 +67,8 @@ export function getModalsHtml() {
                     Administration des membres
                 </button>
 
+                <button type="button" id="account-ui-btn" class="btn btn-secondary btn-block"></button>
+
                 <div id="account-address-section" class="hidden auth-change-pwd-box">
                     <div class="section-micro-label">Mon adresse (calcul d'itinéraire)</div>
                     <form id="account-address-form" class="modal-form">

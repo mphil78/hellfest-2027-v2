@@ -30,6 +30,7 @@ import {
 } from "./ui/modals.js";
 import {
     renderLineup,
+    clearLineup,
     isTileZoomModalOpen,
     closeTileZoomModal,
     initLineupEvents
@@ -40,6 +41,7 @@ import {
     renderPrintOutput,
     initPrintEvents
 } from "./ui/print.js";
+import { isNouvelle, renderNouvelle, initNouvelle, isSheetOpen, closeSheet } from "./ui/nouvelle.js";
 import { renderGate, initGateEvents } from "./ui/gate.js";
 import { isNewsModalOpen, showUnreadNews, hideNewsModal, dismissNewsModal, initNewsEvents } from "./ui/news.js";
 import { isAdminModalOpen, closeAdminModal, initAdminEvents } from "./ui/admin.js";
@@ -53,6 +55,16 @@ function closeAllModals() {
     closeCommentModal();
     closePrintModal();
     closeTileZoomModal();
+    closeSheet();
+}
+
+function renderView() {
+    if (isNouvelle()) {
+        clearLineup();
+        renderNouvelle();
+    } else {
+        renderLineup();
+    }
 }
 
 function updateUI() {
@@ -66,7 +78,7 @@ function updateUI() {
     renderFestivalRouteWidget();
     renderWeatherBox();
     refreshWeather();
-    renderLineup();
+    renderView();
     if (isPrintModalOpen()) {
         renderPrintOutput();
     }
@@ -106,15 +118,18 @@ async function bootstrapApp() {
             closePrintModal();
         } else if (isTileZoomModalOpen()) {
             closeTileZoomModal();
+        } else if (isSheetOpen()) {
+            closeSheet();
         }
     });
 
-    initHeader({ onRenderLineup: renderLineup });
+    initHeader({ onRenderLineup: renderView });
     initFiltersEvents();
     initEditionSelectorEvents({
         onEditionChanged: () => {
             if (isTileZoomModalOpen()) closeTileZoomModal();
             if (isCommentModalOpen()) closeCommentModal();
+            closeSheet();
             updateUI();
         }
     });
@@ -124,6 +139,7 @@ async function bootstrapApp() {
     initAdminEvents();
     initLineupEvents();
     initPrintEvents();
+    initNouvelle();
     initPwa();
 
     updateUI();

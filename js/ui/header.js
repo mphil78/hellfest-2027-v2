@@ -2,13 +2,13 @@ import { getEditionConfig, getLineup } from "../state/edition.js";
 import { getConcertSpan } from "../utils/time.js";
 import { state, saveViewMode } from "../state/store.js";
 
-function getEditionStartTime() {
+export function getEditionStartTime() {
     const start = getEditionConfig()?.startDate;
     const time = start ? new Date(start).getTime() : NaN;
     return Number.isNaN(time) ? null : time;
 }
 
-function getEditionEndTime() {
+export function getEditionEndTime() {
     const ends = getLineup().map(item => getConcertSpan(item).endAt).filter(Number.isFinite);
     return ends.length ? Math.max(...ends) : null;
 }

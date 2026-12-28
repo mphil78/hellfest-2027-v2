@@ -2,6 +2,15 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 10,
+        date: "28 décembre 2026",
+        title: "Une nouvelle interface à essayer",
+        items: [
+            "Dans ton profil, « Essayer la nouvelle interface (en test) » change la présentation de l'appli sur cet appareil.",
+            "Tes choix sont les mêmes dans les deux, et tu peux revenir à l'interface actuelle quand tu veux."
+        ]
+    },
+    {
         id: 9,
         date: "28 décembre 2026",
         title: "La bande, le direct et la météo",

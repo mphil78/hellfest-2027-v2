@@ -1,0 +1,37 @@
+// Ossature de la nouvelle interface (en test). Le contenu est rempli par ui/nouvelle.js.
+const svg = (path, size = 22) => `<svg width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
+
+const TABS = [
+    ["groupes", "Groupes", "M4 6h16M4 12h16M4 18h10"],
+    ["horaires", "Horaires", "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2"],
+    ["programme", "Programme", "M4 5h16v15H4zM8 13l3 3 5-6"],
+    ["plus", "Plus", "M4 12a1 1 0 102 0 1 1 0 10-2 0M11 12a1 1 0 102 0 1 1 0 10-2 0M18 12a1 1 0 102 0 1 1 0 10-2 0"]
+];
+
+export function getNouvelleHtml() {
+    return `
+        <header class="nx-header">
+            <div class="nx-topbar">
+                <button type="button" class="nx-logo" data-nx="festival" title="Changer de festival, itinéraire et météo">
+                    <img id="nx-logo-img" src="" alt="">
+                    <span id="nx-year"></span>
+                </button>
+                <div class="nx-topbar-actions">
+                    <button type="button" class="nx-icon-btn" id="nx-search-btn" data-nx="search" aria-label="Rechercher" aria-expanded="false">${svg("M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4")}</button>
+                    <button type="button" class="nx-icon-btn" data-nx="filters" aria-label="Filtres">${svg("M4 7h16M7 12h10M10 17h4")}<span id="nx-filter-count" class="nx-badge hidden"></span></button>
+                    <button type="button" class="nx-icon-btn" id="nx-light-btn" data-nx="light"></button>
+                    <button type="button" class="nx-icon-btn" data-nx="profile" aria-label="Mon profil"><span id="nx-avatar" class="nx-avatar"></span><span class="sync-dot nx-sync-dot"></span></button>
+                </div>
+            </div>
+            <nav id="nx-days" class="nx-days" aria-label="Jours"></nav>
+            <div id="nx-search-row" class="nx-search-row hidden">
+                <input type="search" id="nx-search-input" class="nx-search-input" aria-label="Rechercher un groupe, un style ou un titre" placeholder="Un groupe, un style, un titre…">
+            </div>
+        </header>
+        <main id="nx-main" class="nx-main"></main>
+        <nav class="nx-tabs" aria-label="Écrans">
+            ${TABS.map(([id, label, path]) => `<button type="button" data-nx="tab" data-value="${id}" class="nx-tab">${svg(path, 23)}<span>${label}</span></button>`).join("")}
+        </nav>
+        <div id="nx-sheet" class="nx-sheet-backdrop hidden"></div>
+    `;
+}

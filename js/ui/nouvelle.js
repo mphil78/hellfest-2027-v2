@@ -1,0 +1,574 @@
+// Nouvelle interface, en test : une autre présentation des mêmes données, activée appareil par appareil.
+// Les filtres, le programme, l'impression et les fenêtres (profil, festival, commentaire…) sont ceux de
+// l'interface actuelle ; seuls l'en-tête, les listes, la grille et la fiche d'un groupe sont propres à celle-ci.
+import { HEART_COLORS, HEART_STAMPS, STORAGE_KEYS } from "../config/uiConstants.js";
+import { getDays, getEditionConfig, getEditionId, getLineup, getStage, getStageOrder } from "../state/edition.js";
+import { state, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
+import {
+    handleRateBand,
+    handleRestoreAllTrash,
+    handleToggleHeart,
+    handleToggleRunningOrder,
+    handleToggleSeen,
+    handleToggleTrash
+} from "../services/userActions.js";
+import { weatherBadgeHtml } from "../services/weather.js";
+import {
+    IS_ANDROID,
+    buildArtistUrl,
+    buildDeezerSearchUrl,
+    buildWikipediaSearchUrl,
+    buildYoutubeSearchUrl,
+    escapeHtml,
+    getBandFlagHtml,
+    getBandKey,
+    getUserDocId
+} from "../utils/helpers.js";
+import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflicts } from "../utils/time.js";
+import { countActiveFilters, filterLineupBands, openMobileFilters, resetAllFilters, updateFilterCounters } from "./filters.js";
+import { openAdminModal } from "./admin.js";
+import { openFestivalModal } from "./editionSwitcher.js";
+import { getEditionEndTime, getEditionStartTime } from "./header.js";
+import { openAccountModal, openCommentModal } from "./modals.js";
+import { openNewsModal } from "./news.js";
+import { openPrintModal } from "./print.js";
+import { renderProgramme } from "./programme.js";
+
+const GRID_PX_PER_MIN = 1.8;
+const byId = (id) => document.getElementById(id);
+
+const view = {
+    tab: "groupes",
+    grid: false,
+    light: readStorage(STORAGE_KEYS.nextLight) === "1",
+    searching: false,
+    sheetKey: null,
+    defaultDayFor: null, // édition pour laquelle un jour a été présélectionné
+    autoDay: null,
+    scrolledToNow: false
+};
+
+const ICONS = {
+    plus: "M12 4v16M4 12h16",
+    check: "M4 12l6 6L20 6",
+    restore: "M3 10h10a7 7 0 017 7v2M3 10l6 6M3 10l6-6",
+    close: "M5 5l14 14M19 5L5 19",
+    sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19",
+    moon: "M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z",
+    star: "M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.4l-6 3.4 1.3-6.7-5-4.6 6.8-.8z",
+    heart: "M12 20S3.5 14.5 3.5 8.8A4.5 4.5 0 0112 6.8a4.5 4.5 0 018.5 2C20.5 14.5 12 20 12 20z"
+};
+const icon = (name, size = 22, filled = false) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${filled ? 1.5 : 2.8}" aria-hidden="true"><path d="${ICONS[name]}"></path></svg>`;
+
+export const isNouvelle = () => state.uiMode === "nouvelle";
+
+function applyUiMode() {
+    const root = document.documentElement;
+    root.dataset.ui = state.uiMode;
+    root.classList.toggle("nx-light", isNouvelle() && view.light);
+}
+
+export function toggleUiMode() {
+    closeSheet();
+    if (isNouvelle() && view.autoDay && state.selectedDays.size === 1 && state.selectedDays.has(view.autoDay)) {
+        state.selectedDays.clear(); // l'interface actuelle montre tous les jours par défaut
+    }
+    view.defaultDayFor = null;
+    state.uiMode = isNouvelle() ? "actuelle" : "nouvelle";
+    writeStorage(STORAGE_KEYS.uiMode, state.uiMode);
+    applyUiMode();
+    window.scrollTo(0, 0);
+    notifyUiUpdate();
+}
+
+/* ---------- Données ---------- */
+
+function myRecord() {
+    return state.currentUser ? state.allUsersData[getUserDocId(state.currentUser)] || null : null;
+}
+
+// Le jour en cours pendant le festival, sinon le premier.
+function preferredDay() {
+    const now = currentTime();
+    const live = getDays().find((day) => {
+        const ends = getLineup().filter((b) => b.day === day).map((b) => getConcertSpan(b).endAt).filter(Number.isFinite);
+        return ends.length && now < Math.max(...ends);
+    });
+    return live || getDays()[0];
+}
+
+function selectDefaultDay() {
+    if (view.defaultDayFor === getEditionId()) return;
+    view.defaultDayFor = getEditionId();
+    view.autoDay = null;
+    view.scrolledToNow = false;
+    if (state.selectedDays.size === 0 && getDays().length > 1) {
+        view.autoDay = preferredDay();
+        state.selectedDays.add(view.autoDay);
+    }
+}
+
+function buildContext() {
+    const me = myRecord();
+    const clashes = new Map();
+    getDays().forEach((day) => {
+        const mine = getLineup().filter((b) => b.day === day && me?.runningOrder?.[getBandKey(b)]);
+        getDayConflicts(mine).forEach((list, key) => clashes.set(key, list));
+    });
+    return { me, users: Object.values(state.allUsersData), clashes, now: currentTime() };
+}
+
+function describe(item, { me, users, clashes, now }) {
+    const key = getBandKey(item);
+    const span = getConcertSpan(item);
+    const inRo = Boolean(me?.runningOrder?.[key]);
+    const hidden = Boolean(me?.hiddenBands?.[key]);
+    return {
+        item,
+        key,
+        span,
+        inRo,
+        hidden,
+        // Comme dans l'interface actuelle : un groupe annulé peut seulement être retiré.
+        canToggle: !hidden && (!item.cancelled || inRo),
+        rating: me?.ratings?.[key] || 0,
+        heart: me?.hearts?.[key] || "",
+        seen: Boolean(me?.seen?.[key]),
+        crew: users.filter((u) => u.runningOrder?.[key]).map((u) => u.nickname),
+        clash: clashes.get(key) || [],
+        live: !item.cancelled && span.startAt <= now && now < span.endAt,
+        time: item.start && item.end ? `${item.start} – ${item.end}` : "Horaire à venir",
+        palette: getStage(item.stage).theme
+    };
+}
+
+/* ---------- Morceaux communs ---------- */
+
+function toggleButton(b, className) {
+    const name = escapeHtml(b.item.band);
+    if (b.hidden) return `<button type="button" class="${className}" data-nx="hide" data-key="${b.key}" aria-label="Restaurer ${name}">${icon("restore", 20)}</button>`;
+    if (!b.canToggle) return "";
+    return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${b.inRo ? "Retirer" : "Ajouter"} ${name}">${icon(b.inRo ? "check" : "plus", 20)}</button>`;
+}
+
+function marks(b) {
+    return [
+        b.item.cancelled ? `<span class="nx-tag">Annulé</span>` : "",
+        b.live ? `<span class="nx-tag nx-tag--live">En cours</span>` : "",
+        b.rating ? `<span class="nx-mark-star">★ ${b.rating}</span>` : "",
+        b.heart ? `<span class="nx-heart nx-heart--${b.heart}" title="${escapeHtml(HEART_STAMPS[b.heart].label)}">♥ ${HEART_COLORS.indexOf(b.heart) + 1}</span>` : "",
+        b.seen ? `<span>Vu</span>` : "",
+        b.crew.length ? `<span class="nx-soft" title="${escapeHtml(b.crew.join(", "))}">${b.crew.length} de la bande</span>` : ""
+    ].join("");
+}
+
+const clashText = (b) => b.clash.length ? `Clash : ${b.clash.map((c) => c.replace(/ \([^()]*\)$/, "")).join(", ")}` : "";
+const rowClasses = (b) => `${b.palette} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;
+
+/* ---------- Groupes ---------- */
+
+function heroHtml(b) {
+    // Le nom tient sur une ligne : sa taille dépend de sa longueur (--nx-len).
+    return `
+        <article class="nx-hero ${rowClasses(b)}">
+            <h3><button type="button" class="nx-hero-name" style="--nx-len:${Math.max(8, b.item.band.length)}" data-nx="open" data-key="${b.key}">${escapeHtml(b.item.band)}</button></h3>
+            <p class="nx-meta nx-meta--hero"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</p>
+            <p class="nx-soft">${escapeHtml(b.item.style)}</p>
+            <div class="nx-hero-actions">
+                ${b.canToggle ? `<button type="button" class="nx-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}">${b.inRo ? "✓ Dans mon programme" : "Ajouter à mon programme"}</button>` : ""}
+                <button type="button" class="nx-btn" data-nx="open" data-key="${b.key}">Voir la fiche</button>
+            </div>
+        </article>`;
+}
+
+function groupRowHtml(b) {
+    return `
+        <article class="nx-row ${rowClasses(b)}">
+            <button type="button" class="nx-row-main" data-nx="open" data-key="${b.key}">
+                <span class="nx-row-name ${b.item.headliner ? "is-headliner" : ""}">${escapeHtml(b.item.band)}</span>
+                <span class="nx-meta"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</span>
+                ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
+            </button>
+            ${toggleButton(b, "nx-add")}
+        </article>`;
+}
+
+function groupsDayHtml(bands, withHero) {
+    const sorted = [...bands].sort((a, b) => Boolean(b.item.headliner) - Boolean(a.item.headliner));
+    const hero = withHero && sorted[0]?.item.headliner && !sorted[0].item.cancelled ? sorted.shift() : null;
+    return `${hero ? heroHtml(hero) : ""}<div class="nx-rows">${sorted.map(groupRowHtml).join("")}</div>`;
+}
+
+/* ---------- Horaires ---------- */
+
+function tileHtml(b) {
+    return `
+        <article class="nx-tile ${rowClasses(b)}">
+            <button type="button" class="nx-tile-main" data-nx="open" data-key="${b.key}">
+                <span class="nx-tile-time">${b.time}</span>
+                <span class="nx-tile-name">${escapeHtml(b.item.band)}</span>
+                <span class="nx-meta">${marks(b)}</span>
+                ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
+                <span class="nx-tile-stage"><span class="nx-square"></span>${escapeHtml(b.item.stage)}</span>
+            </button>
+            ${toggleButton(b, "nx-tile-add")}
+        </article>`;
+}
+
+function hoursDayHtml(bands) {
+    const order = getStageOrder();
+    const groups = new Map();
+    [...bands]
+        .sort((a, b) => (a.span.s ?? Infinity) - (b.span.s ?? Infinity) || order.indexOf(a.item.stage) - order.indexOf(b.item.stage))
+        .forEach((b) => {
+            const hour = b.span.s === null ? "Horaire à venir" : `${Math.floor(b.span.s / 60) % 24} h`;
+            if (!groups.has(hour)) groups.set(hour, []);
+            groups.get(hour).push(b);
+        });
+    return [...groups].map(([hour, list]) => `
+        <section class="nx-hour ${list.some((b) => b.live) ? "is-live" : ""}">
+            <h3 class="nx-hour-title">${hour}</h3>
+            <div class="nx-tiles">${list.map(tileHtml).join("")}</div>
+        </section>`).join("");
+}
+
+function gridDayHtml(bands, now) {
+    const timed = bands.filter((b) => b.span.s !== null && b.span.e !== null);
+    if (!timed.length) return hoursDayHtml(bands);
+    const start = Math.floor(Math.min(...timed.map((b) => b.span.s)) / 60) * 60;
+    const end = Math.ceil(Math.max(...timed.map((b) => b.span.e)) / 60) * 60;
+    const px = (min) => Math.round(min * GRID_PX_PER_MIN);
+    const nowMin = (now - (timed[0].span.startAt - timed[0].span.s * 60000)) / 60000;
+    const nowLine = nowMin >= start && nowMin <= end ? `<div class="nx-grid-now" style="top:${px(nowMin - start)}px"></div>` : "";
+    const hours = Array.from({ length: (end - start) / 60 }, (_, i) => `<span style="top:${px(i * 60)}px">${formatMinutesLabel(start + i * 60)}</span>`).join("");
+    const columns = getStageOrder().filter((stage) => timed.some((b) => b.item.stage === stage)).map((stage) => `
+        <div class="nx-grid-col ${getStage(stage).theme}">
+            <div class="nx-grid-stage" title="${escapeHtml(stage)}">${escapeHtml(getStage(stage).shortName)}</div>
+            <div class="nx-grid-body" style="height:${px(end - start)}px;--nx-hour:${px(60)}px">
+                ${timed.filter((b) => b.item.stage === stage).map((b) => `
+                    <button type="button" class="nx-grid-tile ${rowClasses(b)}" style="top:${px(b.span.s - start)}px;height:${Math.max(40, px(b.span.e - b.span.s) - 2)}px" data-nx="open" data-key="${b.key}" title="${escapeHtml(`${b.item.band}, ${b.time}`)}">
+                        <span class="nx-grid-name">${escapeHtml(b.item.band)}</span>
+                        <span class="nx-grid-info">${b.item.start}${b.rating ? ` ★${b.rating}` : ""}${b.heart ? ` ♥${HEART_COLORS.indexOf(b.heart) + 1}` : ""}</span>
+                    </button>`).join("")}
+                ${nowLine}
+            </div>
+        </div>`).join("");
+    return `<div class="nx-grid" tabindex="0" role="region" aria-label="Grille des scènes"><div class="nx-grid-inner">
+        <div class="nx-grid-ruler"><div class="nx-grid-stage"></div><div class="nx-grid-body" style="height:${px(end - start)}px">${hours}</div></div>
+        ${columns}
+    </div></div>`;
+}
+
+/* ---------- Plus ---------- */
+
+function countdownText() {
+    const start = getEditionStartTime();
+    const left = start === null ? 0 : start - Date.now();
+    if (left <= 0) return Date.now() < (getEditionEndTime() ?? 0) ? "C'est parti !" : "Édition terminée";
+    const total = Math.floor(left / 60000);
+    return `${Math.floor(total / 1440)} j ${String(Math.floor(total / 60) % 24).padStart(2, "0")} h ${String(total % 60).padStart(2, "0")} min avant l'ouverture`;
+}
+
+function moreHtml() {
+    const cfg = getEditionConfig();
+    const canInstall = !byId("install-pwa-btn")?.classList.contains("hidden");
+    const site = cfg?.links?.official || cfg?.links?.lineup || "";
+    const row = (action, title, text) => `<button type="button" class="nx-more-row" data-nx="${action}"><strong>${title}</strong><span class="nx-soft">${text}</span></button>`;
+    return `
+        <h2 class="nx-title">${escapeHtml(cfg?.name || "Festival")} ${cfg?.year || ""}</h2>
+        <p id="nx-countdown" class="nx-countdown">${countdownText()}</p>
+        <div class="nx-more">
+            ${row("festival", "Festival, itinéraire et météo", "Changer d'édition, voir le trajet")}
+            ${row("print", "Imprimer ou enregistrer en PDF", "Grille ou liste, avec tes choix")}
+            ${row("profile", "Mon profil", "Adresse, mot de passe, déconnexion")}
+            ${row("news", "Nouveautés et mode d'emploi", "Ce qui a changé dans l'appli")}
+            ${state.isAdmin ? row("admin", "Administration des membres", "Demandes, code et QR code d'invitation") : ""}
+            ${canInstall ? row("install", "Installer l'appli", "L'ajouter à l'écran d'accueil") : ""}
+            ${site ? `<a class="nx-more-row" href="${escapeHtml(site)}" target="_blank" rel="noopener noreferrer"><strong>Site officiel</strong><span class="nx-soft">${escapeHtml(cfg.links.officialLabel || site)}</span></a>` : ""}
+            ${row("classic", "Revenir à l'interface actuelle", "Tes choix sont les mêmes dans les deux")}
+        </div>`;
+}
+
+/* ---------- Fiche d'un groupe ---------- */
+
+function sheetHtml(b) {
+    const { item, key } = b;
+    const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
+    const mine = (myRecord()?.comments?.[key] || "").trim();
+    const links = [
+        [getEditionConfig()?.name || "Festival", buildArtistUrl(item.band), false],
+        ["Deezer", buildDeezerSearchUrl(item.band), IS_ANDROID],
+        ["YouTube", buildYoutubeSearchUrl(item.band), false],
+        ["Wikipédia", buildWikipediaSearchUrl(item.band), false]
+    ].filter(([, url]) => url);
+    return `
+        <section class="nx-sheet ${b.palette}" role="dialog" aria-modal="true" aria-labelledby="nx-sheet-title">
+            <header class="nx-sheet-head">
+                <div>
+                    <h2 id="nx-sheet-title">${escapeHtml(item.band)}</h2>
+                    <p><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
+                    <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
+                </div>
+                <button type="button" class="nx-icon-btn" data-nx="close-sheet" aria-label="Fermer">${icon("close", 24)}</button>
+            </header>
+            <div class="nx-sheet-body">
+                <p class="nx-sheet-style">${getBandFlagHtml(item.country)}<span>${escapeHtml(item.style)}${item.song ? `<br><span class="nx-soft">♪ ${escapeHtml(item.song)}</span>` : ""}</span></p>
+                ${b.clash.length ? `<p class="nx-sheet-clash">${escapeHtml(`En même temps que ${b.clash.join(", ")}`)}</p>` : ""}
+                <div class="nx-sheet-marks">
+                    <div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>
+                    <div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>
+                </div>
+                ${b.canToggle ? `<button type="button" class="nx-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${key}" aria-pressed="${b.inRo}">${b.inRo ? "✓ Dans mon programme" : "Ajouter à mon programme"}</button>` : ""}
+                <p>${b.crew.length ? `Dans le programme de : <strong>${escapeHtml(b.crew.join(", "))}</strong>` : "Dans le programme de personne pour le moment."}</p>
+                <div class="nx-links">${links.map(([label, url, sameTab]) => `<a href="${escapeHtml(url)}" ${sameTab ? "" : `target="_blank" rel="noopener noreferrer"`}>${escapeHtml(label)}</a>`).join("")}</div>
+                <div class="nx-links">
+                    <button type="button" class="${b.seen ? "is-on" : ""}" data-nx="seen" data-key="${key}" aria-pressed="${b.seen}">${b.seen ? "✓ Vu en live" : "Je l'ai vu"}</button>
+                    <button type="button" data-nx="hide" data-key="${key}">${b.hidden ? "Restaurer" : "Masquer"}</button>
+                </div>
+                <button type="button" class="nx-btn" data-nx="comment" data-key="${key}">${mine ? "Modifier mon commentaire" : "Commenter"}${comments ? ` (${comments} dans la bande)` : ""}</button>
+                ${mine ? `<p class="nx-soft">« ${escapeHtml(mine)} »</p>` : ""}
+            </div>
+        </section>`;
+}
+
+function renderSheet(ctx) {
+    const el = byId("nx-sheet");
+    if (!view.sheetKey) return;
+    const item = getLineup().find((b) => getBandKey(b) === view.sheetKey);
+    if (!item) {
+        closeSheet();
+        return;
+    }
+    const scrollTop = el.querySelector(".nx-sheet")?.scrollTop || 0;
+    el.innerHTML = sheetHtml(describe(item, ctx));
+    el.querySelector(".nx-sheet").scrollTop = scrollTop;
+}
+
+export const isSheetOpen = () => Boolean(view.sheetKey);
+
+let sheetOpener = null;
+
+function openSheet(key) {
+    sheetOpener = key;
+    view.sheetKey = key;
+    renderSheet(buildContext());
+    byId("nx-sheet").classList.remove("hidden");
+    document.body.classList.add("body-lock");
+    byId("nx-sheet").querySelector('[data-nx="close-sheet"]').focus({ preventScroll: true });
+}
+
+export function closeSheet() {
+    if (!view.sheetKey) return;
+    view.sheetKey = null;
+    byId("nx-sheet").classList.add("hidden");
+    byId("nx-sheet").innerHTML = "";
+    document.body.classList.remove("body-lock");
+    byId("nx-main").querySelector(`[data-nx="open"][data-key="${sheetOpener}"], [data-programme-band="${sheetOpener}"]`)?.focus({ preventScroll: true });
+}
+
+/* ---------- Affichage ---------- */
+
+function renderHeader() {
+    const cfg = getEditionConfig();
+    const logo = byId("nx-logo-img");
+    if (cfg?.assets?.logo && logo.getAttribute("src") !== cfg.assets.logo) logo.src = cfg.assets.logo;
+    logo.alt = cfg?.name || "Festival";
+    byId("nx-year").textContent = cfg?.year || "";
+    byId("nx-avatar").textContent = (state.currentUser || "?").charAt(0).toUpperCase();
+
+    const lightBtn = byId("nx-light-btn");
+    lightBtn.innerHTML = icon(view.light ? "moon" : "sun");
+    lightBtn.setAttribute("aria-label", view.light ? "Passer en mode sombre" : "Passer en mode clair");
+
+    // Le badge ne compte pas les jours, déjà visibles dans les onglets.
+    const filters = countActiveFilters() - state.selectedDays.size;
+    byId("nx-filter-count").textContent = filters;
+    byId("nx-filter-count").classList.toggle("hidden", filters === 0);
+
+    const input = byId("nx-search-input");
+    if (input.value !== state.searchQuery) input.value = state.searchQuery;
+    const searching = view.searching || Boolean(state.searchQuery);
+    byId("nx-search-row").classList.toggle("hidden", !searching);
+    byId("nx-search-btn").setAttribute("aria-expanded", String(searching));
+
+    byId("nx-days").innerHTML = getDays().map((day) => {
+        const [name, number] = day.split(" ");
+        const on = state.selectedDays.has(day);
+        return `<button type="button" data-nx="day" data-value="${escapeHtml(day)}" aria-pressed="${on}" aria-label="${escapeHtml(day)}" class="nx-day ${on ? "is-on" : ""}">${escapeHtml(`${name.slice(0, 3)} ${number || ""}`)}</button>`;
+    }).join("");
+    document.querySelectorAll(".nx-tab").forEach((btn) => {
+        const on = btn.dataset.value === view.tab;
+        btn.classList.toggle("is-on", on);
+        if (on) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+    });
+}
+
+function emptyHtml() {
+    const hiddenView = state.showHiddenOnly;
+    return `
+        <div class="nx-empty">
+            <p>${hiddenView ? "Aucun groupe masqué." : "Aucun groupe ne correspond."}</p>
+            ${!hiddenView && state.selectedDays.size ? `<button type="button" class="nx-btn" data-nx="all-days">Chercher dans tous les jours</button>` : ""}
+            <button type="button" class="nx-btn" data-nx="reset">Tout réafficher</button>
+        </div>`;
+}
+
+function listHtml(filtered, ctx) {
+    const withHero = !state.searchQuery.trim() && countActiveFilters() === state.selectedDays.size;
+    const banner = state.showHiddenOnly
+        ? `<div class="nx-banner"><span>Tes groupes masqués. Les autres filtres sont ignorés.</span><button type="button" class="nx-btn" data-nx="restore-all">Tout restaurer</button></div>`
+        : "";
+    const layout = view.tab === "horaires"
+        ? `<div class="nx-switch" role="group" aria-label="Présentation des horaires">
+            <button type="button" data-nx="grid" data-value="" aria-pressed="${!view.grid}" class="${view.grid ? "" : "is-on"}">Heure par heure</button>
+            <button type="button" data-nx="grid" data-value="1" aria-pressed="${view.grid}" class="${view.grid ? "is-on" : ""}">Grille des scènes</button>
+        </div>`
+        : "";
+    const days = getDays().filter((day) => filtered.some((b) => b.day === day));
+    return banner + layout + (days.map((day) => {
+        const bands = filtered.filter((b) => b.day === day).map((b) => describe(b, ctx));
+        const body = view.tab === "groupes"
+            ? groupsDayHtml(bands, withHero)
+            : view.grid ? gridDayHtml(bands, ctx.now) : hoursDayHtml(bands);
+        const info = `${bands.length} groupe${bands.length > 1 ? "s" : ""}${getEditionConfig()?.scheduleEstimated ? ", horaires simulés" : ""}`;
+        return `
+            <section class="nx-day-section">
+                <div class="nx-day-head"><h2 class="${days.length > 1 ? "nx-title" : "nx-sr"}">${escapeHtml(day)}</h2><span class="nx-soft">${info}</span>${weatherBadgeHtml(day)}</div>
+                ${body}
+            </section>`;
+    }).join("") || emptyHtml());
+}
+
+// Après un rendu, remet le focus et le défilement horizontal où ils étaient.
+function keepPlace(render) {
+    const main = byId("nx-main");
+    const active = document.activeElement?.closest?.("#app-next [data-nx]");
+    const inSheet = Boolean(active?.closest("#nx-sheet"));
+    const { nx, key, value } = active?.dataset || {};
+    const grids = [...main.querySelectorAll(".nx-grid")].map((g) => [g.scrollLeft, g.scrollTop]);
+    render();
+    main.querySelectorAll(".nx-grid").forEach((g, i) => {
+        if (grids[i]) [g.scrollLeft, g.scrollTop] = grids[i];
+    });
+    if (!active || active.isConnected) return;
+    [...(inSheet ? byId("nx-sheet") : byId("app-next")).querySelectorAll(`[data-nx="${nx}"]`)]
+        .find((el) => el.dataset.key === key && el.dataset.value === value)
+        ?.focus({ preventScroll: true });
+}
+
+function scrollToNowOnce() {
+    if (view.scrolledToNow || view.tab !== "horaires") return;
+    const target = byId("nx-main").querySelector(".nx-hour.is-live, .nx-grid-now");
+    if (!target) return;
+    view.scrolledToNow = true;
+    target.scrollIntoView({ block: view.grid ? "center" : "start" });
+}
+
+export function renderNouvelle() {
+    if (!byId("nx-main")) return;
+    selectDefaultDay();
+    const ctx = buildContext();
+    keepPlace(() => {
+        const main = byId("nx-main");
+        renderHeader();
+        if (view.tab === "programme") {
+            const count = renderProgramme(main, { onOpenBand: openSheet });
+            updateFilterCounters(count, "Voir mon programme");
+        } else {
+            const filtered = filterLineupBands();
+            updateFilterCounters(filtered.length);
+            main.innerHTML = view.tab === "plus" ? moreHtml() : listHtml(filtered, ctx);
+        }
+        renderSheet(ctx);
+    });
+    scrollToNowOnce();
+}
+
+/* ---------- Actions ---------- */
+
+const ACTIONS = {
+    festival: openFestivalModal,
+    filters: openMobileFilters,
+    profile: openAccountModal,
+    print: openPrintModal,
+    news: openNewsModal,
+    admin: openAdminModal,
+    classic: toggleUiMode,
+    reset: resetAllFilters,
+    install: () => byId("install-pwa-btn")?.click(),
+    "restore-all": handleRestoreAllTrash,
+    "close-sheet": closeSheet,
+    open: ({ key }) => openSheet(key),
+    ro: ({ key }) => handleToggleRunningOrder(key),
+    rate: ({ key, value }) => handleRateBand(key, Number(value)),
+    heart: ({ key, value }) => handleToggleHeart(key, value),
+    seen: ({ key }) => handleToggleSeen(key),
+    hide: ({ key }) => {
+        closeSheet();
+        handleToggleTrash(key);
+    },
+    comment: ({ key }) => openCommentModal(key),
+    light: () => {
+        view.light = !view.light;
+        writeStorage(STORAGE_KEYS.nextLight, view.light ? "1" : "0");
+        applyUiMode();
+        renderNouvelle();
+    },
+    search: () => {
+        const open = !byId("nx-search-row").classList.contains("hidden");
+        view.searching = !open;
+        if (open) state.searchQuery = "";
+        // Mon programme n'est pas filtré par la recherche, comme dans l'interface actuelle.
+        if (!open && !["groupes", "horaires"].includes(view.tab)) view.tab = "groupes";
+        renderNouvelle();
+        if (!open) byId("nx-search-input").focus();
+    },
+    // Un jour à la fois ; retoucher le jour affiché montre tous les jours.
+    day: ({ value }) => {
+        const only = state.selectedDays.size === 1 && state.selectedDays.has(value);
+        state.selectedDays.clear();
+        if (!only) state.selectedDays.add(value);
+        view.autoDay = null;
+        if (view.tab === "plus") view.tab = "groupes";
+        window.scrollTo(0, 0);
+        notifyUiUpdate();
+    },
+    "all-days": () => {
+        state.selectedDays.clear();
+        notifyUiUpdate();
+    },
+    grid: ({ value }) => {
+        view.grid = Boolean(value);
+        renderNouvelle();
+    },
+    tab: ({ value }) => {
+        view.tab = value;
+        window.scrollTo(0, 0);
+        renderNouvelle();
+    }
+};
+
+export function initNouvelle() {
+    applyUiMode();
+    byId("app-next")?.addEventListener("click", (e) => {
+        if (e.target.id === "nx-sheet") {
+            closeSheet();
+            return;
+        }
+        const target = e.target.closest("[data-nx]");
+        if (target) ACTIONS[target.dataset.nx]?.(target.dataset);
+    });
+    byId("nx-search-input")?.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        view.searching = true;
+        renderNouvelle();
+    });
+    // Le direct (« En cours », ligne de l'heure, Mon programme) et le décompte avancent seuls.
+    setInterval(() => {
+        if (!isNouvelle() || state.access !== "active") return;
+        if (byId("nx-countdown")) byId("nx-countdown").textContent = countdownText();
+        const start = getEditionStartTime();
+        if (start !== null && currentTime() >= start - 6 * 3600000 && currentTime() < (getEditionEndTime() ?? 0)) renderNouvelle();
+    }, 30000);
+}

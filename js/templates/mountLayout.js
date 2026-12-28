@@ -2,6 +2,7 @@ import { getGateHtml } from "./gateTemplate.js";
 import { getSplashHtml } from "./splashTemplate.js";
 import { getHeaderHtml } from "./headerTemplate.js";
 import { getModalsHtml } from "./modalsTemplate.js";
+import { getNouvelleHtml } from "./nouvelleTemplate.js";
 import { getWorkspaceHtml, getFooterHtml } from "./workspaceTemplate.js";
 
 export function mountAppLayout() {
@@ -16,6 +17,8 @@ export function mountAppLayout() {
     if (modalsEl) modalsEl.innerHTML = getModalsHtml();
     if (workspaceEl) workspaceEl.innerHTML = getWorkspaceHtml();
     if (footerEl) footerEl.innerHTML = getFooterHtml();
+    const nextEl = document.getElementById("app-next");
+    if (nextEl) nextEl.innerHTML = getNouvelleHtml();
     const gateEl = document.getElementById("access-gate");
     if (gateEl) gateEl.innerHTML = getGateHtml();
 }

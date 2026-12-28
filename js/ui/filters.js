@@ -123,6 +123,32 @@ export function closeMobileFilters() {
     document.body.classList.remove("body-lock", "body-lock-mobile");
 }
 
+export function countActiveFilters() {
+    return state.selectedDays.size +
+        state.selectedStages.size +
+        state.selectedStyles.size +
+        state.roFilters.size +
+        (state.showHiddenOnly ? 1 : 0) +
+        state.ratingFilters.size +
+        state.heartFilters.size +
+        (state.showTrashInline ? 1 : 0);
+}
+
+// Nombre de groupes affichés et boutons du panneau de filtres, communs aux deux interfaces.
+export function updateFilterCounters(count, applyLabel = `Voir les ${count} groupe${count > 1 ? "s" : ""}`) {
+    const byId = (id) => document.getElementById(id);
+    const active = countActiveFilters();
+    if (byId("visible-count")) byId("visible-count").textContent = count;
+    if (byId("mobile-filter-ratio")) byId("mobile-filter-ratio").textContent = `${count}/${getLineup().length}`;
+    if (byId("apply-mobile-filters")) byId("apply-mobile-filters").textContent = applyLabel;
+    if (byId("mobile-active-filters-badge")) {
+        byId("mobile-active-filters-badge").textContent = active;
+        byId("mobile-active-filters-badge").classList.toggle("hidden", active === 0);
+    }
+    byId("reset-filters")?.classList.toggle("is-invisible", active === 0 && state.searchQuery.trim() === "");
+    byId("clear-search")?.classList.toggle("hidden", state.searchQuery.length === 0);
+}
+
 function clearGroupFilters() {
     state.roFilters.clear();
     state.showHiddenOnly = false;

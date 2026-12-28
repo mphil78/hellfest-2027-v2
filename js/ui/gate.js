@@ -23,7 +23,7 @@ export function renderGate() {
     if (!gateEl) return;
     const open = isGateOpen();
     gateEl.classList.toggle("hidden", !open);
-    ["app-header", "app-modals", "app-workspace", "app-footer"].forEach((id) => byId(id)?.toggleAttribute("inert", open));
+    ["app-header", "app-modals", "app-workspace", "app-footer", "app-next"].forEach((id) => byId(id)?.toggleAttribute("inert", open));
 
     // On ne touche aux champs que lorsque l'écran change, pour ne pas effacer une saisie.
     if (shownAccess === state.access) return;

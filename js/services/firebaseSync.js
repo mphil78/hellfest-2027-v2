@@ -86,14 +86,14 @@ function retryWhenOnline() {
 }
 
 export function setSyncBadge(status, title) {
-    const syncDotEl = document.getElementById("sync-dot");
     const syncStatusLabelEl = document.getElementById("sync-status-label");
 
-    if (syncDotEl) {
-        syncDotEl.title = title;
-        syncDotEl.classList.toggle("is-live", status === "live");
-        syncDotEl.classList.toggle("is-error", status === "error");
-    }
+    // Une pastille par interface (actuelle et nouvelle).
+    document.querySelectorAll(".sync-dot").forEach((dotEl) => {
+        dotEl.title = title;
+        dotEl.classList.toggle("is-live", status === "live");
+        dotEl.classList.toggle("is-error", status === "error");
+    });
     if (syncStatusLabelEl) {
         syncStatusLabelEl.textContent = status === "live" ? "Live" : status === "error" ? "Local" : "Sync";
         syncStatusLabelEl.classList.toggle("is-live", status === "live");

@@ -30,6 +30,8 @@ La vérification d'un changement se fait dans le navigateur. `?edition=<id>` dan
 
 **Rendu** : pas de framework. Une action (`services/userActions.js`) modifie `state` (`state/store.js`), appelle `notifyUiUpdate()` qui relance `updateUI()` et reconstruit les vues en `innerHTML` (échapper avec `escapeHtml`, et rebrancher les écouteurs après chaque rendu), puis sauvegarde. Les hooks enregistrés par `registerUiHooks` évitent que `store.js` importe l'UI. Quatre modes d'affichage (`state.viewMode`) : `condensed`, `timeline`, `compact`, `programme` (`ui/programme.js` ; `?now=<date ISO>` force l'heure du direct).
 
+**Nouvelle interface (en test)** : `state.uiMode` (`actuelle` par défaut, ou `nouvelle`), choisie dans la fenêtre du profil et retenue par appareil. `ui/nouvelle.js`, `templates/nouvelleTemplate.js` et `css/nouvelle.css` (préfixe `nx-`) ne changent que la présentation : filtres, « Mon programme », impression et modales sont communs aux deux. Une fonction ajoutée doit être accessible dans les deux interfaces.
+
 **Éditions** : le moteur ne connaît aucun festival en dur. `js/festivals/registry.js` liste les éditions (la marche à suivre pour en ajouter une est en tête du fichier), chacune avec `config.js` et `lineup.js`. `state/edition.js` expose l'édition courante à toute l'application. `activateEdition` (`ui/editionSwitcher.js`) change d'édition à chaud : rechargement des données, thème, puis réabonnement Firestore.
 
 **Thèmes et scènes** : `config.theme` correspond à un bloc `[data-festival-theme="…"]` de `css/variables.css`. Chaque palette de scène est définie deux fois : la classe `stage-palette-<nom>` en CSS pour l'écran et `STAGE_PALETTES` (`config/uiConstants.js`) pour l'impression.
