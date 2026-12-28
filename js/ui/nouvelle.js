@@ -197,10 +197,13 @@ function programmeButton(b) {
     return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${label}"><span class="nx-long">${label}</span><span class="nx-short">${b.inRo ? "Ajouté" : "Ajouter"}</span>${b.inRo ? TICK : ""}</button>`;
 }
 
-// Vu, avis, masquer : trois pavés, sur la fiche comme sur les cartes.
+// Vu, avis, masquer : trois pavés sur la fiche et les cartes larges. Les cartes étroites n'ont que « Masquer », en icône à côté d'« Ajouter ».
+const hideLabel = (b) => b.hidden ? "Restaurer" : "Masquer";
+const paveHtml = (b, action, iconName, label, on, text = true) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}${text ? `<span>${label}</span>` : ""}</button>`;
+const hideHtml = (b, text) => paveHtml(b, "hide", b.hidden ? "eye" : "eyeOff", hideLabel(b), b.hidden, text);
+
 function actionsHtml(b, commentCount) {
-    const pave = (action, iconName, label, on, badge = 0) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}<span class="nx-long">${label}</span>${badge ? `<span class="nx-short nx-badge">${badge}</span>` : ""}</button>`;
-    return `<div class="nx-paves">${pave("seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${pave("comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false, commentCount)}${pave("hide", b.hidden ? "eye" : "eyeOff", b.hidden ? "Restaurer" : "Masquer", b.hidden)}</div>`;
+    return `<div class="nx-paves">${paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${paveHtml(b, "comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false)}${hideHtml(b)}</div>`;
 }
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
@@ -290,7 +293,7 @@ function cardHtml(b) {
                 <span class="nx-card-style">${tags(b)}<span class="nx-card-genre" title="${escapeHtml(item.style)}">${escapeHtml(item.style)}</span>${b.crew.length ? `<span class="nx-crew nx-soft" title="Dans le programme de : ${escapeHtml(b.crew.join(", "))}">${paveIcon("members")}${b.crew.length}<span class="nx-sr"> de la bande</span></span>` : ""}</span>
             </button>
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${oneStampHtml(b)}</div>
-            ${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}
+            <div class="nx-card-actions">${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}${hideHtml(b, false)}</div>
             ${actionsHtml(b, comments)}
             <div class="nx-links">${listenLinksHtml(item, true)}</div>
         </article>`;
