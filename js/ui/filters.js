@@ -12,6 +12,23 @@ import { getStyleFamilies, listStyleFamilies } from "../utils/styles.js";
 
 let activeRouteRequestToken = 0;
 
+// Nouvelle interface : le trajet est un pavé, avec la durée en grand.
+function showRoute(metaEl, text, route = null) {
+    if (state.uiMode !== "nouvelle") {
+        metaEl.textContent = text;
+        return;
+    }
+    const detail = route
+        ? `<strong>${formatRouteDuration(route.durationMin).replace("h", " h ")}</strong><span>${route.distanceKm} km depuis chez toi</span>`
+        : `<span>${escapeHtml(text)}</span>`;
+    metaEl.innerHTML = `
+        <div class="section-micro-label">Trajet</div>
+        <div class="nx-route">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v3M17 16v3"></path></svg>
+            <div>${detail}</div>
+        </div>`;
+}
+
 export async function renderFestivalRouteWidget() {
     const boxEl = document.getElementById("festival-route-box");
     const linkEl = document.getElementById("festival-route-link");
@@ -30,22 +47,22 @@ export async function renderFestivalRouteWidget() {
     linkEl.href = buildGoogleMapsDirectionsUrl(dest);
 
     if (!home || !Number.isFinite(home.lat) || !Number.isFinite(home.lng)) {
-        metaEl.textContent = "Ajoute ton adresse dans ton profil (ton pseudo) pour voir distance et durée";
+        showRoute(metaEl, "Ajoute ton adresse dans ton profil (ton pseudo) pour voir distance et durée");
         return;
     }
 
     const token = ++activeRouteRequestToken;
     const expectedEditionId = getEditionId();
-    metaEl.textContent = "Calcul du trajet…";
+    showRoute(metaEl, "Calcul du trajet…");
 
     const route = await fetchDrivingRoute(home, dest);
     if (token !== activeRouteRequestToken || getEditionId() !== expectedEditionId) return;
 
     if (!route) {
-        metaEl.textContent = dest.address || "Itinéraire prêt dans Maps";
+        showRoute(metaEl, dest.address || "Itinéraire prêt dans Maps");
         return;
     }
-    metaEl.textContent = `🚗 ${route.distanceKm} km • ~${formatRouteDuration(route.durationMin)}`;
+    showRoute(metaEl, `🚗 ${route.distanceKm} km • ~${formatRouteDuration(route.durationMin)}`, route);
 }
 
 export function filterLineupBands({

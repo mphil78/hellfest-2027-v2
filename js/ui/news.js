@@ -2,6 +2,7 @@ import { CHANGELOG, HOW_TO, LATEST_NEWS_ID } from "../config/changelog.js";
 import { state } from "../state/store.js";
 import { saveNewsSeen } from "../services/firebaseSync.js";
 import { escapeHtml } from "../utils/helpers.js";
+import { isNouvelle } from "./nouvelle.js";
 
 const byId = (id) => document.getElementById(id);
 const toList = (items) => `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
@@ -11,15 +12,23 @@ export function isNewsModalOpen() {
     return Boolean(modalEl && !modalEl.classList.contains("hidden"));
 }
 
+function entryHtml({ id, title, date, items }) {
+    if (!isNouvelle()) {
+        return `
+        <section>
+            <h4>${escapeHtml(title)} <span class="auth-hint-inline">${escapeHtml(date)}</span></h4>
+            ${toList(items)}
+        </section>
+    `;
+    }
+    const isNew = state.newsSeen !== null && id > state.newsSeen;
+    return `<section><div class="nx-news-date"><span>${escapeHtml(date)}</span>${isNew ? "<strong>Nouveau</strong>" : ""}</div><h4>${escapeHtml(title)}</h4>${toList(items)}</section>`;
+}
+
 function showNews(entries) {
     const modalEl = byId("news-modal");
     if (!modalEl) return;
-    byId("news-content").innerHTML = entries.map((entry) => `
-        <section>
-            <h4>${escapeHtml(entry.title)} <span class="auth-hint-inline">${escapeHtml(entry.date)}</span></h4>
-            ${toList(entry.items)}
-        </section>
-    `).join("") + `<section><h4>Mode d'emploi</h4>${toList(HOW_TO)}</section>`;
+    byId("news-content").innerHTML = entries.map(entryHtml).join("") + `<section><h4>Mode d'emploi</h4>${toList(HOW_TO)}</section>`;
     modalEl.classList.remove("hidden");
 }
 

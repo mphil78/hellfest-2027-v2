@@ -1,6 +1,7 @@
 export function getGateHtml() {
     return `
         <div class="modal-dialog gate-card">
+            <img src="./icons/icon-192.png" alt="" class="nx-only gate-logo">
             <h1 class="font-metal gate-title">Festiv'All</h1>
             <p id="gate-message" class="gate-message" role="status"></p>
 

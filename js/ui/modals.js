@@ -87,6 +87,7 @@ function renderCommentCrewList(bandKey) {
             docId,
             nickname: u.nickname,
             isSeen: Boolean(u.seen?.[bandKey]),
+            rating: u.ratings?.[bandKey] || 0,
             comment: (u.comments?.[bandKey] || "").trim()
         }))
         .filter(e => e.isSeen || e.comment);
@@ -102,6 +103,7 @@ function renderCommentCrewList(bandKey) {
             <div class="crew-feedback-card ${isMe ? "is-me" : ""}">
                 <div class="crew-feedback-header">
                     <span class="crew-feedback-author">${escapeHtml(e.nickname)}</span>
+                    ${isNouvelle() && e.rating ? `<span class="nx-crew-stars" role="img" aria-label="${e.rating} sur 5">${"★".repeat(e.rating)}<i>${"★".repeat(5 - e.rating)}</i></span>` : ""}
                     ${e.isSeen ? `<span class="crew-seen-pill">✓ Vu</span>` : ""}
                 </div>
                 ${e.comment ? `<p class="crew-feedback-text">${escapeHtml(e.comment)}</p>` : ""}

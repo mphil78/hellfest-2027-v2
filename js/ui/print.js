@@ -11,6 +11,7 @@ import { state, printState } from "../state/store.js";
 import { filterLineupBands } from "./filters.js";
 import { openTileZoomModal } from "./lineupView.js";
 import { isNouvelle, openSheet } from "./nouvelle.js";
+import { syncPrintPanel } from "./nouvelleFenetres.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts } from "../utils/time.js";
 
@@ -94,7 +95,7 @@ const PRINT_LAYOUT_OPTIONS = [
     { value: "chrono", label: "📋 Liste" }
 ];
 
-function getPrintDayOptions() {
+export function getPrintDayOptions() {
     const days = getDays();
     return [
         { value: "active", label: "Jour : Selon filtres" },
@@ -450,7 +451,9 @@ export function renderPrintOutput() {
     updatePrintOptionsCount();
 
     if (printSummaryBadgeEl) {
-        printSummaryBadgeEl.textContent = `${filtered.length} gr.`;
+        printSummaryBadgeEl.textContent = isNouvelle()
+            ? `${filtered.length} groupe${filtered.length > 1 ? "s" : ""}`
+            : `${filtered.length} gr.`;
     }
 
     const allVisibleStages = getStageOrder().filter(s => filtered.some(item => item.stage === s));
@@ -467,7 +470,7 @@ export function renderPrintOutput() {
             <div class="print-empty-card">
                 <div style="font-size:24px;">🖨️</div>
                 <h4 class="print-empty-title">Aucun groupe à imprimer avec ces filtres</h4>
-                <p class="print-empty-desc">Ajoute des groupes à ton Running Order (+ RO) ou change la source en haut (ex: « Tout » ou « Bande »).</p>
+                <p class="print-empty-desc">${isNouvelle() ? "Ajoute des groupes à ton programme ou choisis « Line-up complet » dessous." : "Ajoute des groupes à ton Running Order (+ RO) ou change la source en haut (ex: « Tout » ou « Bande »)."}</p>
             </div>
         `;
         if (printPreviewAreaEl) printPreviewAreaEl.innerHTML = emptyHtml;
@@ -476,6 +479,7 @@ export function renderPrintOutput() {
             confirmPrintBtn.disabled = true;
             confirmPrintBtn.style.opacity = "0.4";
         }
+        syncPrintPanel();
         return;
     }
 
@@ -485,6 +489,7 @@ export function renderPrintOutput() {
     }
     if (printPreviewAreaEl) printPreviewAreaEl.innerHTML = previewHtml;
     if (printRootEl) printRootEl.innerHTML = previewHtml;
+    syncPrintPanel();
 }
 
 function openPrintOptionsModal() {

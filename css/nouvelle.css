@@ -1,6 +1,7 @@
 /* Nouvelle interface, en test. Active quand <html data-ui="nouvelle"> ; tout est préfixé « nx- ». */
 
 .nx { display: none; }
+html:not([data-ui="nouvelle"]) .nx-only { display: none; }
 
 html[data-ui="nouvelle"] .nx { display: block; }
 html[data-ui="nouvelle"] :is(#app-header, #app-footer, #app-workspace) { display: none; }
@@ -12,7 +13,6 @@ html[data-ui="nouvelle"] {
     --nx-ink: #f6f3ef;
     --nx-soft: #b9b4b2;
     --nx-line: #69636a;
-    --nx-field: #928b91;
     --nx-rule: #2d292d;
     --nx-card: #211e21;
     --nx-chip: #353035;
@@ -27,7 +27,6 @@ html[data-ui="nouvelle"].nx-light {
     --nx-ink: #17120f;
     --nx-soft: #5f5858;
     --nx-line: #8b8386;
-    --nx-field: #7d7577;
     --nx-rule: #d6d0d2;
     --nx-card: #ffffff;
     --nx-chip: #e6e2e5;
@@ -238,6 +237,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-pave { min-height: 66px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: var(--nx-chip); color: var(--nx-ink); font-size: 15px; font-weight: 700; line-height: 1.15; }
 .nx-pave svg { flex: none; }
 .nx-pave.is-on { background: var(--nx-ink); color: var(--nx-bg); }
+.nx-pave--row { min-height: 62px; padding: 4px 12px; flex-direction: row; justify-content: flex-start; gap: 10px; text-align: left; }
 .nx-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; }
 .nx-links > * { min-height: 46px; display: grid; place-items: center; background: var(--nx-chip); font-size: 14px; font-weight: 700; }
 
@@ -324,93 +324,151 @@ html[data-ui="nouvelle"] ::-webkit-scrollbar-thumb { background: var(--nx-line);
 html[data-ui="nouvelle"] .modal-backdrop { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: none; }
 html[data-ui="nouvelle"] .modal-dialog { max-width: 520px; max-height: 92vh; gap: 16px; padding: 0 18px calc(20px + env(safe-area-inset-bottom)); border: 0; overflow-y: auto; overscroll-behavior: contain; }
 html[data-ui="nouvelle"] .modal-dialog > * { flex-shrink: 0; }
-html[data-ui="nouvelle"] .modal-header { position: sticky; top: 0; z-index: 1; align-items: center; margin: 0 -18px; padding: 10px 8px 6px 18px; background: var(--nx-card); color: var(--nx-ink); }
+html[data-ui="nouvelle"] .modal-header { position: sticky; top: 0; z-index: 1; align-items: center; margin: 0 -18px; padding: 10px 8px 10px 18px; background: var(--red-600); color: #ffffff; }
 html[data-ui="nouvelle"] #comment-modal .modal-header { background: var(--nx-stage); color: #17120f; }
 html[data-ui="nouvelle"] :is(.modal-title, .print-title, .gate-title, .splash-title) { font-family: 'Anton', 'Inter', sans-serif; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
-html[data-ui="nouvelle"] .modal-title { font-size: 30px; color: inherit; }
+html[data-ui="nouvelle"] .modal-title { font-size: 32px; color: inherit; }
 html[data-ui="nouvelle"] .modal-title.text-truncate { white-space: normal; overflow-wrap: anywhere; }
 html[data-ui="nouvelle"] .modal-subtitle { margin: 0; font-size: 14px; font-weight: 600; color: inherit; }
 html[data-ui="nouvelle"] :is(.modal-close-btn, .modal-close-btn:hover) { width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; color: inherit; }
 html[data-ui="nouvelle"] .modal-close-btn svg { width: 24px; height: 24px; }
 
-/* Une action principale pleine ; les autres en texte souligné, ou en ligne avec un chevron. */
-html[data-ui="nouvelle"] :is(#app-modals, #access-gate) .btn { min-height: 48px; padding: 4px 0; border: 0; background: none; font-size: 16px; color: var(--nx-ink); text-decoration: underline; text-underline-offset: 3px; }
-html[data-ui="nouvelle"] :is(#app-modals, #access-gate) .btn-primary { min-height: 52px; padding: 4px 16px; background: var(--red-600); font-size: 17px; color: #ffffff; text-decoration: none; }
-html[data-ui="nouvelle"] :is(#app-modals .btn-secondary.btn-block, #account-modal .btn-primary) { min-height: 48px; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--nx-rule); background: none; font-size: 17px; font-weight: 500; color: var(--nx-ink); text-align: left; text-decoration: none; }
-html[data-ui="nouvelle"] :is(#app-modals button.btn-secondary.btn-block, #account-modal .btn-primary)::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 6px; border: solid currentColor; border-width: 2.8px 2.8px 0 0; transform: rotate(45deg); }
-html[data-ui="nouvelle"] #app-modals .btn[aria-expanded="true"]::after { transform: rotate(135deg); }
-html[data-ui="nouvelle"] .modal-dialog > .btn-block + .btn-block { margin-top: -16px; }
-html[data-ui="nouvelle"] #app-modals .form-buttons-row { gap: 20px; }
-html[data-ui="nouvelle"] #app-modals .admin-action { min-height: 44px; font-size: 15px; }
-html[data-ui="nouvelle"] .admin-member-actions { gap: 0 18px; }
+/* Une seule action principale, rouge ; les autres en pavés pleins, avec une icône sur les plus grands. */
+html[data-ui="nouvelle"] :is(#app-modals, #access-gate) .btn { min-height: 48px; padding: 4px 14px; border: 0; background: var(--nx-chip); font-size: 16px; color: var(--nx-ink); }
+html[data-ui="nouvelle"] :is(#app-modals, #access-gate) .btn-primary { min-height: 54px; background: var(--red-600); font-size: 17px; color: #ffffff; }
+html[data-ui="nouvelle"] #app-modals .btn-secondary.btn-block { min-height: 62px; padding: 4px 12px; justify-content: flex-start; gap: 10px; font-size: 15px; line-height: 1.15; text-align: left; }
+html[data-ui="nouvelle"] :is(#festival-official-link, #admin-qr-btn, #admin-backup-btn)::before { content: ""; flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--nx-ico); mask: var(--nx-ico); }
+html[data-ui="nouvelle"] #app-modals .btn[aria-expanded="true"] { background: var(--nx-ink); color: var(--nx-bg); }
+html[data-ui="nouvelle"] #festival-official-link { --nx-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/%3E%3C/svg%3E") center / 22px no-repeat; }
+html[data-ui="nouvelle"] #admin-qr-btn { --nx-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2'/%3E%3C/svg%3E") center / 22px no-repeat; }
+html[data-ui="nouvelle"] #admin-backup-btn { --nx-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M4 20h16'/%3E%3C/svg%3E") center / 22px no-repeat; }
+html[data-ui="nouvelle"] #app-modals .form-buttons-row { gap: 6px; }
+html[data-ui="nouvelle"] #app-modals .form-buttons-row .btn-secondary { min-height: 54px; }
+html[data-ui="nouvelle"] #app-modals #festival-official-link { min-height: 48px; justify-content: center; }
+html[data-ui="nouvelle"] #admin-code-form { flex-direction: row; align-items: flex-end; gap: 6px; }
+html[data-ui="nouvelle"] #admin-code-form > div { flex: 1; min-width: 0; }
+html[data-ui="nouvelle"] #app-modals #admin-code-form .btn { width: auto; min-height: 48px; padding: 4px 16px; }
+html[data-ui="nouvelle"] .nx-invite-title { margin-bottom: -8px; }
+html[data-ui="nouvelle"] #admin-modal .modal-dialog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 6px; }
+html[data-ui="nouvelle"] #admin-modal .modal-dialog > :not(#admin-qr-btn, #admin-backup-btn) { grid-column: 1 / -1; }
+html[data-ui="nouvelle"] #admin-qr-box { order: 1; }
+
+/* Profil : les pavés remplacent les boutons communs et déplient l'adresse ou le mot de passe. */
+.nx-account-paves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+html[data-ui="nouvelle"] :is(#account-news-btn, #account-admin-btn, #account-ui-btn, #logout-user-btn, #account-address-section:not(.nx-open), #change-password-section:not(.nx-open)) { display: none; }
+#account-modal:has(#account-admin-btn.hidden) [data-target="account-admin-btn"],
+#account-modal:has(#account-address-section.hidden) [data-target="account-address-section"],
+#account-modal:has(#change-password-section.hidden) :is([data-target="change-password-section"], [data-target="logout-user-btn"]) { display: none; }
 
 html[data-ui="nouvelle"] :is(.form-label, .section-micro-label) { font-size: 15px; font-weight: 700; text-transform: none; color: var(--nx-ink); }
 html[data-ui="nouvelle"] .section-micro-label { font-family: 'Anton', 'Inter', sans-serif; font-size: 21px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
 html[data-ui="nouvelle"] .auth-hint-inline { font-size: 14px; color: var(--nx-soft); }
-html[data-ui="nouvelle"] :is(.form-input, .form-textarea, .edition-select) { min-height: 46px; padding: 8px 0; border: 0; border-bottom: 2px solid var(--nx-field); background-color: transparent; font-size: 17px; font-weight: 600; color: var(--nx-ink); }
-html[data-ui="nouvelle"] :is(.form-input, .form-textarea, .edition-select):focus { border-color: var(--nx-ink); }
+html[data-ui="nouvelle"] :is(.form-input, .form-textarea, .edition-select) { min-height: 48px; padding: 8px 12px; border: 0; background-color: var(--nx-chip); font-size: 16px; font-weight: 600; color: var(--nx-ink); }
 html[data-ui="nouvelle"] .edition-select option { background-color: var(--nx-card); color: var(--nx-ink); }
-html[data-ui="nouvelle"] .edition-selects-row { gap: 18px; }
-html[data-ui="nouvelle"] .edition-selects-row .edition-select:last-child { width: 96px; }
+html[data-ui="nouvelle"] .edition-selects-row { gap: 6px; }
+html[data-ui="nouvelle"] .edition-selects-row .edition-select:last-child { width: 104px; }
 html[data-ui="nouvelle"] .auth-feedback { padding: 4px 0 4px 12px; border: 0; border-left: 3px solid currentColor; background: none; font-size: 15px; }
 html[data-ui="nouvelle"] .auth-feedback.is-error { border-color: currentColor; background: none; color: var(--nx-error); }
 html[data-ui="nouvelle"] .auth-feedback.is-success { border-color: currentColor; background: none; color: var(--nx-ok); }
 html[data-ui="nouvelle"] .auth-change-pwd-box { padding-top: 8px; gap: 12px; border-top: 0; }
 
-html[data-ui="nouvelle"] :is(.festival-route-meta, .weather-list li, .weather-source, .admin-qr-box) { font-size: 14px; }
-html[data-ui="nouvelle"] .festival-weather-box .weather-badge { font-size: 14px; }
+html[data-ui="nouvelle"] .admin-qr-box { font-size: 14px; }
+/* Festival : trajet, météo, puis les deux boutons */
+html[data-ui="nouvelle"] #festival-modal .modal-dialog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 6px; }
+html[data-ui="nouvelle"] #festival-modal .modal-dialog > *, html[data-ui="nouvelle"] .festival-route-box > * { grid-column: 1 / -1; }
+html[data-ui="nouvelle"] #festival-modal .modal-dialog > .modal-header + div { grid-column: span 2; }
+html[data-ui="nouvelle"] #festival-modal .modal-dialog > .modal-header + div + div { grid-column: auto; }
+html[data-ui="nouvelle"] .festival-route-box { display: contents; }
+html[data-ui="nouvelle"] .festival-weather-box { order: 1; gap: 8px; }
+html[data-ui="nouvelle"] .festival-route-btn { order: 2; }
+html[data-ui="nouvelle"] #festival-official-link { order: 3; margin-top: -8px; }
+html[data-ui="nouvelle"] .festival-route-meta { font-size: 15px; font-weight: 500; text-align: left; color: var(--nx-ink); }
+.nx-route { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 12px 14px; background: var(--nx-chip); }
+.nx-route svg { flex: none; }
+.nx-route :is(strong, span) { display: block; }
+.nx-route strong { font-family: 'Anton', 'Inter', sans-serif; font-size: 24px; font-weight: 400; line-height: 1.2; }
+html[data-ui="nouvelle"] .weather-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
+html[data-ui="nouvelle"] .weather-list li { flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 0; background: var(--nx-chip); font-size: 14px; }
+html[data-ui="nouvelle"] .weather-list svg + strong { font-size: 16px; }
+.nx-weather-rain { font-size: 13px; font-weight: 700; }
 html[data-ui="nouvelle"] .weather-source { font-size: 13px; }
-html[data-ui="nouvelle"] .news-content h4 { font-size: 18px; font-weight: 700; line-height: 1.25; }
-html[data-ui="nouvelle"] .news-content ul { font-size: 15px; }
-html[data-ui="nouvelle"] .admin-member { border: 0; border-bottom: 1px solid var(--nx-rule); padding: 10px 0; }
-html[data-ui="nouvelle"] .admin-member.is-pending { padding-left: 10px; border-left: 3px solid var(--nx-gold); }
-html[data-ui="nouvelle"] .admin-member-name { font-size: 17px; }
-html[data-ui="nouvelle"] .admin-member-status { font-size: 14px; }
+/* Nouveautés : un pavé par annonce */
+html[data-ui="nouvelle"] .news-content { display: grid; gap: 10px; }
+html[data-ui="nouvelle"] .news-content section { padding: 12px 14px 14px; background: var(--nx-chip); }
+.nx-news-date { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.nx-news-date strong { color: var(--nx-accent); }
+html[data-ui="nouvelle"] .news-content h4 { margin: 2px 0 6px; font-family: 'Anton', 'Inter', sans-serif; font-size: 21px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
+html[data-ui="nouvelle"] .news-content ul { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.35; }
+html[data-ui="nouvelle"] .news-content li + li { margin-top: 6px; }
+/* Membres : un pavé chacun ; une demande en attente ressort sur fond encre. */
+html[data-ui="nouvelle"] .admin-member-list { gap: 6px; max-height: none; overflow: visible; }
+html[data-ui="nouvelle"] .admin-member { display: block; padding: 10px 12px 12px; border: 0; background: var(--nx-chip); }
+html[data-ui="nouvelle"] .admin-member > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }
+html[data-ui="nouvelle"] .admin-member-name { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+html[data-ui="nouvelle"] .admin-member-status { font-size: 14px; color: inherit; }
+html[data-ui="nouvelle"] .admin-member-actions { gap: 6px; margin-top: 8px; }
+html[data-ui="nouvelle"] #app-modals .admin-action { flex: 1 1 auto; min-height: 44px; padding: 4px 10px; background: var(--nx-card); font-size: 14px; }
+html[data-ui="nouvelle"] .admin-member:not(:has(.admin-action)) { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+html[data-ui="nouvelle"] .admin-member:not(:has(.admin-action)) > div:first-child .admin-member-status { display: none; }
+html[data-ui="nouvelle"] .admin-member:not(:has(.admin-action)) .admin-member-actions { margin: 0; }
+html[data-ui="nouvelle"] .admin-member.is-pending { background: var(--nx-ink); color: var(--nx-bg); }
+html[data-ui="nouvelle"] #app-modals .is-pending .admin-action { flex: 1; background: color-mix(in srgb, var(--nx-ink) 82%, var(--nx-bg)); color: var(--nx-bg); }
+html[data-ui="nouvelle"] #app-modals .is-pending .admin-action[data-admin-action="accept"] { flex: 2; background: var(--red-600); color: #ffffff; }
 
-html[data-ui="nouvelle"] .seen-check-card { min-height: 56px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--nx-rule); background: none; }
-html[data-ui="nouvelle"] .seen-check-title { font-size: 16px; color: var(--nx-ink); }
-html[data-ui="nouvelle"] .seen-check-desc { font-size: 14px; }
-/* Même interrupteur et même coche que dans les filtres */
-html[data-ui="nouvelle"] :is(.seen-checkbox, .print-option-checkbox) { appearance: none; flex: none; margin: 0; }
-html[data-ui="nouvelle"] .seen-checkbox { position: relative; width: 44px; height: 24px; background: var(--nx-line); }
-html[data-ui="nouvelle"] .seen-checkbox::before { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #ffffff; }
-html[data-ui="nouvelle"] .seen-checkbox:checked { background: var(--red-600); }
-html[data-ui="nouvelle"] .seen-checkbox:checked::before { left: 22px; }
-html[data-ui="nouvelle"] .print-option-checkbox { order: 1; width: 22px; height: 22px; margin-left: auto; }
-html[data-ui="nouvelle"] :is(.print-option-checkbox:checked, .print-select-option-btn.is-active > span + span) { background: var(--nx-accent); -webkit-mask: var(--nx-tick); mask: var(--nx-tick); }
-html[data-ui="nouvelle"] .print-select-option-btn.is-active > span + span { width: 22px; height: 22px; overflow: hidden; color: transparent; }
+/* Concert vu : le pavé s'inverse et la coche apparaît. */
+html[data-ui="nouvelle"] .seen-check-card { min-height: 62px; justify-content: flex-start; gap: 12px; padding: 8px 14px; border: 0; background: var(--nx-chip); color: var(--nx-ink); }
+html[data-ui="nouvelle"] .seen-check-card::before { content: ""; flex: none; width: 26px; height: 26px; background: currentColor; -webkit-mask: var(--nx-eye); mask: var(--nx-eye); --nx-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z'/%3E%3C/svg%3E") center / 26px no-repeat; }
+html[data-ui="nouvelle"] .seen-check-card:has(:checked) { background: var(--nx-ink); color: var(--nx-bg); }
+html[data-ui="nouvelle"] .seen-check-card:has(:focus-visible) { outline: 3px solid var(--nx-gold); outline-offset: 2px; }
+html[data-ui="nouvelle"] .seen-check-title { font-size: 16px; color: inherit; }
+html[data-ui="nouvelle"] .seen-check-desc { display: none; }
+html[data-ui="nouvelle"] .seen-checkbox { appearance: none; flex: none; width: 24px; height: 24px; margin: 0 0 0 auto; }
+html[data-ui="nouvelle"] .seen-checkbox:checked { background: currentColor; -webkit-mask: var(--nx-tick); mask: var(--nx-tick); }
 html[data-ui="nouvelle"] .char-counter-row { font-size: 13px; }
-html[data-ui="nouvelle"] .crew-feedback-section { overflow: visible; }
-html[data-ui="nouvelle"] .crew-feedback-card { padding: 8px 0; border: 0; border-bottom: 1px solid var(--nx-rule); background: none; }
-html[data-ui="nouvelle"] .crew-feedback-card.is-me { padding-left: 12px; border-left: 3px solid var(--nx-accent); }
-html[data-ui="nouvelle"] #app-modals .crew-feedback-author { font-size: 15px; color: var(--nx-ink); }
+html[data-ui="nouvelle"] .crew-feedback-section { padding-top: 0; border-top: 0; overflow: visible; }
+html[data-ui="nouvelle"] .crew-feedback-card { padding: 10px 14px 12px; border: 0; background: var(--nx-chip); }
+html[data-ui="nouvelle"] .crew-feedback-header { justify-content: flex-start; }
+.nx-crew-stars { flex: none; font-size: 16px; line-height: 1; color: #e59a0c; }
+.nx-crew-stars i { font-style: normal; color: var(--nx-star-off); }
+html[data-ui="nouvelle"] #app-modals .crew-feedback-author { overflow-wrap: anywhere; font-size: 16px; color: var(--nx-ink); }
 html[data-ui="nouvelle"] :is(.crew-feedback-text, .crew-feedback-empty) { font-size: 15px; }
-html[data-ui="nouvelle"] .crew-seen-pill { border: 0; background: none; font-size: 14px; color: var(--nx-ok); }
+html[data-ui="nouvelle"] .crew-seen-pill { flex: none; margin-left: auto; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 500; color: var(--nx-ink); }
 
-/* Impression : seule la barre d'outils change. Sous la fiche, qui s'ouvre d'un clic sur l'aperçu. */
-html[data-ui="nouvelle"] .modal-backdrop--print { z-index: 40; align-items: stretch; background: var(--nx-bg); }
-html[data-ui="nouvelle"] .print-toolbar { gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 10px; }
-html[data-ui="nouvelle"] .print-title-wrap { flex-wrap: wrap; column-gap: 10px; }
-html[data-ui="nouvelle"] .print-title { font-size: 22px; color: var(--nx-ink); }
-html[data-ui="nouvelle"] .print-summary-badge { padding: 0; border: 0; background: none; font-size: 14px; color: var(--nx-soft); }
-html[data-ui="nouvelle"] #app-modals .print-confirm-btn { min-height: 44px; }
-html[data-ui="nouvelle"] .print-toolbar .icon-square-btn { width: 44px; height: 44px; border: 0; background: none; color: var(--nx-ink); }
+/* Impression : aperçu au milieu, réglages dessous (à droite sur ordinateur). Sous la fiche, qui s'ouvre d'un clic sur l'aperçu. */
+html[data-ui="nouvelle"] .modal-backdrop--print { z-index: 40; align-items: stretch; background: var(--nx-card); overflow-y: auto; }
+html[data-ui="nouvelle"] .print-toolbar { display: block; padding: calc(8px + env(safe-area-inset-top)) 8px 8px 18px; border: 0; background: var(--red-600); color: #ffffff; }
+html[data-ui="nouvelle"] .print-title-wrap { flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+html[data-ui="nouvelle"] .print-title { font-size: 32px; color: inherit; }
+html[data-ui="nouvelle"] .print-summary-badge { padding: 0; border: 0; background: none; font-size: 15px; font-weight: 600; color: inherit; }
+html[data-ui="nouvelle"] :is(.print-confirm-btn, .print-toolbar-controls) { display: none; }
+html[data-ui="nouvelle"] .print-toolbar .icon-square-btn { width: 44px; height: 44px; border: 0; background: none; color: inherit; }
 html[data-ui="nouvelle"] .print-toolbar .icon-square-btn svg { width: 24px; height: 24px; }
-html[data-ui="nouvelle"] .print-toolbar-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
-html[data-ui="nouvelle"] :is(.print-select, .print-options-toggle-btn) { width: 100%; height: 44px; padding: 0; justify-content: space-between; border: 0; border-bottom: 2px solid var(--nx-field); background: none; font-size: 15px; font-weight: 700; color: var(--nx-ink); }
-html[data-ui="nouvelle"] .print-options-count { min-width: 22px; font-size: 13px; text-align: center; }
-html[data-ui="nouvelle"] .print-preview-area { background: var(--nx-chip); }
+html[data-ui="nouvelle"] .print-preview-area { flex: 1 0 220px; height: 0; background: var(--nx-chip); }
+html[data-ui="nouvelle"] .print-empty-card { margin: 12px auto; }
 html[data-ui="nouvelle"] .print-empty-title { font-size: 18px; color: var(--nx-ink); }
 html[data-ui="nouvelle"] .print-empty-desc { font-size: 15px; }
-html[data-ui="nouvelle"] .print-options-list { gap: 0; }
-html[data-ui="nouvelle"] :is(.print-option-label, .print-select-option-btn) { min-height: 48px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--nx-rule); background: none; font-size: 17px; font-weight: 500; color: var(--nx-ink); }
-html[data-ui="nouvelle"] .print-option-label:has(:focus-visible) { outline: 3px solid var(--nx-gold); }
-html[data-ui="nouvelle"] :is(.print-option-label:has(:checked), .print-select-option-btn.is-active) { font-weight: 700; }
+.nx-print-panel { flex: none; display: flex; flex-direction: column; gap: 14px; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); }
+.nx-print-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 6px; }
+.nx-print-selects > :first-child { grid-column: 1 / -1; }
+html[data-ui="nouvelle"] .nx-print-panel .form-label { margin: 0; font-size: 14px; font-weight: 600; }
+.nx-print-panel select { margin-top: 4px; }
+.nx-print-panel .nx-paves { margin-top: 4px; }
+.nx-print-panel .nx-pave { min-height: 46px; }
+.nx-print-panel .btn:disabled { opacity: 0.4; }
+@media (max-height: 720px) {
+    .nx-print-panel { gap: 8px; padding-top: 8px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .nx-print-selects { gap: 4px 6px; }
+    .nx-print-panel select { margin-top: 0; }
+    .nx-print-panel .nx-pave { min-height: 44px; }
+}
 
 /* Page d'accès et écran d'attente */
-html[data-ui="nouvelle"] .access-gate { background: var(--nx-bg); }
+html[data-ui="nouvelle"] .access-gate { background: var(--nx-card); }
 html[data-ui="nouvelle"] .gate-card { max-height: none; padding: 24px 18px; }
-html[data-ui="nouvelle"] .gate-title { font-size: 44px; color: var(--nx-ink); }
+.gate-logo { width: 84px; height: 84px; }
+html[data-ui="nouvelle"] :is(.gate-title, .gate-message) { text-align: left; }
+html[data-ui="nouvelle"] .gate-card .form-input { min-height: 50px; }
+html[data-ui="nouvelle"] .gate-title { font-size: 56px; line-height: 1.15; color: var(--nx-ink); }
 html[data-ui="nouvelle"] .gate-message { font-size: 16px; }
 html[data-ui="nouvelle"] .app-splash { background: var(--nx-bg); font-family: 'Barlow', 'Inter', sans-serif; }
 html[data-ui="nouvelle"] .splash-title { font-size: 48px; letter-spacing: 0; color: var(--nx-ink); text-shadow: none; }
@@ -421,11 +479,17 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
 
 @media (min-width: 760px) {
     html[data-ui="nouvelle"] .modal-backdrop:not(.modal-backdrop--print) { align-items: center; }
-    html[data-ui="nouvelle"] .print-toolbar-controls { grid-template-columns: repeat(4, minmax(130px, auto)); }
     .nx-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
     .nx-tiles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
     .nx-sheet-backdrop { align-items: center; }
 }
+@media (min-width: 900px) {
+    html[data-ui="nouvelle"] .modal-backdrop--print { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 360px; }
+    html[data-ui="nouvelle"] .print-toolbar { grid-column: 1 / -1; }
+    html[data-ui="nouvelle"] .print-preview-area { height: auto; }
+    .nx-print-panel { overflow-y: auto; }
+}
 @media (max-width: 359px) {
+    .nx-card .nx-links { grid-template-columns: repeat(2, 1fr); }
     .nx-fold-body .nx-lines-2 { grid-template-columns: 1fr; }
 }

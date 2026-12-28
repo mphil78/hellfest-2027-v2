@@ -2,7 +2,7 @@
 // qu'environ deux semaines à l'avance : hors de cette fenêtre, rien n'est affiché.
 import { STORAGE_PREFIX } from "../config/uiConstants.js";
 import { getEditionConfig, getEditionId, getDays } from "../state/edition.js";
-import { readStorage, writeStorage, notifyUiUpdate } from "../state/store.js";
+import { state, readStorage, writeStorage, notifyUiUpdate } from "../state/store.js";
 import { getDayDate } from "../utils/time.js";
 import { escapeHtml } from "../utils/helpers.js";
 
@@ -97,13 +97,35 @@ export function weatherBadgeHtml(dayName) {
     return `<span class="weather-badge" title="${label}${rain} (Open-Meteo)">${icon} ${f.max}° / ${f.min}°${Number.isFinite(f.rain) && f.rain >= 20 ? ` 💧${f.rain}%` : ""}</span>`;
 }
 
+// Nouvelle interface : un pavé par jour, avec une icône dessinée.
+const SUN = `<g fill="#f0a91b" stroke="#f0a91b" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g>`;
+const cloud = (dy = 0) => `<path fill="#8d9bb0" transform="translate(0 ${dy})" d="M7 19a5 5 0 010-10 6 6 0 0111.5 2A4 4 0 0118 19z"/>`;
+const drops = (d, color) => `<path fill="none" stroke="${color}" stroke-width="2.2" d="${d}"/>`;
+
+function drawWeather(code) {
+    if (code === 0) return SUN;
+    if (code <= 2) return `<g transform="translate(6 -3) scale(.75)">${SUN}</g>${cloud(2)}`;
+    if (code === 3) return cloud();
+    if (code <= 48) return cloud(-5) + drops("M4 17h16M7 21h10", "#8d9bb0");
+    if (code >= 95) return cloud(-5) + `<path fill="#f0a91b" d="M13 13l-5 6h3l-1 4 5-6h-3l2-4z"/>`;
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return cloud(-5) + drops("M7 17v4M5 19h4M16 17v4M14 19h4", "#8d9bb0");
+    return cloud(-5) + drops("M8 16l-2 5M13 16l-2 5M18 16l-2 5", "#3b8fd9");
+}
+
+function weatherTileHtml(dayName) {
+    const f = forecastFor(dayName);
+    const [name, number = ""] = dayName.split(" ");
+    const rain = Number.isFinite(f.rain) && f.rain >= 20 ? `<span class="nx-weather-rain">Pluie ${f.rain}%</span>` : "";
+    return `<li><strong>${escapeHtml(`${name.slice(0, 3)} ${number}`)}</strong><svg width="28" height="28" viewBox="0 0 24 24" role="img" aria-label="${describe(f.code)[1]}">${drawWeather(f.code)}</svg><strong>${f.max}°</strong><span>${f.min}°</span>${rain}</li>`;
+}
+
 // Détail affiché dans la fenêtre du festival, avec la source et la date de la prévision.
 export function renderWeatherBox() {
     const boxEl = document.getElementById("festival-weather-box");
     if (!boxEl) return;
     const rows = getDays()
         .filter(day => forecastFor(day))
-        .map(day => `<li><span>${escapeHtml(day)}</span>${weatherBadgeHtml(day)}</li>`)
+        .map(day => (state.uiMode === "nouvelle" ? weatherTileHtml(day) : `<li><span>${escapeHtml(day)}</span>${weatherBadgeHtml(day)}</li>`))
         .join("");
     boxEl.classList.toggle("hidden", !rows);
     if (!rows) {

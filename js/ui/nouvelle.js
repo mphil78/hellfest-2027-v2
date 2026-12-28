@@ -28,6 +28,7 @@ import {
 import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflicts } from "../utils/time.js";
 import { countActiveFilters, filterLineupBands, toggleInSet, updateFilterCounters } from "./filters.js";
 import { CHEVRON, FILTER_ACTIONS, TICK, renderFilters } from "./nouvelleFiltres.js";
+import { applyWindowTexts, initWindows, openAccountPanel } from "./nouvelleFenetres.js";
 import { openAdminModal } from "./admin.js";
 import { openFestivalModal } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
@@ -83,11 +84,17 @@ const ICONS = {
     eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z",
     eyeOff: "M3 3l18 18M10 5.2A10 10 0 0112 5c6 0 10 7 10 7a17 17 0 01-3 3.7M6.5 6.7A17 17 0 002 12s4 7 10 7a10 10 0 005-1.4",
     comment: "M4 5h16v11H10l-5 4v-4H4z",
+    news: "M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4",
+    members: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 010 7M19 14c2 1 3 4 3 7",
+    address: "M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12zM12 7a2.5 2.5 0 100 5 2.5 2.5 0 000-5z",
+    password: "M8 11V8a4 4 0 018 0v3M5 11h14v10H5z",
+    layout: "M4 4h7v16H4zM15 4h5v7h-5zM15 15h5v5h-5z",
+    logout: "M10 4H4v16h6M9 12h12M17 8l4 4-4 4",
     heart: "M12 20S3.5 14.5 3.5 8.8A4.5 4.5 0 0112 6.8a4.5 4.5 0 018.5 2C20.5 14.5 12 20 12 20z"
 };
 const icon = (name, size = 22, filled = false) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${filled ? 1.5 : 2.8}" aria-hidden="true"><path d="${ICONS[name]}"></path></svg>`;
 
-const paveIcon = (name) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"></path></svg>`;
+export const paveIcon = (name) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"></path></svg>`;
 
 export const isNouvelle = () => state.uiMode === "nouvelle";
 
@@ -95,6 +102,7 @@ export function applyUiMode() {
     const root = document.documentElement;
     root.dataset.ui = state.uiMode;
     root.classList.toggle("nx-light", isNouvelle() && view.light);
+    applyWindowTexts();
 }
 
 export function toggleUiMode() {
@@ -591,7 +599,10 @@ export function renderNouvelle() {
 const ACTIONS = {
     ...FILTER_ACTIONS,
     festival: openFestivalModal,
-    profile: openAccountModal,
+    profile: () => {
+        openAccountPanel(null);
+        openAccountModal();
+    },
     print: openPrintModal,
     news: openNewsModal,
     admin: openAdminModal,
@@ -667,6 +678,7 @@ const ACTIONS = {
 };
 
 export function initNouvelle() {
+    initWindows();
     byId("app-next")?.addEventListener("click", (e) => {
         if (e.target.id === "nx-sheet") {
             closeSheet();
