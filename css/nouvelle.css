@@ -100,7 +100,15 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-light .nx-heart--gray { color: #645d5f; }
 .nx-tag { padding: 0 6px; border: 1.5px solid currentColor; font-size: 13px; }
 .nx-tag--live { border-color: #17120f; background: #ffcf4a; color: #17120f; }
-.nx-clash { font-size: 14px; font-weight: 700; color: var(--nx-gold); }
+/* Éclair d'un clash : posé sur la carte, à côté du bouton de la fiche. Le bouton est plus grand que son dessin. */
+.nx-clash { position: absolute; z-index: 1; width: 44px; display: flex; align-items: center; justify-content: flex-end; gap: 1px; font-size: 14px; font-weight: 700; line-height: 1; color: var(--nx-gold); }
+.nx-clash svg { flex: none; }
+.is-mine > .nx-clash { color: #17120f; }
+.nx-row { position: relative; }
+.nx-row > .nx-clash { top: 0; right: 48px; width: 48px; height: 40px; padding-top: 10px; font-size: 16px; color: var(--nx-gold); }
+.nx-row.has-clash .nx-row-name { padding-right: 18px; }
+.nx-hero-style { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nx-hero-style > .nx-clash { position: relative; flex: none; height: 44px; margin: -14px 0; font-size: 16px; color: var(--nx-gold); }
 
 .nx-btn { min-height: 48px; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -131,7 +139,8 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-columns { align-items: flex-start; }
 .nx-column { display: flex; flex-direction: column; gap: 10px; }
 .nx-column-title { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: var(--nx-stage); color: #17120f; font-family: 'Anton', 'Inter', sans-serif; font-size: 20px; text-transform: uppercase; }
-.nx-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--nx-card); }
+.nx-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--nx-card); }
+.nx-card > .nx-clash { top: 0; right: 36px; height: 38px; padding-top: 7px; color: var(--nx-gold); }
 .nx-card .nx-main-btn { height: 48px; font-size: 16px; }
 .nx-card .nx-pave { min-height: 58px; font-size: 14px; }
 .nx-card-actions .nx-pave { display: none; }
@@ -194,6 +203,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
     .nx-short { display: inline; }
     .nx-card { --nx-name: 19px; --nx-name-long: 13px; gap: 4px; padding: 8px; }
     .nx-card .nx-tile-top { gap: 4px; }
+    .nx-card > .nx-clash { right: 36px; height: 34px; padding-top: 2px; font-size: 13px; }
     .nx-card .nx-tile-time { font-size: 13px; letter-spacing: -0.01em; }
     .nx-card-main { gap: 0; }
     .nx-card .nx-crew { gap: 1px; font-size: 13px; }
@@ -217,6 +227,12 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
     .nx-card .nx-links .nx-short { display: grid; }
 }
 
+/* À 320 px, le nombre ne tient pas entre l'horaire et le drapeau : l'éclair reste seul. */
+@container (max-width: 150px) {
+    .nx-card > .nx-clash { right: 33px; }
+    .nx-card > .nx-clash span { display: none; }
+}
+
 /* Horaires */
 /* Onglets de texte : trait rouge sous le choix en cours */
 .nx-switch, .nx .programme-who { display: flex; flex-wrap: wrap; gap: 0 22px; padding-top: 6px; border-bottom: 1px solid var(--nx-rule); }
@@ -231,7 +247,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 /* Le drapeau tient dans la hauteur de l'horaire, même carré. */
 .nx-tile-top { align-self: stretch; display: flex; align-items: center; gap: 3px; margin-right: -3px; }
 .nx-tile-top .nx-tile-time { margin-right: auto; white-space: nowrap; }
-.nx-tile-top .nx-clash { flex: none; position: relative; display: grid; }
+.nx-tile > .nx-clash { top: 0; right: 35px; height: 34px; padding-top: 7px; }
 .nx-tile .band-flag-img { flex: none; width: auto; max-width: 24px; max-height: 16px; }
 .nx-tile .band-flag-globe { flex: none; justify-content: flex-end; width: 24px; font-size: 17px; line-height: 16px; }
 .nx-tile.is-mine .band-flag-img { border-color: #17120f; }
@@ -242,7 +258,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-tile-add.is-on svg { background: #17120f; color: #ffffff; }
 /* Dans mon programme : la case prend la couleur de la scène. */
 .nx :is(.nx-tile, .nx-grid-tile).is-mine { background: var(--nx-stage); color: #17120f; }
-.nx-tile.is-mine :is(.nx-soft, .nx-mark-star, .nx-heart, .nx-clash) { color: #17120f; }
+.nx-tile.is-mine :is(.nx-soft, .nx-mark-star, .nx-heart) { color: #17120f; }
 .nx-tile.is-mine .nx-square { background: #17120f; }
 
 /* La page seule défile vers le bas. Noms et grille défilent de côté ensemble (syncHeads) : même largeur calculée. */
@@ -322,8 +338,8 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx .programme-item.has-clash { position: relative; }
 .nx .programme-item.has-clash .programme-row { padding-right: 32px; }
 .nx .programme-item.has-keep .programme-row { padding-right: 76px; }
-.programme-bolt { position: absolute; top: 9px; right: 11px; display: grid; color: var(--nx-gold); }
-.programme-item.is-mine .programme-bolt { color: #17120f; }
+.programme-item > .nx-clash { top: 0; right: 0; width: 48px; height: 44px; padding: 0 11px 14px 0; }
+.programme-item.has-keep > .nx-clash { width: 64px; height: 30px; padding-bottom: 0; }
 .nx .programme-keep-btn { position: absolute; right: 0; bottom: 0; height: 46px; padding: 8px 8px 8px 4px; border: 0; border-radius: 0; background: none; font-size: 13px; }
 .nx .programme-keep-btn span { height: 30px; display: grid; place-items: center; padding: 0 8px; background: #17120f; }
 .nx :is(.programme-gap, .programme-empty) { font-size: 14px; color: var(--nx-soft); }

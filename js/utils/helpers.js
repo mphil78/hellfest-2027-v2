@@ -87,6 +87,14 @@ export function getCountryLabel(code) {
 // Éclair des clashs de la nouvelle interface : fiche, petites cartes et « Mon programme ».
 export const BOLT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1L4 14h6l-1 9 11-14h-7z"></path></svg>`;
 
+// Nouvelle interface : bouton « éclair + nombre » qui ouvre la liste des concerts en même temps (openClashes).
+// À placer à côté du bouton qui ouvre la fiche, jamais dedans.
+export function clashButtonHtml(key, clashKeys, className = "nx-clash") {
+    if (!clashKeys.length) return "";
+    const label = `${clashKeys.length} groupe${clashKeys.length > 1 ? "s" : ""} en même temps, voir la liste`;
+    return `<button type="button" class="${className}" data-nx="clashes" data-key="${key}" data-clashes="${clashKeys.join(" ")}" aria-haspopup="dialog" aria-expanded="false" aria-label="${label}" title="${label}">${BOLT}<span>${clashKeys.length}</span></button>`;
+}
+
 export function getBandFlagHtml(countryCode, large = false) {
     const code = String(countryCode || "int").toLowerCase();
     const countryLabel = getCountryLabel(code);

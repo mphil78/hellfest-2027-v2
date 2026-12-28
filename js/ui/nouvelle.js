@@ -16,12 +16,12 @@ import {
 } from "../services/userActions.js";
 import { weatherBadgeHtml } from "../services/weather.js";
 import {
-    BOLT,
     IS_ANDROID,
     buildArtistUrl,
     buildDeezerSearchUrl,
     buildWikipediaSearchUrl,
     buildYoutubeSearchUrl,
+    clashButtonHtml,
     escapeHtml,
     getBandFlagHtml,
     getBandKey,
@@ -243,9 +243,8 @@ function marks(b) {
     ].join("");
 }
 
-const clashText = (b) => b.clash.length ? `Clash : ${b.clash.map((c) => c.band).join(", ")}` : "";
-const boltHtml = (b) => b.clash.length ? `<span class="nx-clash" title="${escapeHtml(clashText(b))}">${BOLT}<span class="nx-sr">${escapeHtml(clashText(b))}</span></span>` : "";
-const rowClasses = (b) => `${b.palette} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;
+const clashHtml = (b, className) => clashButtonHtml(b.key, b.clash.map(getBandKey), className);
+const rowClasses = (b) => `${b.palette} ${b.clash.length ? "has-clash" : ""} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;
 
 /* ---------- Groupes ---------- */
 
@@ -255,7 +254,7 @@ function heroHtml(b) {
         <article class="nx-hero ${rowClasses(b)}">
             <h3><button type="button" class="nx-hero-name" style="--nx-len:${Math.max(8, b.item.band.length)}" data-nx="open" data-key="${b.key}">${escapeHtml(b.item.band)}</button></h3>
             <p class="nx-meta nx-meta--hero"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</p>
-            <p class="nx-soft">${escapeHtml(b.item.style)}</p>
+            <div class="nx-hero-style"><p class="nx-soft">${escapeHtml(b.item.style)}</p>${clashHtml(b)}</div>
             <div class="nx-hero-actions">
                 ${programmeButton(b)}
                 <button type="button" class="nx-btn" data-nx="open" data-key="${b.key}">Voir la fiche</button>
@@ -269,8 +268,8 @@ function groupRowHtml(b) {
             <button type="button" class="nx-row-main" data-nx="open" data-key="${b.key}">
                 <span class="nx-row-name ${b.item.headliner ? "is-headliner" : ""}">${escapeHtml(b.item.band)}</span>
                 <span class="nx-meta"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</span>
-                ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
             </button>
+            ${clashHtml(b)}
             ${toggleButton(b, "nx-add")}
         </article>`;
 }
@@ -289,10 +288,11 @@ function cardHtml(b) {
     return `
         <article class="nx-card ${rowClasses(b)}">
             <button type="button" class="nx-card-main" data-nx="open" data-key="${key}">
-                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${boltHtml(b)}${getBandFlagHtml(item.country, true)}</span>
+                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${getBandFlagHtml(item.country, true)}</span>
                 <span class="nx-card-name">${escapeHtml(item.band)}</span>
                 <span class="nx-card-style">${tags(b)}<span class="nx-card-genre" title="${escapeHtml(item.style)}">${escapeHtml(item.style)}</span>${b.crew.length ? `<span class="nx-crew nx-soft" title="Dans le programme de : ${escapeHtml(b.crew.join(", "))}">${paveIcon("members")}${b.crew.length}<span class="nx-sr"> de la bande</span></span>` : ""}</span>
             </button>
+            ${clashHtml(b)}
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${oneStampHtml(b)}</div>
             <div class="nx-card-actions">${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}${hideHtml(b, false)}</div>
             ${actionsHtml(b, comments)}
@@ -346,11 +346,12 @@ function tileHtml(b) {
     return `
         <article class="nx-tile ${rowClasses(b)}">
             <button type="button" class="nx-tile-main" data-nx="open" data-key="${b.key}">
-                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${boltHtml(b)}${getBandFlagHtml(b.item.country, true)}</span>
+                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${getBandFlagHtml(b.item.country, true)}</span>
                 <span class="nx-tile-name">${escapeHtml(b.item.band)}</span>
                 <span class="nx-meta">${marks(b)}</span>
                 <span class="nx-tile-stage"><span class="nx-square"></span>${escapeHtml(b.item.stage)}</span>
             </button>
+            ${clashHtml(b)}
             ${toggleButton(b, "nx-tile-add")}
         </article>`;
 }
@@ -447,13 +448,6 @@ function moreHtml() {
 
 /* ---------- Fiche d'un groupe ---------- */
 
-// Clashs : un bouton dans le bandeau, qui ouvre leur liste dans une bulle (openClashes).
-function sheetClashHtml({ clash, key }) {
-    if (!clash.length) return "";
-    const label = `${clash.length} groupe${clash.length > 1 ? "s" : ""} en même temps, voir la liste`;
-    return `<button type="button" class="nx-sheet-clash" data-nx="clashes" data-key="${key}" aria-haspopup="dialog" aria-expanded="false" aria-label="${label}" title="${label}">${BOLT}${clash.length}</button>`;
-}
-
 // La fiche a la même taille pour tous les groupes : chaque élément garde sa place, sur une ligne qui défile s'il est long.
 function sheetHtml(b) {
     const { item, key } = b;
@@ -469,7 +463,7 @@ function sheetHtml(b) {
                         <p class="nx-oneline"><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
                         <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
                     </div>
-                    ${sheetClashHtml(b)}
+                    ${clashHtml(b, "nx-sheet-clash")}
                 </div>
             </header>
             <div class="nx-sheet-body">
@@ -502,7 +496,8 @@ let sheetOpener = null;
 
 export function openSheet(key) {
     // D'une fiche à l'autre, Fermer ramène au groupe ouvert en premier dans la page.
-    if (!view.sheetKey) sheetOpener = key;
+    // Depuis la liste des clashs, il ramène au groupe dont on a touché l'éclair.
+    if (!view.sheetKey) sheetOpener = byId("nx-bubble") ? bubbleOpener.key : key;
     else if (view.sheetKey !== key) byId("nx-sheet").innerHTML = ""; // repart du haut
     closeBubble();
     view.sheetKey = key;
@@ -546,9 +541,9 @@ function renderDays() {
 
 let bubbleOpener = null; // retrouvé par ses données : le bouton est recréé à chaque rendu
 
-const findOpener = () => [...byId("app-next").querySelectorAll(`[data-nx="${bubbleOpener?.nx}"]`)].find((btn) => btn.dataset.key === bubbleOpener.key);
+const findOpener = () => [...byId(bubbleOpener.inSheet ? "nx-sheet" : "nx-main").querySelectorAll(`[data-nx="${bubbleOpener.nx}"]`)].find((btn) => btn.dataset.key === bubbleOpener.key);
 
-function openBubble(btn, { className, label, html, top = 0 }) {
+function openBubble(btn, { className, label, html }) {
     const box = document.createElement("div");
     box.id = "nx-bubble";
     box.className = `nx-bubble ${className}`;
@@ -556,7 +551,10 @@ function openBubble(btn, { className, label, html, top = 0 }) {
     box.setAttribute("aria-label", label);
     box.innerHTML = html;
     byId("app-next").append(box);
-    bubbleOpener = { nx: btn.dataset.nx, key: btn.dataset.key };
+    const inSheet = Boolean(btn.closest("#nx-sheet"));
+    bubbleOpener = { nx: btn.dataset.nx, key: btn.dataset.key, inSheet };
+    // Ni sur l'en-tête, ni sur la ligne des scènes.
+    const top = inSheet ? 0 : (btn.closest(".nx-day-section")?.querySelector(".nx-heads") || document.querySelector(".nx-header")).getBoundingClientRect().bottom;
 
     const anchor = btn.getBoundingClientRect();
     const middle = anchor.left + anchor.width / 2;
@@ -587,15 +585,14 @@ function openStamps(btn) {
     openBubble(btn, {
         className: "nx-bubble--stamps",
         label: "Choisir un tampon",
-        top: btn.closest(".nx-day-section").querySelector(".nx-heads").getBoundingClientRect().bottom,
         html: HEART_COLORS.map((color, i) => `<button type="button" data-nx="stamp-pick" data-key="${key}" data-value="${color}" aria-pressed="${value === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}"><span class="nx-heart--${color}">${icon("heart", 26, true)}</span>${["1", "2", "Plan B"][i]}</button>`).join("")
     });
 }
 
 function openClashes(btn) {
-    const item = getLineup().find((b) => getBandKey(b) === btn.dataset.key);
+    const keys = btn.dataset.clashes.split(" ");
     const ctx = buildContext();
-    const list = describe(item, ctx).clash.map((c) => describe(c, ctx)).sort((a, b) => a.span.s - b.span.s);
+    const list = getLineup().filter((b) => keys.includes(getBandKey(b))).map((c) => describe(c, ctx)).sort((a, b) => a.span.s - b.span.s);
     openBubble(btn, {
         className: "nx-bubble--clashes",
         label: "En même temps",

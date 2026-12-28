@@ -4,7 +4,7 @@ import { getLineup, getDays, getStage, getStageOrder } from "../state/edition.js
 import { state, notifyUiUpdate } from "../state/store.js";
 import { handleKeepOnly } from "../services/userActions.js";
 import { weatherBadgeHtml } from "../services/weather.js";
-import { BOLT, escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
+import { clashButtonHtml, escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { getConcertSpan, currentTime } from "../utils/time.js";
 
 const GAP_MIN = 30; // en dessous, on ne signale pas de trou
@@ -77,9 +77,9 @@ function rowHtml(concert, { me, fans, myDocId }, { extra = "", mark = "", note =
                     <span class="programme-band">${escapeHtml(item.band)}</span>
                     <span class="programme-meta"><span class="stage-dot"></span>${escapeHtml(item.stage)}${notes ? ` • ${escapeHtml(notes)}` : ""}</span>
                     ${crewHtml(fans(key, except))}
-                </span>${mark}
+                </span>
             </button>
-            ${extra}
+            ${mark}${extra}
         </li>
     `;
 }
@@ -126,12 +126,11 @@ function liveHtml(ctx) {
     return `<h2 class="font-metal day-section-title"><span class="day-section-accent"></span>En ce moment</h2>${blocks}`;
 }
 
-// Nouvelle interface : l'éclair seul dans la carte et un bouton court à droite, sans ligne en plus.
+// Nouvelle interface : l'éclair, qui ouvre la liste, et un bouton court en dessous, sans ligne en plus.
 function compactClash({ item, key }, clashes, canKeep) {
     const names = clashes.map(c => c.item.band).join(", ");
-    const label = escapeHtml(`En même temps que ${names}`);
     return {
-        mark: `<span class="programme-bolt" title="${label}">${BOLT}<span class="nx-sr">${label}</span></span>`,
+        mark: clashButtonHtml(key, clashes.map(c => c.key)),
         extra: canKeep
             ? `<button type="button" class="programme-keep-btn" data-keep-band="${key}" data-drop-bands="${clashes.map(c => c.key).join(" ")}" aria-label="${escapeHtml(`Garder ${item.band} et retirer ${names}`)}"><span>Garder</span></button>`
             : ""
