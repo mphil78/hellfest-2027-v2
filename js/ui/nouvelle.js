@@ -507,6 +507,35 @@ function renderDays() {
     });
 }
 
+/* Plusieurs jours affichés : un trait marque, dans la ligne des jours, celui qui est sous l'en-tête. */
+
+function markReadingDay() {
+    const sections = [...byId("nx-main").querySelectorAll("section[data-day]")];
+    let day = null;
+    if (sections.length > 1) {
+        const top = document.querySelector(".nx-header").getBoundingClientRect().bottom + 1;
+        const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const reading = atEnd ? sections.at(-1) : sections.filter((s) => s.getBoundingClientRect().top <= top).at(-1);
+        day = (reading || sections[0]).dataset.day;
+    }
+    [...byId("nx-days").children].forEach((btn) => {
+        if (btn.dataset.value === day) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+    });
+}
+
+function initReadingDay() {
+    let frame = 0;
+    const update = () => {
+        frame ||= requestAnimationFrame(() => {
+            frame = 0;
+            if (isNouvelle()) markReadingDay();
+        });
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+}
+
 function renderHeader() {
     const cfg = getEditionConfig();
     const logo = byId("nx-logo-img");
@@ -813,6 +842,7 @@ export function renderNouvelle() {
         renderSheet(ctx);
     });
     scrollToNowOnce();
+    markReadingDay();
 }
 
 /* ---------- Actions ---------- */
@@ -970,6 +1000,7 @@ function initDayPress() {
 export function initNouvelle() {
     initWindows();
     initDayPress();
+    initReadingDay();
     initHeadsSync();
     initJumpFollow();
     byId("app-next")?.addEventListener("click", (e) => {

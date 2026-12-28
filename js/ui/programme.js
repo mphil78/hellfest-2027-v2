@@ -169,7 +169,7 @@ function dayHtml(dayName, concerts, ctx) {
     }).join("");
 
     return `
-        <section class="programme-day">
+        <section class="programme-day" data-day="${escapeHtml(dayName)}">
             <div class="day-section-header">
                 <h2 class="font-metal day-section-title"><span class="day-section-accent"></span>${escapeHtml(dayName)}</h2>
                 ${weatherBadgeHtml(dayName)}
