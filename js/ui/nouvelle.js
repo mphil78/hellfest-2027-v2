@@ -482,6 +482,23 @@ export function closeSheet() {
 
 /* ---------- Affichage ---------- */
 
+// Les boutons sont gardés d'un rendu à l'autre : un appui long peut être en cours dessus.
+function renderDays() {
+    const box = byId("nx-days");
+    const days = getDays();
+    if ([...box.children].map((btn) => btn.dataset.value).join("|") !== days.join("|")) {
+        box.innerHTML = days.map((day) => {
+            const [name, number] = day.split(" ");
+            return `<button type="button" data-nx="day" data-value="${escapeHtml(day)}" aria-label="${escapeHtml(day)}" class="nx-day">${escapeHtml(`${name.slice(0, 3)} ${number || ""}`)}</button>`;
+        }).join("");
+    }
+    [...box.children].forEach((btn) => {
+        const on = state.selectedDays.has(btn.dataset.value);
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", String(on));
+    });
+}
+
 function renderHeader() {
     const cfg = getEditionConfig();
     const logo = byId("nx-logo-img");
@@ -505,11 +522,7 @@ function renderHeader() {
     byId("nx-search-row").classList.toggle("hidden", !searching);
     byId("nx-search-btn").setAttribute("aria-expanded", String(searching));
 
-    byId("nx-days").innerHTML = getDays().map((day) => {
-        const [name, number] = day.split(" ");
-        const on = state.selectedDays.has(day);
-        return `<button type="button" data-nx="day" data-value="${escapeHtml(day)}" aria-pressed="${on}" aria-label="${escapeHtml(day)}" class="nx-day ${on ? "is-on" : ""}">${escapeHtml(`${name.slice(0, 3)} ${number || ""}`)}</button>`;
-    }).join("");
+    renderDays();
     document.querySelectorAll(".nx-tab").forEach((btn) => {
         const on = btn.dataset.value === view.tab;
         btn.classList.toggle("is-on", on);
@@ -660,6 +673,13 @@ export function renderNouvelle() {
 
 /* ---------- Actions ---------- */
 
+function changeDays(change) {
+    change(state.selectedDays);
+    view.autoDay = null;
+    if (view.tab === "plus") view.tab = "groupes";
+    keepVisibleDay(notifyUiUpdate);
+}
+
 const ACTIONS = {
     ...FILTER_ACTIONS,
     festival: openFestivalModal,
@@ -709,13 +729,8 @@ const ACTIONS = {
         renderNouvelle();
         if (!open) byId("nx-search-input").focus();
     },
-    // Plusieurs jours possibles, comme dans le volet des filtres ; aucun = tous les jours.
-    day: ({ value }) => {
-        toggleInSet(state.selectedDays, value);
-        view.autoDay = null;
-        if (view.tab === "plus") view.tab = "groupes";
-        keepVisibleDay(notifyUiUpdate);
-    },
+    // Souris et clavier : chaque clic ajoute ou enlève un jour ; aucun = tous les jours. Au doigt : initDayPress.
+    day: ({ value }) => changeDays((days) => toggleInSet(days, value)),
     "all-days": () => {
         state.selectedDays.clear();
         notifyUiUpdate();
@@ -741,8 +756,71 @@ const ACTIONS = {
     }
 };
 
+const LONG_PRESS_MS = 450;
+const LONG_PRESS_MOVE = 10;
+
+// Jours au doigt : un appui court choisit ce jour seul, un appui long l'ajoute ou l'enlève (il en reste toujours un).
+function initDayPress() {
+    const box = byId("nx-days");
+    if (!box) return;
+    let press = null;
+
+    const stopWaiting = () => {
+        clearTimeout(press?.timer);
+        if (press) press.timer = null;
+    };
+    const longPress = () => {
+        stopWaiting();
+        press.done = true;
+        navigator.vibrate?.(15);
+        const { day } = press;
+        if (state.selectedDays.size === 1 && state.selectedDays.has(day)) return;
+        changeDays((days) => toggleInSet(days, day));
+    };
+
+    document.addEventListener("pointerdown", (e) => {
+        if (!e.isPrimary) {
+            stopWaiting(); // deuxième doigt
+            return;
+        }
+        stopWaiting();
+        const btn = e.target.closest?.("#nx-days .nx-day");
+        press = btn && e.pointerType !== "mouse" ? { id: e.pointerId, day: btn.dataset.value, x: e.clientX, y: e.clientY, done: false } : null;
+        if (press) press.timer = setTimeout(longPress, LONG_PRESS_MS);
+    });
+    document.addEventListener("pointermove", (e) => {
+        if (press?.timer && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > LONG_PRESS_MOVE) stopWaiting();
+    });
+    document.addEventListener("pointerup", (e) => {
+        if (e.pointerId !== press?.id) return;
+        stopWaiting();
+        const ended = press;
+        setTimeout(() => { if (press === ended) press = null; }, 500); // le clic, s'il y en a un, arrive avant
+    });
+    document.addEventListener("pointercancel", (e) => {
+        if (e.pointerId !== press?.id) return;
+        stopWaiting();
+        press = null;
+    });
+    // Le menu du système peut arriver avant notre délai : c'est déjà un appui long.
+    box.addEventListener("contextmenu", (e) => {
+        if (!press) return;
+        e.preventDefault();
+        if (press.timer) longPress();
+    });
+    // Un clic sans doigt posé (clavier, lecteur d'écran) garde le comportement de la souris.
+    box.addEventListener("click", (e) => {
+        if (!press || e.detail === 0) return;
+        e.stopPropagation();
+        const { day, done } = press;
+        press = null;
+        if (!done) changeDays((days) => { days.clear(); days.add(day); });
+    });
+}
+
 export function initNouvelle() {
     initWindows();
+    initDayPress();
     byId("app-next")?.addEventListener("click", (e) => {
         if (e.target.id === "nx-sheet") {
             closeSheet();

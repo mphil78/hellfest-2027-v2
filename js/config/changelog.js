@@ -2,6 +2,15 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 18,
+        date: "28 décembre 2026",
+        title: "Choisir les jours au doigt",
+        items: [
+            "Nouvelle interface, sur téléphone : touche un jour en haut de l'écran pour ne voir que lui.",
+            "Garde le doigt appuyé sur un autre jour pour l'ajouter. Même geste pour l'enlever."
+        ]
+    },
+    {
         id: 17,
         date: "28 décembre 2026",
         title: "Des cartes d'horaires plus compactes",
