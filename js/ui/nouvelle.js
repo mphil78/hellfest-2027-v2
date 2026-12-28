@@ -80,9 +80,14 @@ const ICONS = {
     sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19",
     moon: "M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z",
     star: "M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.4l-6 3.4 1.3-6.7-5-4.6 6.8-.8z",
+    eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z",
+    eyeOff: "M3 3l18 18M10 5.2A10 10 0 0112 5c6 0 10 7 10 7a17 17 0 01-3 3.7M6.5 6.7A17 17 0 002 12s4 7 10 7a10 10 0 005-1.4",
+    comment: "M4 5h16v11H10l-5 4v-4H4z",
     heart: "M12 20S3.5 14.5 3.5 8.8A4.5 4.5 0 0112 6.8a4.5 4.5 0 018.5 2C20.5 14.5 12 20 12 20z"
 };
 const icon = (name, size = 22, filled = false) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${filled ? 1.5 : 2.8}" aria-hidden="true"><path d="${ICONS[name]}"></path></svg>`;
+
+const paveIcon = (name) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"></path></svg>`;
 
 export const isNouvelle = () => state.uiMode === "nouvelle";
 
@@ -175,10 +180,15 @@ function toggleButton(b, className) {
     return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${b.inRo ? "Retirer" : "Ajouter"} ${name}">${icon(b.inRo ? "check" : "plus", 20)}</button>`;
 }
 
-// Bouton plein sur la fiche, simple ligne à cocher sur une carte.
-function programmeButton(b, className) {
+function programmeButton(b) {
     if (!b.canToggle) return "";
-    return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}"><span class="nx-line-label">${b.inRo ? "Dans mon programme" : "Ajouter à mon programme"}</span>${b.inRo ? TICK : className === "nx-line" ? icon("plus", 20) : ""}</button>`;
+    return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}"><span>${b.inRo ? "Dans mon programme" : "Ajouter à mon programme"}</span>${b.inRo ? TICK : ""}</button>`;
+}
+
+// Vu, avis, masquer : trois pavés, sur la fiche comme sur les cartes.
+function actionsHtml(b, commentCount) {
+    const pave = (action, iconName, label, on) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""}>${paveIcon(iconName)}<span>${label}</span></button>`;
+    return `<div class="nx-paves">${pave("seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${pave("comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false)}${pave("hide", b.hidden ? "eye" : "eyeOff", b.hidden ? "Restaurer" : "Masquer", b.hidden)}</div>`;
 }
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
@@ -221,7 +231,7 @@ function heroHtml(b) {
             <p class="nx-meta nx-meta--hero"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</p>
             <p class="nx-soft">${escapeHtml(b.item.style)}</p>
             <div class="nx-hero-actions">
-                ${programmeButton(b, "nx-main-btn")}
+                ${programmeButton(b)}
                 <button type="button" class="nx-btn" data-nx="open" data-key="${b.key}">Voir la fiche</button>
             </div>
         </article>`;
@@ -259,12 +269,8 @@ function cardHtml(b) {
                 ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
             </button>
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
-            ${programmeButton(b, "nx-line")}
-            <div class="nx-links">
-                <button type="button" class="${b.seen ? "is-on" : ""}" data-nx="seen" data-key="${key}" aria-pressed="${b.seen}">Vu${b.seen ? TICK : ""}</button>
-                <button type="button" data-nx="comment" data-key="${key}">Avis${comments ? ` (${comments})` : ""}</button>
-                <button type="button" data-nx="hide" data-key="${key}">${b.hidden ? "Restaurer" : "Masquer"}</button>
-            </div>
+            ${programmeButton(b)}
+            ${actionsHtml(b, comments)}
             <div class="nx-links">${listenLinksHtml(item, true)}</div>
         </article>`;
 }
@@ -398,13 +404,9 @@ function sheetHtml(b) {
                 <p class="nx-sheet-style">${getBandFlagHtml(item.country)}<span>${escapeHtml(item.style)}${item.song ? `<br><span class="nx-soft">♪ ${escapeHtml(item.song)}</span>` : ""}</span></p>
                 ${b.clash.length ? `<p class="nx-sheet-clash">${escapeHtml(`En même temps que ${b.clash.join(", ")}`)}</p>` : ""}
                 <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
-                ${programmeButton(b, "nx-main-btn")}
+                ${programmeButton(b)}
                 <p>${b.crew.length ? `Dans le programme de : <strong>${escapeHtml(b.crew.join(", "))}</strong>` : "Dans le programme de personne pour le moment."}</p>
-                <div>
-                    <button type="button" class="nx-line ${b.seen ? "is-on" : ""}" data-nx="seen" data-key="${key}" aria-pressed="${b.seen}"><span class="nx-line-label">Je l'ai vu en live</span>${TICK}</button>
-                    <button type="button" class="nx-line" data-nx="comment" data-key="${key}"><span class="nx-line-label">${mine ? "Modifier mon avis" : "Donner mon avis"}</span>${comments ? `<span class="nx-line-count">${comments}</span>` : ""}${CHEVRON}</button>
-                    <button type="button" class="nx-line" data-nx="hide" data-key="${key}"><span class="nx-line-label">${b.hidden ? "Restaurer ce groupe" : "Masquer ce groupe"}</span></button>
-                </div>
+                ${actionsHtml(b, comments)}
                 ${mine ? `<p class="nx-soft">« ${escapeHtml(mine)} »</p>` : ""}
                 <div class="nx-links">${listenLinksHtml(item)}</div>
             </div>
