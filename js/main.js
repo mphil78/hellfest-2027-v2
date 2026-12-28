@@ -41,7 +41,7 @@ import {
     renderPrintOutput,
     initPrintEvents
 } from "./ui/print.js";
-import { isNouvelle, renderNouvelle, initNouvelle, isSheetOpen, closeSheet } from "./ui/nouvelle.js";
+import { applyUiMode, isNouvelle, renderNouvelle, initNouvelle, isSheetOpen, closeSheet } from "./ui/nouvelle.js";
 import { renderGate, initGateEvents } from "./ui/gate.js";
 import { isNewsModalOpen, showUnreadNews, hideNewsModal, dismissNewsModal, initNewsEvents } from "./ui/news.js";
 import { isAdminModalOpen, closeAdminModal, initAdminEvents } from "./ui/admin.js";
@@ -86,6 +86,7 @@ function updateUI() {
 
 async function bootstrapApp() {
     const initialEditionId = resolveInitialEditionId();
+    applyUiMode(); // avant l'écran d'attente, qui suit aussi l'interface choisie
     mountAppLayout();
     initSplash();
 
@@ -114,12 +115,12 @@ async function bootstrapApp() {
             closeAccountModal();
         } else if (isCommentModalOpen()) {
             closeCommentModal();
+        } else if (isSheetOpen()) {
+            closeSheet();
         } else if (isPrintModalOpen()) {
             closePrintModal();
         } else if (isTileZoomModalOpen()) {
             closeTileZoomModal();
-        } else if (isSheetOpen()) {
-            closeSheet();
         }
     });
 

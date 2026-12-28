@@ -9,6 +9,9 @@ export const STORAGE_KEYS = {
     viewMode: `${STORAGE_PREFIX}:view-mode`,
     uiMode: `${STORAGE_PREFIX}:ui-mode`, // "actuelle" ou "nouvelle" (en test)
     nextLight: `${STORAGE_PREFIX}:next-light`,
+    nextTab: `${STORAGE_PREFIX}:next-tab`,
+    nextGroupes: `${STORAGE_PREFIX}:next-groupes`,
+    nextHoraires: `${STORAGE_PREFIX}:next-horaires`,
     edition: `${STORAGE_PREFIX}:edition`,
     defaultEdition: `${STORAGE_PREFIX}:default-edition`,
     usersCache: (editionId) => `${STORAGE_PREFIX}:${editionId}:users-cache`

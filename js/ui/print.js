@@ -10,6 +10,7 @@ import {
 import { state, printState } from "../state/store.js";
 import { filterLineupBands } from "./filters.js";
 import { openTileZoomModal } from "./lineupView.js";
+import { isNouvelle, openSheet } from "./nouvelle.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts } from "../utils/time.js";
 
@@ -590,7 +591,8 @@ export function initPrintEvents() {
         printPreviewAreaEl.addEventListener("click", (e) => {
             const tile = e.target.closest("[data-band-key]");
             if (tile) {
-                openTileZoomModal(tile.getAttribute("data-band-key"));
+                const openBand = isNouvelle() ? openSheet : openTileZoomModal;
+                openBand(tile.getAttribute("data-band-key"));
             }
         });
     }

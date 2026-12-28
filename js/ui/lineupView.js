@@ -58,11 +58,10 @@ export function openTileZoomModal(bKey) {
     tileZoomModalEl.classList.remove("hidden");
 }
 
-// Nouvelle interface : la vue actuelle est vidée (pas d'identifiants en double) ; seul le zoom de l'aperçu PDF reste à jour.
+// Nouvelle interface : la vue actuelle est vidée (pas d'identifiants en double).
 export function clearLineup() {
     const lineupContainerEl = document.getElementById("lineup-container");
     if (lineupContainerEl) lineupContainerEl.innerHTML = "";
-    if (zoomedBandKey) renderTileZoomModal();
 }
 
 export function closeTileZoomModal() {

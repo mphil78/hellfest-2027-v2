@@ -182,7 +182,7 @@ function whoHtml({ members, who, colors, myDocId }) {
 
 function emptyMessage(who) {
     if (state.selectedDays.size) return "Aucun concert pour ces jours.";
-    if (who === "me") return "Ton programme est vide : ajoute des groupes avec « + RO ».";
+    if (who === "me") return `Ton programme est vide : ajoute des groupes avec ${state.uiMode === "nouvelle" ? "le bouton +" : "« + RO »"}.`;
     return "Aucun concert à afficher.";
 }
 
