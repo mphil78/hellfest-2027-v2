@@ -20,7 +20,7 @@ function showRoute(metaEl, text, route = null) {
     }
     const detail = route
         ? `<strong>${formatRouteDuration(route.durationMin).replace("h", " h ")}</strong><span>${route.distanceKm} km depuis chez toi</span>`
-        : `<span class="${text === getEditionConfig()?.location?.address ? "nx-address" : ""}">${escapeHtml(text)}</span>`;
+        : `<span class="${text === getEditionConfig()?.location?.address ? "nx-oneline" : ""}">${escapeHtml(text)}</span>`;
     metaEl.innerHTML = `
         <div class="section-micro-label">Trajet</div>
         <div class="nx-route">

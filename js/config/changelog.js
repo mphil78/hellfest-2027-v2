@@ -11,6 +11,7 @@ export const CHANGELOG = [
             "Sur ces cartes, un seul cœur suit les étoiles : touche-le pour choisir 1, 2 ou plan B. Retouche la couleur choisie pour l'enlever.",
             "Horaires, Timeline : les noms des scènes restent affichés sous les jours quand tu descends. La page défile d'un geste d'un jour au suivant.",
             "Fenêtre Festival et profil : les adresses tiennent sur une ligne, à faire glisser si elles sont longues.",
+            "La fiche d'un groupe a toujours la même taille. L'éclair avec un chiffre ouvre la liste des groupes en même temps, et le bouton « Avis » est plein quand tu en as écrit un.",
             "Retouche un jour choisi pour l'enlever. Sans aucun jour choisi, tous s'affichent, et un trait blanc sous les jours indique celui que tu regardes."
         ]
     },

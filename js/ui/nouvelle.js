@@ -202,8 +202,9 @@ const hideLabel = (b) => b.hidden ? "Restaurer" : "Masquer";
 const paveHtml = (b, action, iconName, label, on, text = true) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}${text ? `<span>${label}</span>` : ""}</button>`;
 const hideHtml = (b, text) => paveHtml(b, "hide", b.hidden ? "eye" : "eyeOff", hideLabel(b), b.hidden, text);
 
-function actionsHtml(b, commentCount) {
-    return `<div class="nx-paves">${paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${paveHtml(b, "comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false)}${hideHtml(b)}</div>`;
+// mine : mon avis est écrit, le pavé est plein (sur la fiche).
+function actionsHtml(b, commentCount, mine = false) {
+    return `<div class="nx-paves">${paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${paveHtml(b, "comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, mine)}${hideHtml(b)}</div>`;
 }
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
@@ -299,18 +300,19 @@ function cardHtml(b) {
         </article>`;
 }
 
-// Le nom a une place fixe sur la carte : un peu trop long, il rapetisse ; beaucoup trop, il passe sur deux lignes.
+// Le nom a une place fixe sur la carte et sur la fiche : un peu trop long, il rapetisse ; beaucoup trop, il passe sur deux lignes.
 const NAME_MIN_RATIO = 0.8;
+const SHEET_NAME_MIN_RATIO = 0.6;
 
 function fitCardNames() {
-    const names = [...byId("nx-main").querySelectorAll(".nx-card-name")];
+    const names = [...byId("app-next").querySelectorAll(".nx-card-name, #nx-sheet-title")];
     names.forEach((el) => {
         el.classList.remove("is-long");
         el.style.fontSize = "";
     });
     const ratios = names.map((el) => el.clientWidth / el.scrollWidth); // toutes les mesures avant les écritures
     names.forEach((el, i) => {
-        if (ratios[i] < NAME_MIN_RATIO) el.classList.add("is-long");
+        if (ratios[i] < (el.id ? SHEET_NAME_MIN_RATIO : NAME_MIN_RATIO)) el.classList.add("is-long");
         else if (ratios[i] < 1) el.style.fontSize = `calc(var(--nx-name) * ${(ratios[i] * 0.99).toFixed(3)})`;
     });
 }
@@ -445,20 +447,18 @@ function moreHtml() {
 
 /* ---------- Fiche d'un groupe ---------- */
 
-// Dans le bandeau, à droite de l'horaire : chaque nom ouvre la fiche du groupe.
-function sheetClashHtml({ clash }) {
+// Clashs : un bouton dans le bandeau, qui ouvre leur liste dans une bulle (openClashes).
+function sheetClashHtml({ clash, key }) {
     if (!clash.length) return "";
-    return `<div class="nx-sheet-clash" data-count="${Math.min(clash.length, 3)}">${clash.map((c, i) => {
-        const [first, ...rest] = escapeHtml(c.band).split(" ");
-        const name = i ? escapeHtml(c.band) : `<span class="nx-bolted">${BOLT}${first}</span> ${rest.join(" ")}`;
-        return `<button type="button" data-nx="open" data-key="${getBandKey(c)}" aria-label="${escapeHtml(`En même temps que ${c.band}, ouvrir sa fiche`)}"><span>${name.trim()}</span></button>`;
-    }).join("")}</div>`;
+    const label = `${clash.length} groupe${clash.length > 1 ? "s" : ""} en même temps, voir la liste`;
+    return `<button type="button" class="nx-sheet-clash" data-nx="clashes" data-key="${key}" aria-haspopup="dialog" aria-expanded="false" aria-label="${label}" title="${label}">${BOLT}${clash.length}</button>`;
 }
 
+// La fiche a la même taille pour tous les groupes : chaque élément garde sa place, sur une ligne qui défile s'il est long.
 function sheetHtml(b) {
     const { item, key } = b;
     const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
-    const mine = (myRecord()?.comments?.[key] || "").trim();
+    const mine = Boolean((myRecord()?.comments?.[key] || "").trim());
     return `
         <section class="nx-sheet ${b.palette}" role="dialog" aria-modal="true" aria-labelledby="nx-sheet-title">
             <header class="nx-sheet-head">
@@ -466,19 +466,18 @@ function sheetHtml(b) {
                 <button type="button" class="nx-icon-btn" data-nx="close-sheet" aria-label="Fermer">${icon("close", 24)}</button>
                 <div class="nx-sheet-info">
                     <div>
-                        <p><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
+                        <p class="nx-oneline"><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
                         <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
                     </div>
                     ${sheetClashHtml(b)}
                 </div>
             </header>
             <div class="nx-sheet-body">
-                <p class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<span>${escapeHtml(item.style)}${item.song ? `<br><span class="nx-soft">♪ ${escapeHtml(item.song)}</span>` : ""}</span></p>
+                <div class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<div><p class="nx-oneline">${escapeHtml(item.style)}</p>${item.song ? `<p class="nx-oneline nx-soft">♪ ${escapeHtml(item.song)}</p>` : ""}</div></div>
                 <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
-                ${programmeButton(b)}
-                <p>${b.crew.length ? `Dans le programme de : <strong>${escapeHtml(b.crew.join(", "))}</strong>` : "Dans le programme de personne pour le moment."}</p>
-                ${actionsHtml(b, comments)}
-                ${mine ? `<p class="nx-soft">« ${escapeHtml(mine)} »</p>` : ""}
+                ${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}
+                <p class="nx-oneline">${b.crew.length ? `Dans le programme de : <strong>${escapeHtml(b.crew.join(", "))}</strong>` : "Dans le programme de personne pour le moment."}</p>
+                ${actionsHtml(b, comments, mine)}
                 <div class="nx-links">${listenLinksHtml(item)}</div>
             </div>
         </section>`;
@@ -505,15 +504,18 @@ export function openSheet(key) {
     // D'une fiche à l'autre, Fermer ramène au groupe ouvert en premier dans la page.
     if (!view.sheetKey) sheetOpener = key;
     else if (view.sheetKey !== key) byId("nx-sheet").innerHTML = ""; // repart du haut
+    closeBubble();
     view.sheetKey = key;
-    renderSheet(buildContext());
     byId("nx-sheet").classList.remove("hidden");
+    renderSheet(buildContext());
+    fitCardNames();
     document.body.classList.add("body-lock");
     byId("nx-sheet").querySelector('[data-nx="close-sheet"]').focus({ preventScroll: true });
 }
 
 export function closeSheet() {
     if (!view.sheetKey) return;
+    closeBubble();
     view.sheetKey = null;
     byId("nx-sheet").classList.add("hidden");
     byId("nx-sheet").innerHTML = "";
@@ -540,62 +542,90 @@ function renderDays() {
     });
 }
 
-/* Carte étroite : bulle des trois tampons, au-dessus du cœur touché (dessous s'il n'y a pas la place). */
+/* Bulle ouverte par un bouton (tampons d'une carte étroite, clashs d'une fiche) : au-dessus de lui, ou dessous s'il y a plus de place. */
 
-const stampButton = (key) => [...byId("nx-main").querySelectorAll(".nx-stamp-one")].find((btn) => btn.dataset.key === key);
+let bubbleOpener = null; // retrouvé par ses données : le bouton est recréé à chaque rendu
 
-function openStamps(btn) {
-    const { key, value } = btn.dataset;
+const findOpener = () => [...byId("app-next").querySelectorAll(`[data-nx="${bubbleOpener?.nx}"]`)].find((btn) => btn.dataset.key === bubbleOpener.key);
+
+function openBubble(btn, { className, label, html, top = 0 }) {
     const box = document.createElement("div");
-    box.id = "nx-stamps";
-    box.className = "nx-stamps";
-    box.dataset.key = key;
+    box.id = "nx-bubble";
+    box.className = `nx-bubble ${className}`;
     box.setAttribute("role", "dialog");
-    box.setAttribute("aria-label", "Choisir un tampon");
-    box.innerHTML = HEART_COLORS.map((color, i) => `<button type="button" data-nx="stamp-pick" data-key="${key}" data-value="${color}" aria-pressed="${value === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}"><span class="nx-heart--${color}">${icon("heart", 26, true)}</span>${["1", "2", "Plan B"][i]}</button>`).join("");
+    box.setAttribute("aria-label", label);
+    box.innerHTML = html;
     byId("app-next").append(box);
+    bubbleOpener = { nx: btn.dataset.nx, key: btn.dataset.key };
 
-    const heart = btn.getBoundingClientRect();
-    const middle = heart.left + heart.width / 2;
-    const left = Math.max(8, Math.min(middle - box.offsetWidth / 2, window.innerWidth - box.offsetWidth - 8));
-    const free = btn.closest(".nx-day-section").querySelector(".nx-heads").getBoundingClientRect().bottom;
-    const above = heart.top - box.offsetHeight >= Math.max(free, 0);
+    const anchor = btn.getBoundingClientRect();
+    const middle = anchor.left + anchor.width / 2;
+    const spaceAbove = anchor.top - Math.max(top, 0) - 8;
+    const spaceBelow = window.innerHeight - anchor.bottom - 8;
+    const above = box.offsetHeight <= spaceAbove + 8 || spaceAbove >= spaceBelow;
     box.classList.toggle("is-below", !above);
+    box.style.setProperty("--nx-room", `${above ? spaceAbove : spaceBelow}px`);
+    const left = Math.max(8, Math.min(middle - box.offsetWidth / 2, window.innerWidth - box.offsetWidth - 8));
     box.style.left = `${left}px`;
-    box.style.top = `${above ? heart.top - box.offsetHeight : heart.bottom}px`;
+    box.style.top = `${above ? anchor.top - box.offsetHeight : anchor.bottom}px`;
     box.style.setProperty("--nx-arrow", `${middle - left}px`);
     btn.setAttribute("aria-expanded", "true");
-    (box.querySelector('[aria-pressed="true"]') || box.firstElementChild).focus({ preventScroll: true });
+    (box.querySelector('[aria-pressed="true"]') || box.querySelector("button")).focus({ preventScroll: true });
 }
 
-function closeStamps(refocus = false) {
-    const box = byId("nx-stamps");
+function closeBubble(refocus = false) {
+    const box = byId("nx-bubble");
     if (!box) return;
     box.remove();
-    const btn = stampButton(box.dataset.key);
+    const btn = findOpener();
     btn?.setAttribute("aria-expanded", "false");
     if (refocus) btn?.focus({ preventScroll: true });
 }
 
-function initStamps() {
+function openStamps(btn) {
+    const { key, value } = btn.dataset;
+    openBubble(btn, {
+        className: "nx-bubble--stamps",
+        label: "Choisir un tampon",
+        top: btn.closest(".nx-day-section").querySelector(".nx-heads").getBoundingClientRect().bottom,
+        html: HEART_COLORS.map((color, i) => `<button type="button" data-nx="stamp-pick" data-key="${key}" data-value="${color}" aria-pressed="${value === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}"><span class="nx-heart--${color}">${icon("heart", 26, true)}</span>${["1", "2", "Plan B"][i]}</button>`).join("")
+    });
+}
+
+function openClashes(btn) {
+    const item = getLineup().find((b) => getBandKey(b) === btn.dataset.key);
+    const ctx = buildContext();
+    const list = describe(item, ctx).clash.map((c) => describe(c, ctx)).sort((a, b) => a.span.s - b.span.s);
+    openBubble(btn, {
+        className: "nx-bubble--clashes",
+        label: "En même temps",
+        html: `<strong>En même temps</strong><div>${list.map((c) => `<button type="button" class="${c.palette}" data-nx="open" data-key="${c.key}"><span class="nx-square"></span><span><strong>${escapeHtml(c.item.band)}</strong><span>${c.time}, ${escapeHtml(c.item.stage)}</span></span></button>`).join("")}</div>`
+    });
+}
+
+function initBubble() {
     // Un appui à côté ferme la bulle et ne fait rien d'autre.
     document.addEventListener("click", (e) => {
-        const box = byId("nx-stamps");
+        const box = byId("nx-bubble");
         if (!box || box.contains(e.target)) return;
+        const closing = e.target.closest?.('[data-nx="close-sheet"]'); // la croix ferme la fiche avec sa bulle
+        closeBubble(!closing);
+        if (closing) return;
         e.preventDefault();
         e.stopPropagation();
-        closeStamps(true);
     }, true);
     document.addEventListener("keydown", (e) => {
-        if (e.key !== "Escape" || !byId("nx-stamps")) return;
+        if (e.key !== "Escape" || !byId("nx-bubble")) return;
         e.stopPropagation();
-        closeStamps(true);
+        closeBubble(true);
     }, true);
-    window.addEventListener("scroll", () => closeStamps(), { capture: true, passive: true });
-    window.addEventListener("resize", () => closeStamps());
+    window.addEventListener("scroll", (e) => {
+        if (!byId("nx-bubble")?.contains(e.target)) closeBubble();
+    }, { capture: true, passive: true });
+    window.addEventListener("resize", () => closeBubble());
     byId("app-next").addEventListener("focusout", (e) => {
-        const box = byId("nx-stamps");
-        if (box?.contains(e.target) && e.relatedTarget && !box.contains(e.relatedTarget)) closeStamps();
+        const box = byId("nx-bubble");
+        if (box?.contains(e.target) && e.relatedTarget && !box.contains(e.relatedTarget)) closeBubble();
     });
 }
 
@@ -970,8 +1000,9 @@ const ACTIONS = {
     stamps: (_, btn) => openStamps(btn),
     "stamp-pick": ({ key, value }) => {
         handleToggleHeart(key, value); // la couleur déjà choisie s'enlève
-        closeStamps(true);
+        closeBubble(true);
     },
+    clashes: (_, btn) => openClashes(btn),
     seen: ({ key }) => handleToggleSeen(key),
     hide: ({ key }) => {
         closeSheet();
@@ -1102,7 +1133,7 @@ export function initNouvelle() {
     initDayPress();
     initReadingDay();
     initCardNames();
-    initStamps();
+    initBubble();
     initHeadsSync();
     initJumpFollow();
     byId("app-next")?.addEventListener("click", (e) => {
