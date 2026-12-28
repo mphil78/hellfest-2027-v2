@@ -226,6 +226,9 @@ function marks(b, withRating = true) {
     ].join("");
 }
 
+// Éclair des clashs : bandeau de la fiche et petites cartes.
+const BOLT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1L4 14h6l-1 9 11-14h-7z"></path></svg>`;
+
 const clashText = (b) => b.clash.length ? `Clash : ${b.clash.map((c) => c.band).join(", ")}` : "";
 const rowClasses = (b) => `${b.palette} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;
 
@@ -305,10 +308,9 @@ function tileHtml(b) {
     return `
         <article class="nx-tile ${rowClasses(b)}">
             <button type="button" class="nx-tile-main" data-nx="open" data-key="${b.key}">
-                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${getBandFlagHtml(b.item.country, true)}</span>
+                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${b.clash.length ? `<span class="nx-clash" title="${escapeHtml(clashText(b))}">${BOLT}<span class="nx-sr">${escapeHtml(clashText(b))}</span></span>` : ""}${getBandFlagHtml(b.item.country, true)}</span>
                 <span class="nx-tile-name">${escapeHtml(b.item.band)}</span>
                 <span class="nx-meta">${marks(b)}</span>
-                ${b.clash.length ? `<span class="nx-clash">${escapeHtml(clashText(b))}</span>` : ""}
                 <span class="nx-tile-stage"><span class="nx-square"></span>${escapeHtml(b.item.stage)}</span>
             </button>
             ${toggleButton(b, "nx-tile-add")}
@@ -405,10 +407,9 @@ function moreHtml() {
 // Dans le bandeau, à droite de l'horaire : chaque nom ouvre la fiche du groupe.
 function sheetClashHtml({ clash }) {
     if (!clash.length) return "";
-    const bolt = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1L4 14h6l-1 9 11-14h-7z"></path></svg>`;
     return `<div class="nx-sheet-clash" data-count="${Math.min(clash.length, 3)}">${clash.map((c, i) => {
         const [first, ...rest] = escapeHtml(c.band).split(" ");
-        const name = i ? escapeHtml(c.band) : `<span class="nx-bolted">${bolt}${first}</span> ${rest.join(" ")}`;
+        const name = i ? escapeHtml(c.band) : `<span class="nx-bolted">${BOLT}${first}</span> ${rest.join(" ")}`;
         return `<button type="button" data-nx="open" data-key="${getBandKey(c)}" aria-label="${escapeHtml(`En même temps que ${c.band}, ouvrir sa fiche`)}"><span>${name.trim()}</span></button>`;
     }).join("")}</div>`;
 }

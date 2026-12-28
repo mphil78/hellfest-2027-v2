@@ -144,8 +144,9 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-tile-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 10px 12px 12px; text-align: left; }
 .nx-tile-time { font-size: 14px; font-weight: 600; }
 /* Le drapeau tient dans la hauteur de l'horaire, même carré. */
-.nx-tile-top { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.nx-tile-top .nx-tile-time { white-space: nowrap; }
+.nx-tile-top { align-self: stretch; display: flex; align-items: center; gap: 3px; margin-right: -3px; }
+.nx-tile-top .nx-tile-time { margin-right: auto; white-space: nowrap; }
+.nx-tile-top .nx-clash { flex: none; position: relative; display: grid; }
 .nx-tile .band-flag-img { flex: none; width: auto; max-width: 24px; max-height: 16px; }
 .nx-tile .band-flag-globe { flex: none; justify-content: flex-end; width: 24px; font-size: 17px; line-height: 16px; }
 .nx-tile.is-mine .band-flag-img { border-color: #17120f; }

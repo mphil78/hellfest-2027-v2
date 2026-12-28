@@ -2,6 +2,14 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 17,
+        date: "28 décembre 2026",
+        title: "Des cartes d'horaires plus compactes",
+        items: [
+            "Nouvelle interface, onglet Horaires : un clash est signalé par un simple éclair à côté du drapeau. Touche la carte pour voir les noms des groupes."
+        ]
+    },
+    {
         id: 16,
         date: "28 décembre 2026",
         title: "Les drapeaux dans les horaires",
