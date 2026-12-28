@@ -132,6 +132,36 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-card-name { font-family: 'Anton', 'Inter', sans-serif; font-size: 25px; line-height: 1.17; text-transform: uppercase; overflow-wrap: anywhere; }
 .nx-card-style { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--nx-soft); }
 .nx-card :is(.nx-star, .nx-stamp) { width: 33px; }
+.nx-jump [aria-current] { background-image: linear-gradient(#17120f 0 0); background-repeat: no-repeat; background-position: 50% calc(100% - 7px); background-size: calc(100% - 28px) 3px; }
+.nx-short { display: none; }
+/* Téléphone : deux scènes entières côte à côte (une seule prend toute la largeur). */
+@media (max-width: 619px) {
+    .nx-columns { gap: 8px; margin: 0; padding: 0 0 8px; scroll-padding: 0; scroll-snap-type: x mandatory; }
+    .nx-column { flex-basis: calc(50% - 4px); max-width: none; container-type: inline-size; }
+}
+/* Carte étroite : mêmes fonctions, textes courts et icônes. */
+@container (max-width: 285px) {
+    .nx-long { display: none; }
+    .nx-short { display: inline; }
+    .nx-short:empty { display: none; }
+    .nx-column-title { gap: 6px; padding: 6px 8px; font-size: 16px; overflow-wrap: anywhere; }
+    .nx-card { gap: 6px; padding: 8px; }
+    .nx-card-name { font-size: 19px; }
+    .nx-card-style { gap: 6px; font-size: 13px; line-height: 1.2; }
+    .nx-card-style > span { min-width: 0; overflow-wrap: anywhere; }
+    .nx-card .band-flag-img { flex: none; width: 24px; }
+    .nx-card .band-flag-globe { flex: none; width: 24px; font-size: 19px; }
+    .nx-card .nx-meta { font-size: 13px; }
+    .nx-card .nx-clash { font-size: 13px; overflow-wrap: anywhere; }
+    .nx-card .nx-marks { flex-direction: column; align-items: stretch; gap: 0; }
+    .nx-card .nx-marks > div { display: flex; margin: 0; }
+    .nx-card :is(.nx-star, .nx-stamp) { flex: 1 1 0; width: auto; min-width: 0; height: 44px; }
+    .nx-card .nx-main-btn { height: 46px; gap: 6px; font-size: 15px; }
+    .nx-card .nx-paves { gap: 4px; }
+    .nx-card .nx-pave { min-height: 44px; padding: 0 2px; flex-direction: row; gap: 3px; font-size: 13px; }
+    .nx-card .nx-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .nx-card .nx-links > * { min-height: 44px; font-size: 13px; }
+}
 
 /* Horaires */
 /* Onglets de texte : trait rouge sous le choix en cours */
@@ -542,6 +572,5 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
 }
 @media (max-width: 359px) {
     .nx-logo img { max-width: 84px; }
-    .nx-card .nx-links { grid-template-columns: repeat(2, 1fr); }
     .nx-fold-body .nx-lines-2 { grid-template-columns: 1fr; }
 }

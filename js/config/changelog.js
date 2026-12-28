@@ -2,6 +2,15 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 20,
+        date: "28 décembre 2026",
+        title: "Deux scènes côte à côte",
+        items: [
+            "Nouvelle interface, sur téléphone : la vue Cartes montre deux scènes entières. La ligne des scènes suit quand tu fais glisser les cartes.",
+            "Retouche un jour choisi pour l'enlever. Sans aucun jour choisi, tous s'affichent."
+        ]
+    },
+    {
         id: 19,
         date: "28 décembre 2026",
         title: "Un programme plus compact",
@@ -15,7 +24,7 @@ export const CHANGELOG = [
         date: "28 décembre 2026",
         title: "Choisir les jours au doigt",
         items: [
-            "Nouvelle interface, sur téléphone : touche un jour en haut de l'écran pour ne voir que lui.",
+            "Nouvelle interface, sur téléphone : touche un jour en haut de l'écran pour ne voir que lui, retouche-le pour l'enlever.",
             "Garde le doigt appuyé sur un autre jour pour l'ajouter. Même geste pour l'enlever."
         ]
     },

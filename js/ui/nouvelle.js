@@ -189,15 +189,17 @@ function toggleButton(b, className) {
     return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${b.inRo ? "Retirer" : "Ajouter"} ${name}">${icon(b.inRo ? "check" : "plus", 20)}</button>`;
 }
 
+// Les cartes étroites (deux scènes côte à côte sur téléphone) montrent « nx-short » à la place de « nx-long ».
 function programmeButton(b) {
     if (!b.canToggle) return "";
-    return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}"><span>${b.inRo ? "Dans mon programme" : "Ajouter à mon programme"}</span>${b.inRo ? TICK : ""}</button>`;
+    const label = b.inRo ? "Dans mon programme" : "Ajouter à mon programme";
+    return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${label}"><span class="nx-long">${label}</span><span class="nx-short">${b.inRo ? "Ajouté" : "Ajouter"}</span>${b.inRo ? TICK : ""}</button>`;
 }
 
 // Vu, avis, masquer : trois pavés, sur la fiche comme sur les cartes.
 function actionsHtml(b, commentCount) {
-    const pave = (action, iconName, label, on) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""}>${paveIcon(iconName)}<span>${label}</span></button>`;
-    return `<div class="nx-paves">${pave("seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${pave("comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false)}${pave("hide", b.hidden ? "eye" : "eyeOff", b.hidden ? "Restaurer" : "Masquer", b.hidden)}</div>`;
+    const pave = (action, iconName, label, on, short = "") => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}<span class="nx-long">${label}</span><span class="nx-short">${short}</span></button>`;
+    return `<div class="nx-paves">${pave("seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen, b.seen ? "✓" : "")}${pave("comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, false, commentCount || "")}${pave("hide", b.hidden ? "eye" : "eyeOff", b.hidden ? "Restaurer" : "Masquer", b.hidden)}</div>`;
 }
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
@@ -604,6 +606,87 @@ function keepWhoRow(render) {
     return result;
 }
 
+/* Vue Cartes : la ligne des scènes suit le défilement des colonnes, jamais l'inverse. */
+
+const followed = new WeakMap(); // colonnes -> position déjà prise en compte
+let jumpFrame = 0;
+
+// Marque les scènes visibles et renvoie la position qui les centre dans la ligne.
+function syncJump(track) {
+    const row = track.parentElement.querySelector(".nx-jump");
+    followed.set(track, track.scrollLeft);
+    if (!row) return null;
+    const columns = [...track.children];
+    const view = track.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    let from = Infinity;
+    let to = -Infinity;
+    let total = 0;
+    const shares = columns.map((column) => {
+        const { left, right, width } = column.getBoundingClientRect();
+        return Math.max(0, Math.min(right, view.right) - Math.max(left, view.left)) / width;
+    });
+    let center = 0;
+    shares.forEach((share, i) => {
+        const btn = row.children[i];
+        const shown = share > 0.6;
+        if (shown !== btn.hasAttribute("aria-current")) btn.toggleAttribute("aria-current", shown);
+        if (shown) btn.setAttribute("aria-current", "true");
+        if (!share) return;
+        const { left, right } = btn.getBoundingClientRect();
+        // Moyenne pondérée par la part visible : la ligne avance en même temps que les colonnes.
+        center += share * ((left + right) / 2);
+        total += share;
+        if (!shown) return;
+        from = Math.min(from, left);
+        to = Math.max(to, right);
+    });
+    if (!total) return null;
+    const margin = 18;
+    let shift = center / total - (box.left + box.width / 2);
+    if (from < Infinity) {
+        shift = Math.max(shift, to - box.right + margin); // les scènes visibles entières dans la ligne
+        shift = Math.min(shift, from - box.left - margin);
+    }
+    return Math.max(0, Math.min(row.scrollWidth - row.clientWidth, row.scrollLeft + shift));
+}
+
+function placeJump(track) {
+    const left = syncJump(track);
+    if (left !== null) track.parentElement.querySelector(".nx-jump").scrollLeft = left;
+}
+
+// Rattrape la position en douceur si la ligne avait été déplacée à la main.
+function followJump(track) {
+    if (Math.abs(track.scrollLeft - (followed.get(track) ?? -1)) < 1) return;
+    cancelAnimationFrame(jumpFrame);
+    const step = () => {
+        const target = track.isConnected ? syncJump(track) : null;
+        if (target === null) return;
+        const row = track.parentElement.querySelector(".nx-jump");
+        const gap = target - row.scrollLeft;
+        if (Math.abs(gap) < 2) {
+            row.scrollLeft = target;
+            return;
+        }
+        row.scrollLeft += Math.sign(gap) * Math.max(1, Math.abs(gap) * 0.35);
+        jumpFrame = requestAnimationFrame(step);
+    };
+    step();
+}
+
+function initJumpFollow() {
+    const main = byId("nx-main");
+    main?.addEventListener("scroll", (e) => {
+        if (e.target.matches?.(".nx-columns")) followJump(e.target);
+    }, { capture: true, passive: true });
+    // Un doigt posé sur la ligne garde la main.
+    main?.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".nx-jump")) cancelAnimationFrame(jumpFrame);
+    });
+    window.addEventListener("resize", () => main?.querySelectorAll(".nx-columns").forEach(placeJump));
+}
+
 // Après un rendu, remet le focus et le défilement horizontal où ils étaient.
 function keepPlace(render) {
     const main = byId("nx-main");
@@ -612,9 +695,18 @@ function keepPlace(render) {
     const { nx, key, value } = active?.dataset || {};
     const dayOf = (el) => el.closest(".nx-day-section").dataset.day;
     const grids = new Map([...main.querySelectorAll(".nx-scroll")].map((g) => [dayOf(g), [g.scrollLeft, g.scrollTop]]));
+    const jumps = new Map([...main.querySelectorAll(".nx-jump")].map((row) => [dayOf(row), row.scrollLeft]));
     render();
     main.querySelectorAll(".nx-scroll").forEach((g) => {
         if (grids.has(dayOf(g))) [g.scrollLeft, g.scrollTop] = grids.get(dayOf(g));
+    });
+    main.querySelectorAll(".nx-columns").forEach((track) => {
+        const row = track.parentElement.querySelector(".nx-jump");
+        if (!row) return;
+        if (jumps.has(dayOf(track))) {
+            row.scrollLeft = jumps.get(dayOf(track));
+            syncJump(track);
+        } else placeJump(track);
     });
     if (!active || active.isConnected) return;
     [...(inSheet ? byId("nx-sheet") : byId("app-next")).querySelectorAll(`[data-nx="${nx}"]`)]
@@ -757,7 +849,8 @@ const ACTIONS = {
 const LONG_PRESS_MS = 450;
 const LONG_PRESS_MOVE = 10;
 
-// Jours au doigt : un appui court choisit ce jour seul, un appui long l'ajoute ou l'enlève (il en reste toujours un).
+// Jours au doigt : un appui court choisit ce jour seul, ou l'enlève s'il est déjà choisi ;
+// un appui long l'ajoute ou l'enlève. Aucun jour choisi = tous les jours.
 function initDayPress() {
     const box = byId("nx-days");
     if (!box) return;
@@ -772,7 +865,6 @@ function initDayPress() {
         press.done = true;
         navigator.vibrate?.(15);
         const { day } = press;
-        if (state.selectedDays.size === 1 && state.selectedDays.has(day)) return;
         changeDays((days) => toggleInSet(days, day));
     };
 
@@ -812,13 +904,19 @@ function initDayPress() {
         e.stopPropagation();
         const { day, done } = press;
         press = null;
-        if (!done) changeDays((days) => { days.clear(); days.add(day); });
+        if (done) return;
+        changeDays((days) => {
+            if (days.delete(day)) return;
+            days.clear();
+            days.add(day);
+        });
     });
 }
 
 export function initNouvelle() {
     initWindows();
     initDayPress();
+    initJumpFollow();
     byId("app-next")?.addEventListener("click", (e) => {
         if (e.target.id === "nx-sheet") {
             closeSheet();
