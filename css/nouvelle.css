@@ -190,7 +190,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-crew { flex: none; position: relative; display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 600; }
 .nx-crew svg { width: 16px; height: 16px; }
 .nx-short { display: none; }
-.nx-link-logo { width: 24px; height: 24px; object-fit: contain; }
+.nx-link-logo { width: 26px; height: 26px; object-fit: contain; }
 /* Téléphone : deux scènes entières côte à côte (une seule prend toute la largeur). */
 @media (max-width: 619px) {
     .nx-jump { display: none; } /* les deux titres suffisent */
@@ -372,27 +372,28 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-sheet-head h2 { --nx-name: 38px; height: 44px; display: grid; grid-template-columns: 100%; align-content: center; font-family: 'Anton', 'Inter', sans-serif; font-size: var(--nx-name); line-height: 1.15; text-transform: uppercase; white-space: nowrap; }
 .nx-sheet-head h2.is-long { font-size: 19px; white-space: normal; overflow-wrap: anywhere; }
 .nx-sheet-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px calc(20px + env(safe-area-inset-bottom)); }
-.nx-sheet-body > .nx-main-btn { flex: none; }
 .nx-sheet-style { height: 28px; display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 24px; }
 .nx-sheet-style > p { flex: 1; min-width: 0; }
 .nx-sheet-head > .nx-icon-btn:focus-visible { outline-color: currentColor; outline-offset: -3px; }
-.nx-sheet-info { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 12px; padding-right: 10px; }
-.nx-sheet-info > div { flex: 1; min-width: 0; }
-.nx-sheet-clash { position: relative; flex: none; height: 30px; min-width: 52px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 10px; background: #17120f; color: #f6f3ef; font-size: 16px; font-weight: 700; }
-.nx-sheet-clash::after { content: ""; position: absolute; inset: -7px -4px; }
+.nx-sheet-info { grid-column: 1 / -1; padding-right: 10px; }
 .nx-marks { display: flex; justify-content: space-between; margin: 0 -8px; }
 .nx-marks > div { display: flex; }
 .nx-star, .nx-stamp { width: min(40px, 10.2vw); height: 44px; display: grid; place-items: center; }
 .nx-star { color: var(--nx-star-off); }
-/* Fiche : étoiles serrées, cœurs serrés, la bande au bout de la ligne. */
-.nx-sheet .nx-marks { justify-content: flex-start; margin: 0 0 0 -4px; }
-.nx-sheet .nx-star { width: min(32px, 9vw); }
-.nx-sheet .nx-stamp { width: min(33px, 9.2vw); }
-.nx-sheet .nx-marks > div + div { margin-left: min(18px, 3vw); }
-.nx-sheet-crew { position: relative; height: 44px; margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; }
+/* Fiche : la bande au bout du style, le clash au bout des étoiles et du cœur. */
+.nx-sheet .nx-marks { justify-content: flex-start; align-items: center; margin: 0 0 0 -5px; }
+.nx-sheet .nx-star { width: min(36px, 10vw); }
+.nx-sheet .nx-stamp { width: 40px; margin-left: 6px; }
+.nx-sheet-clash { flex: none; height: 40px; min-width: 60px; margin-left: auto; padding: 0 12px; display: flex; flex-direction: row-reverse; align-items: center; justify-content: center; gap: 4px; background: #ffd35c; color: #17120f; font-size: 18px; font-weight: 700; }
+.nx-sheet-clash svg { width: 17px; height: 17px; }
+.nx-sheet-crew { flex: none; position: relative; height: 44px; margin: -8px 0; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; }
 .nx-sheet-crew svg { flex: none; width: 22px; height: 22px; }
 .nx-sheet-crew::after { content: ""; position: absolute; inset: 0 -12px 0 -4px; }
-.nx-star.is-on { color: #f0a91b; }
+.nx-sheet-actions { display: flex; gap: 6px; }
+.nx-sheet-actions .nx-main-btn { flex: 1; width: auto; min-width: 0; }
+.nx-sheet-actions .nx-pave { flex: none; width: 64px; min-height: 54px; padding: 0; }
+.nx-sheet .nx-paves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nx-sheet .nx-paves > .nx-pave { min-height: 48px; flex-direction: row; gap: 8px; font-size: 16px; }
 /* Pavés pleins : actions et liens de la fiche, des cartes et des fenêtres */
 .nx-paves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .nx-pave { min-height: 66px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: var(--nx-chip); color: var(--nx-ink); font-size: 15px; font-weight: 700; line-height: 1.15; }
@@ -400,7 +401,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-pave.is-on { background: var(--nx-ink); color: var(--nx-bg); }
 .nx-pave--row { min-height: 62px; padding: 4px 12px; flex-direction: row; justify-content: flex-start; gap: 10px; text-align: left; }
 .nx-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; }
-.nx-links > * { min-height: 46px; display: grid; place-items: center; background: var(--nx-chip); font-size: 14px; font-weight: 700; }
+.nx-links > * { min-height: 46px; display: grid; place-items: center; background: var(--nx-chip); }
 
 /* Lignes à cocher : ni fond ni cadre, un filet ; choisi = gras et coche rouge. */
 .nx-line { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--nx-rule); font-size: 17px; text-align: left; }

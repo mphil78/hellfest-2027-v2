@@ -200,37 +200,36 @@ function programmeButton(b) {
     return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${label}"><span class="nx-long">${label}</span><span class="nx-short">${b.inRo ? "Ajouté" : "Ajouter"}</span>${b.inRo ? TICK : ""}</button>`;
 }
 
-// Vu, avis, masquer : trois pavés sur la fiche et les cartes larges. Les cartes étroites n'ont que « Masquer », en icône à côté d'« Ajouter ».
+// Vu, avis, masquer : trois pavés sur les cartes larges. Sur la fiche et les cartes étroites, « Masquer » est une icône à côté d'« Ajouter ».
 const hideLabel = (b) => b.hidden ? "Restaurer" : "Masquer";
 const paveHtml = (b, action, iconName, label, on, text = true) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}${text ? `<span>${label}</span>` : ""}</button>`;
 const hideHtml = (b, text) => paveHtml(b, "hide", b.hidden ? "eye" : "eyeOff", hideLabel(b), b.hidden, text);
 
 // mine : mon avis est écrit, le pavé est plein (sur la fiche).
-function actionsHtml(b, commentCount, mine = false) {
-    return `<div class="nx-paves">${paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${paveHtml(b, "comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, mine)}${hideHtml(b)}</div>`;
-}
+const seenAndCommentHtml = (b, commentCount, mine = false) => paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen) + paveHtml(b, "comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, mine);
+const addOrStatusHtml = (b) => programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${b.item.cancelled ? "Annulé" : "Masqué"}</p>`;
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
 const stampsHtml = (b) => `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
 
-// Carte étroite : un seul cœur au bout des étoiles, qui ouvre la bulle de choix (openStamps).
+// Fiche et carte étroite : un seul cœur au bout des étoiles, qui ouvre la bulle de choix (openStamps).
 const oneStampHtml = (b) => {
     const label = b.heart ? HEART_STAMPS[b.heart].label : "Tampon : aucun";
     return `<button type="button" class="nx-stamp nx-stamp-one ${b.heart ? `nx-heart--${b.heart}` : ""}" data-nx="stamps" data-key="${b.key}" data-value="${b.heart}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${icon("heart", 26, Boolean(b.heart))}</button>`;
 };
 
-// Liens de la fiche. Avec short : noms courts, et le logo à la place du nom dans un conteneur étroit.
-function listenLinksHtml(item, short = false) {
+// Liens de la fiche : les logos seuls, le nom pour les lecteurs d'écran et au survol.
+function listenLinksHtml(item) {
     const { linkIcon, artistIcon } = getEditionConfig()?.assets || {};
-    const festivalLogo = `<img src="${escapeHtml(linkIcon || artistIcon || "")}" alt="" width="24" height="24" class="nx-link-logo">`;
+    const festivalLogo = `<img src="${escapeHtml(linkIcon || artistIcon || "")}" alt="" width="26" height="26" class="nx-link-logo">`;
     return [
-        [(!short && getEditionConfig()?.name) || "Festival", buildArtistUrl(item.band), false, festivalLogo],
+        [getEditionConfig()?.name || "Festival", buildArtistUrl(item.band), false, festivalLogo],
         ["Deezer", buildDeezerSearchUrl(item.band), IS_ANDROID, BRAND_LOGOS.deezer],
         ["YouTube", buildYoutubeSearchUrl(item.band), false, BRAND_LOGOS.youtube],
-        [short ? "Wiki" : "Wikipédia", buildWikipediaSearchUrl(item.band), false, BRAND_LOGOS.wikipedia]
+        ["Wikipédia", buildWikipediaSearchUrl(item.band), false, BRAND_LOGOS.wikipedia]
     ]
         .filter(([, url]) => url)
-        .map(([label, url, sameTab, logo]) => `<a href="${escapeHtml(url)}" ${sameTab ? "" : `target="_blank" rel="noopener noreferrer"`}${short ? ` aria-label="${label}" title="${label}"` : ""}>${short ? `<span class="nx-short">${logo}</span><span class="nx-long">${label}</span>` : escapeHtml(label)}</a>`)
+        .map(([label, url, sameTab, logo]) => `<a href="${escapeHtml(url)}" ${sameTab ? "" : `target="_blank" rel="noopener noreferrer"`} aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${logo}</a>`)
         .join("");
 }
 
@@ -297,8 +296,8 @@ function cardHtml(b) {
             </button>
             ${clashHtml(b)}
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${oneStampHtml(b)}</div>
-            <div class="nx-card-actions">${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}${hideHtml(b, false)}</div>
-            ${actionsHtml(b, comments)}
+            <div class="nx-card-actions">${addOrStatusHtml(b)}${hideHtml(b, false)}</div>
+            <div class="nx-paves">${seenAndCommentHtml(b, comments)}${hideHtml(b)}</div>
         </article>`;
 }
 
@@ -467,18 +466,15 @@ function sheetHtml(b) {
                 <h2 id="nx-sheet-title">${escapeHtml(item.band)}</h2>
                 <button type="button" class="nx-icon-btn" data-nx="close-sheet" aria-label="Fermer">${icon("close", 24)}</button>
                 <div class="nx-sheet-info">
-                    <div>
-                        <p class="nx-oneline"><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
-                        <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
-                    </div>
-                    ${clashHtml(b, "nx-sheet-clash")}
+                    <p class="nx-oneline"><strong>${escapeHtml(item.stage)}, ${escapeHtml(item.day)}</strong></p>
+                    <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
                 </div>
             </header>
             <div class="nx-sheet-body">
-                <div class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<p class="nx-oneline">${escapeHtml(item.style)}</p></div>
-                <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${crewButtonHtml(b)}</div>
-                ${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}
-                ${actionsHtml(b, comments, mine)}
+                <div class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<p class="nx-oneline">${escapeHtml(item.style)}</p>${crewButtonHtml(b)}</div>
+                <div class="nx-marks">${starsHtml(b)}${oneStampHtml(b)}${clashHtml(b, "nx-sheet-clash")}</div>
+                <div class="nx-sheet-actions">${addOrStatusHtml(b)}${hideHtml(b, false)}</div>
+                <div class="nx-paves">${seenAndCommentHtml(b, comments, mine)}</div>
                 <div class="nx-links">${listenLinksHtml(item)}</div>
             </div>
         </section>`;
