@@ -504,6 +504,9 @@ html[data-ui="nouvelle"] .auth-feedback.is-success { border-color: currentColor;
 html[data-ui="nouvelle"] .auth-change-pwd-box { padding-top: 8px; gap: 12px; border-top: 0; }
 
 html[data-ui="nouvelle"] .admin-qr-box { font-size: 14px; }
+/* Adresses : une seule ligne, qui défile au doigt. La marge de droite évite de fondre une adresse qui tient en entier. */
+html[data-ui="nouvelle"] :is(#festival-modal-address, #account-address-msg.is-success, .nx-address) { padding-right: 24px; overflow-x: auto; white-space: nowrap; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(to left, transparent, #000 24px); }
+html[data-ui="nouvelle"] #festival-modal .modal-header > div, .nx-route > div { flex: 1; min-width: 0; }
 /* Festival : trajet, météo, puis les deux boutons */
 html[data-ui="nouvelle"] #festival-modal .modal-dialog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 6px; }
 html[data-ui="nouvelle"] #festival-modal .modal-dialog > *, html[data-ui="nouvelle"] .festival-route-box > * { grid-column: 1 / -1; }
