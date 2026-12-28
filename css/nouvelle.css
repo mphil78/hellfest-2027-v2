@@ -135,11 +135,22 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-card .nx-main-btn { height: 48px; font-size: 16px; }
 .nx-card .nx-pave { min-height: 58px; font-size: 14px; }
 .nx-card-main { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; }
-.nx-card-name { font-family: 'Anton', 'Inter', sans-serif; font-size: 25px; line-height: 1.17; text-transform: uppercase; overflow-wrap: anywhere; }
-.nx-card-style { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--nx-soft); }
+.nx-card-name { font-family: 'Anton', 'Inter', sans-serif; font-size: var(--nx-name); line-height: 1.15; text-transform: uppercase; }
+/* Toutes les cartes ont la même hauteur : une ligne pour l'horaire, une place fixe pour le nom, une ligne pour le style. */
+.nx-card { --nx-name: 25px; --nx-name-long: 16px; }
+.nx-card-main { align-items: stretch; }
+.nx-card-name { height: calc(var(--nx-name-long) * 2.3); display: grid; grid-template-columns: 100%; align-content: center; white-space: nowrap; }
+.nx-card-name.is-long { font-size: var(--nx-name-long); white-space: normal; overflow-wrap: anywhere; }
+.nx-card-style { height: 20px; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--nx-soft); }
+.nx-card-style .nx-tag { flex: none; color: var(--nx-ink); line-height: 16px; }
+.nx-card-style .nx-tag--live { color: #17120f; }
+.nx-card-genre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-main-btn.nx-main-btn--off { background: none; color: var(--nx-soft); }
 .nx-card :is(.nx-star, .nx-stamp) { width: 33px; }
 .nx-jump [aria-current] { background-image: linear-gradient(#17120f 0 0); background-repeat: no-repeat; background-position: 50% calc(100% - 7px); background-size: calc(100% - 28px) 3px; }
-.nx-card .nx-tile-top { gap: 6px; margin-right: 0; }
+.nx-card .nx-tile-top { height: 20px; gap: 6px; margin-right: 0; }
+.nx-card .band-flag-img { flex: none; width: 24px; }
+.nx-card .band-flag-globe { flex: none; justify-content: flex-end; width: 24px; font-size: 18px; line-height: 16px; }
 .nx-card .nx-tile-time { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nx-crew { flex: none; position: relative; display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 600; }
 .nx-crew svg { width: 16px; height: 16px; }
@@ -158,18 +169,14 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 @container (max-width: 285px) {
     .nx-long { display: none; }
     .nx-short { display: inline; }
-    .nx-card { gap: 4px; padding: 8px; }
-    .nx-card-main { gap: 2px; }
+    .nx-card { --nx-name: 19px; --nx-name-long: 13px; gap: 4px; padding: 8px; }
     .nx-card .nx-tile-top { gap: 4px; }
     .nx-card .nx-tile-time { font-size: 13px; letter-spacing: -0.01em; }
+    .nx-card-main { gap: 0; }
     .nx-card .nx-crew { gap: 1px; font-size: 13px; }
     .nx-card .nx-crew svg { width: 14px; height: 14px; }
-    .nx-card-name { font-size: 19px; }
-    .nx-card-style { gap: 6px; font-size: 13px; line-height: 1.2; }
-    .nx-card-style > span { min-width: 0; overflow-wrap: anywhere; }
-    .nx-card .band-flag-img { flex: none; width: 24px; }
-    .nx-card .band-flag-globe { flex: none; width: 24px; font-size: 19px; }
-    .nx-card .nx-meta { font-size: 13px; }
+    .nx-card-style { height: 18px; gap: 4px; font-size: 13px; }
+    .nx-card-style .nx-tag { padding: 0 4px; font-size: 12px; line-height: 14px; }
     .nx-card .nx-marks { flex-direction: column; align-items: stretch; gap: 0; }
     .nx-card .nx-marks > div { display: flex; margin: 0; }
     .nx-card :is(.nx-star, .nx-stamp) { flex: 1 1 0; width: auto; min-width: 0; height: 44px; }

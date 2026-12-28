@@ -271,24 +271,44 @@ function groupsDayHtml(bands, withHero) {
     return `${hero ? heroHtml(hero) : ""}<div class="nx-rows">${sorted.map(groupRowHtml).join("")}</div>`;
 }
 
-// Une colonne par scène, avec toutes les actions sur chaque groupe. Rien de ce qu'un bouton change
-// (clash, bande, vu, avis) n'ajoute de ligne : la carte garde sa hauteur.
+// Une colonne par scène, avec toutes les actions sur chaque groupe. Toutes les cartes ont la même hauteur :
+// ni le nom, ni le style, ni ce qu'un bouton change (clash, bande, vu, avis) n'ajoute de ligne.
 function cardHtml(b) {
     const { item, key } = b;
     const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
     return `
         <article class="nx-card ${rowClasses(b)}">
             <button type="button" class="nx-card-main" data-nx="open" data-key="${key}">
-                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${boltHtml(b)}${b.crew.length ? `<span class="nx-crew nx-soft" title="Dans le programme de : ${escapeHtml(b.crew.join(", "))}">${paveIcon("members")}${b.crew.length}<span class="nx-sr"> de la bande</span></span>` : ""}</span>
+                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${boltHtml(b)}${getBandFlagHtml(item.country, true)}</span>
                 <span class="nx-card-name">${escapeHtml(item.band)}</span>
-                <span class="nx-card-style">${getBandFlagHtml(item.country, true)}<span>${escapeHtml(item.style)}</span></span>
-                ${tags(b) ? `<span class="nx-meta">${tags(b)}</span>` : ""}
+                <span class="nx-card-style">${tags(b)}<span class="nx-card-genre" title="${escapeHtml(item.style)}">${escapeHtml(item.style)}</span>${b.crew.length ? `<span class="nx-crew nx-soft" title="Dans le programme de : ${escapeHtml(b.crew.join(", "))}">${paveIcon("members")}${b.crew.length}<span class="nx-sr"> de la bande</span></span>` : ""}</span>
             </button>
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}</div>
-            ${programmeButton(b)}
+            ${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${item.cancelled ? "Annulé" : "Masqué"}</p>`}
             ${actionsHtml(b, comments)}
             <div class="nx-links">${listenLinksHtml(item, true)}</div>
         </article>`;
+}
+
+// Le nom a une place fixe sur la carte : un peu trop long, il rapetisse ; beaucoup trop, il passe sur deux lignes.
+const NAME_MIN_RATIO = 0.8;
+
+function fitCardNames() {
+    const names = [...byId("nx-main").querySelectorAll(".nx-card-name")];
+    names.forEach((el) => {
+        el.classList.remove("is-long");
+        el.style.fontSize = "";
+    });
+    const ratios = names.map((el) => el.clientWidth / el.scrollWidth); // toutes les mesures avant les écritures
+    names.forEach((el, i) => {
+        if (ratios[i] < NAME_MIN_RATIO) el.classList.add("is-long");
+        else if (ratios[i] < 1) el.style.fontSize = `calc(var(--nx-name) * ${(ratios[i] * 0.99).toFixed(3)})`;
+    });
+}
+
+function initCardNames() {
+    window.addEventListener("resize", fitCardNames);
+    document.fonts?.addEventListener("loadingdone", fitCardNames);
 }
 
 function cardsDayHtml(bands) {
@@ -840,6 +860,7 @@ export function renderNouvelle() {
         }
         renderSheet(ctx);
     });
+    fitCardNames();
     scrollToNowOnce();
     markReadingDay();
 }
@@ -1000,6 +1021,7 @@ export function initNouvelle() {
     initWindows();
     initDayPress();
     initReadingDay();
+    initCardNames();
     initHeadsSync();
     initJumpFollow();
     byId("app-next")?.addEventListener("click", (e) => {

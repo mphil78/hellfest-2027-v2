@@ -7,7 +7,7 @@ export const CHANGELOG = [
         title: "Deux scènes côte à côte",
         items: [
             "Nouvelle interface, sur téléphone : la vue Cartes montre deux scènes entières. Leurs noms restent affichés sous les jours quand tu descends, et suivent quand tu fais glisser les cartes.",
-            "Ces cartes sont plus courtes : logos des sites et boutons en icônes, chacun sur une ligne, un éclair pour un clash, et le nombre de membres de la bande à côté de l'heure. Elles ne changent plus de taille quand tu touches un bouton.",
+            "Ces cartes sont plus courtes et toutes de la même taille : logos des sites et boutons en icônes, chacun sur une ligne, un éclair pour un clash, et le nombre de membres de la bande à côté de l'heure. Le drapeau est en haut à droite, le style tient sur une ligne (en entier dans la fiche).",
             "Retouche un jour choisi pour l'enlever. Sans aucun jour choisi, tous s'affichent, et un trait blanc sous les jours indique celui que tu regardes."
         ]
     },
