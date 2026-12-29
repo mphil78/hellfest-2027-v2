@@ -2,6 +2,14 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 42,
+        date: "29 décembre 2026",
+        title: "Sur ordinateur : un mode sombre plus doux",
+        items: [
+            "Nouvelle interface sur grand écran : le mode sombre passe du noir au gris. La ligne du haut reste noire."
+        ]
+    },
+    {
         id: 41,
         date: "29 décembre 2026",
         title: "Sur téléphone : comme sur ordinateur",

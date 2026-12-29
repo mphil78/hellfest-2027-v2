@@ -35,6 +35,23 @@ html[data-ui="nouvelle"].nx-light {
     --nx-star-off: #c9c2c4;
     --nx-accent: color-mix(in srgb, var(--red-600) 80%, #000000);
 }
+/* Grand écran : sombre, mais en gris moyen. Seul l'en-tête reste noir ; --nx-side est le fond des colonnes. */
+@media (min-width: 1000px) {
+    html[data-ui="nouvelle"]:not(.nx-light) {
+        --nx-bg: #29262a;
+        --nx-side: #333034;
+        --nx-card: #3d393e;
+        --nx-chip: #524c54;
+        --nx-rule: #4d474e;
+        --nx-line: #857e86;
+        --nx-star-off: #8a838b;
+        --nx-soft: #c9c4c2;
+        --nx-accent: color-mix(in srgb, var(--red-400) 70%, #ffffff);
+    }
+    html[data-ui="nouvelle"]:not(.nx-light) .nx-meta .nx-heart--red { color: #ff6f75; }
+    html[data-ui="nouvelle"]:not(.nx-light) :is(.nx-side, .nx-main, .nx-page, .nx-decide, .nx-sheet)::-webkit-scrollbar-thumb { background: #6b646c; }
+    html[data-ui="nouvelle"]:not(.nx-light) .crew-feedback-card { --nx-star-off: #a49da5; }
+}
 /* L'orange de Motocultor est trop clair sous un texte blanc. */
 html[data-ui="nouvelle"][data-festival-theme="motocultor"] { --red-600: #a35c0f; }
 html[data-ui="nouvelle"] body { background: var(--nx-bg); }
@@ -815,7 +832,8 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     :is(.nx-side, .nx-main, .nx-page, .nx-decide, .is-docked > .nx-sheet) { overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
     html[data-ui="nouvelle"] :is(.nx-side, .nx-main, .nx-page, .nx-decide, .nx-sheet)::-webkit-scrollbar-thumb { background: var(--nx-star-off); }
     :is(.nx-views, .nx-main, .nx-page) { grid-column: -3 / -2; }
-    .nx-decide, .nx-sheet-backdrop.is-docked { grid-column: -2 / -1; border-left: 1px solid var(--nx-rule); background: var(--nx-card); }
+    .nx-decide, .nx-sheet-backdrop.is-docked, .is-docked > .nx-sheet { background: var(--nx-side, var(--nx-card)); }
+    .nx-decide, .nx-sheet-backdrop.is-docked { grid-column: -2 / -1; border-left: 1px solid var(--nx-rule); }
     /* En-tête : logo, festival et ses jours au milieu, boutons. */
     .nx-top { display: contents; }
     :is(.nx-tabs, #nx-menu-btn, .nx-filters-open, .nx-on-small, #nx-side-days:empty) { display: none; }
@@ -930,7 +948,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     html[data-ui="nouvelle"] .nx { grid-template-columns: 340px minmax(0, 1fr) 340px; }
     .nx-filters-btn { display: none; }
     /* Même fond, mêmes marges et mêmes titres que la colonne de droite. */
-    .nx-side { grid-column: 1; display: block; padding: 16px 10px 30px 18px; border-right: 1px solid var(--nx-rule); background: var(--nx-card); }
+    .nx-side { grid-column: 1; display: block; padding: 16px 10px 30px 18px; border-right: 1px solid var(--nx-rule); background: var(--nx-side, var(--nx-card)); }
     .nx-side-head { display: flex; align-items: flex-start; justify-content: space-between; }
     .nx-side-head .nx-text-btn { min-height: 34px; font-size: 14px; }
     .nx-side .nx-fold { margin-top: 12px; border: 0; }
