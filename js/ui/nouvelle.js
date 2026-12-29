@@ -33,7 +33,7 @@ import {
 import { HELP } from "../templates/nouvelleTemplate.js";
 import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflictBands } from "../utils/time.js";
 import { countActiveFilters, filterLineupBands, toggleInSet, updateFilterCounters } from "./filters.js";
-import { FILTER_ACTIONS, TICK, isFiltersOpen, renderFilters } from "./nouvelleFiltres.js";
+import { CHEVRON, FILTER_ACTIONS, TICK, isFiltersOpen, renderFilters } from "./nouvelleFiltres.js";
 import { applyWindowTexts, initWindows } from "./nouvelleFenetres.js";
 import { activateEdition } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
@@ -277,7 +277,7 @@ function heroHtml(b) {
             <div class="nx-hero-style"><p class="nx-soft">${escapeHtml(b.item.style)}</p>${clashHtml(b)}</div>
             <div class="nx-hero-actions">
                 ${programmeButton(b)}
-                <button type="button" class="nx-btn" data-nx="open" data-key="${b.key}">Voir la fiche</button>
+                <button type="button" class="nx-btn" data-nx="open" data-key="${b.key}">Voir la fiche${CHEVRON}</button>
             </div>
         </article>`;
 }
@@ -475,7 +475,7 @@ function gridDayHtml(bands, now, fit) {
         </div>`).join("");
     // Les noms restent sous l'en-tête jusqu'à la fin de la grille du jour, qui les emmène avec elle.
     return `<div class="nx-grid-day ${fit ? "nx-grid-day--fit" : ""}" style="--nx-stages:${stages.length}">
-        <div class="nx-grid-heads"><div class="nx-grid-inner"><div class="nx-grid-ruler"></div>${heads}</div></div>
+        <div class="nx-grid-heads"><div class="nx-grid-inner"><div class="nx-grid-ruler">${wideScreen.matches ? compactCellHtml(bands[0].item.day) : ""}</div>${heads}</div></div>
         <div class="nx-grid nx-scroll ${fit ? "nx-grid--fit" : ""}" tabindex="0" role="region" aria-label="Grille des scènes"><div class="nx-grid-inner">
             <div class="nx-grid-ruler"><div class="nx-grid-body" style="${bodyStyle}">${hours}</div></div>
             ${columns}
@@ -494,7 +494,6 @@ function decideRowHtml(b, { several, extra = "", button = "" } = {}) {
     return `<li class="${b.palette}"><button type="button" class="nx-decide-band" data-nx="open" data-key="${b.key}"><span class="nx-square"></span><span><strong>${escapeHtml(b.item.band)}</strong><span>${escapeHtml(day)}${b.time}, ${escapeHtml(b.item.stage)}</span>${extra ? `<span class="nx-decide-crew">${escapeHtml(extra)}</span>` : ""}</span></button>${button}</li>`;
 }
 
-// Dit la même chose sous « Filtres » et sous « À décider ».
 const daysText = () => state.selectedDays.size
     ? `Pour ${new Intl.ListFormat("fr").format(getDays().filter((day) => state.selectedDays.has(day)).map((day) => dayLabel(day).toLowerCase()))}`
     : "Pour tous les jours";
@@ -531,7 +530,7 @@ function decideHtml(ctx, { bands, mine, pairs }) {
     const list = (id, all, max, row, none, wrap = rows) => {
         if (!all.length) return `<p class="nx-soft">${none}</p>`;
         const open = view.decideAll.has(id);
-        const more = all.length > max ? `<button type="button" class="nx-text-btn" data-nx="decide-all" data-value="${id}" aria-expanded="${open}">${open ? "Voir moins" : `Voir tout (${all.length})`}</button>` : "";
+        const more = all.length > max ? `<button type="button" class="nx-text-btn" data-nx="decide-all" data-value="${id}" aria-expanded="${open}"><span>${open ? "Voir moins" : `Voir tout (${all.length})`}</span>${CHEVRON}</button>` : "";
         return wrap((open ? all : all.slice(0, max)).map(row).join("")) + more;
     };
     const section = (title, html) => `<section><h3 class="nx-section-title">${title}</h3>${html}</section>`;
@@ -550,7 +549,6 @@ function renderDecide(ctx) {
     count.textContent = found.pairs.length;
     count.classList.toggle("hidden", !found.pairs.length);
     byId("nx-decide").innerHTML = wideScreen.matches || currentPage() === "decide" ? decideHtml(ctx, found) : "";
-    byId("nx-side-days").textContent = daysText();
 }
 
 /* ---------- Fiche d'un groupe ---------- */
@@ -948,10 +946,17 @@ export function syncPage() {
     markReadingDay();
 }
 
-// Une seule icône, en haut à droite, à la même place dans les quatre vues.
-const printButtonHtml = () => `<button type="button" id="nx-print-btn" class="nx-icon-btn" data-nx="print" aria-label="Imprimer ou enregistrer en PDF" title="Imprimer ou enregistrer en PDF">${paveIcon("print")}</button>`;
+// Petit écran : en haut à droite, à la même place dans les quatre vues. Grand écran : sur la ligne des vues (#nx-print-open).
+const printButtonHtml = () => wideScreen.matches ? "" : `<button type="button" id="nx-print-btn" class="nx-icon-btn" data-nx="print" aria-label="Imprimer ou enregistrer en PDF" title="Imprimer ou enregistrer en PDF">${paveIcon("print")}</button>`;
 
 export const isProgrammeShown = () => view.layout === "programme";
+
+const plural = (n, word = "groupe") => `${n} ${word}${n > 1 ? "s" : ""}`;
+const estimatedText = () => getEditionConfig()?.scheduleEstimated ? ", horaires simulés" : "";
+
+// Grand écran : dans la case vide de la grille, au-dessus des heures. Un par jour, ils changent ensemble.
+const COMPACT_TITLE = "Compact : toutes les scènes à l'écran";
+const compactCellHtml = (day) => `<button type="button" class="nx-compact-cell" data-nx="compact" data-value="${escapeHtml(day)}" aria-pressed="${view.compact}" aria-label="${COMPACT_TITLE}" title="${COMPACT_TITLE}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4v16M2 12h7M6 8.5l3.5 3.5L6 15.5M22 12h-7M18 8.5L14.5 12l3.5 3.5"></path></svg></button>`;
 
 const compactHtml = () => view.layout === "timeline"
     ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-sr">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>`
@@ -970,15 +975,12 @@ function listHtml(filtered, ctx) {
     }[current];
     const days = getDays().filter((day) => filtered.some((b) => b.day === day));
     const several = days.length > 1;
-    const plural = (n) => `${n} groupe${n > 1 ? "s" : ""}`;
-    const estimated = getEditionConfig()?.scheduleEstimated ? ", horaires simulés" : "";
-    // Petit écran : le nombre, l'option de la vue et l'imprimante sur une seule ligne ; un jour seul n'a pas d'autre titre.
-    const countLine = wideScreen.matches ? banner + compactHtml()
-        : `<div class="nx-count-line"><span class="nx-soft">${plural(filtered.length)}${current === "timeline" ? "" : estimated}</span>${several || !days.length ? "" : weatherBadgeHtml(days[0])}${compactHtml()}</div>${banner}`;
+    // Grand écran : la vue commence tout de suite, le nombre est sous « Filtres ». Petit écran : le nombre, l'option de la vue et l'imprimante sur une seule ligne ; un jour seul n'a pas d'autre titre.
+    const countLine = wideScreen.matches ? banner
+        : `<div class="nx-count-line"><span class="nx-soft">${plural(filtered.length)}${current === "timeline" ? "" : estimatedText()}</span>${several || !days.length ? "" : weatherBadgeHtml(days[0])}${compactHtml()}</div>${banner}`;
     return printButtonHtml() + countLine + (days.map((day) => {
         const bands = filtered.filter((b) => b.day === day).map((b) => describe(b, ctx));
-        const info = wideScreen.matches ? `<span class="nx-soft">${plural(bands.length)}${estimated}</span>${weatherBadgeHtml(day)}`
-            : several ? `<span class="nx-soft">${plural(bands.length)}</span>${weatherBadgeHtml(day)}` : "";
+        const info = several ? `<span class="nx-soft">${plural(bands.length)}</span>${weatherBadgeHtml(day)}` : "";
         return `
             <section class="nx-day-section" data-day="${escapeHtml(day)}">
                 <div class="nx-day-head"><h2 class="${several ? "nx-title" : "nx-sr"}">${escapeHtml(day)}</h2>${info}</div>
@@ -1237,11 +1239,11 @@ export function renderNouvelle() {
                 return shown;
             });
             updateFilterCounters(count, "Voir mon programme");
-            renderFilters("Voir mon programme");
+            renderFilters("Voir mon programme", plural(count, "concert") + estimatedText());
         } else {
             const filtered = filterLineupBands();
             updateFilterCounters(filtered.length);
-            renderFilters(filtered.length ? `Voir ${filtered.length > 1 ? `les ${filtered.length} groupes` : "le groupe"}` : "Aucun groupe");
+            renderFilters(filtered.length ? `Voir ${filtered.length > 1 ? `les ${filtered.length} groupes` : "le groupe"}` : "Aucun groupe", filtered.length ? plural(filtered.length) + estimatedText() : "Aucun groupe");
             main.innerHTML = listHtml(filtered, ctx);
         }
         renderDecide(ctx);
@@ -1295,7 +1297,7 @@ const ACTIONS = {
         page().scrollTop = 0;
     },
     profile: () => togglePage("compte"),
-    print: openPrintModal,
+    print: () => currentPage() === "impression" ? closePage({ refocus: true }) : openPrintModal(),
     classic: toggleUiMode,
     install: () => byId("install-pwa-btn")?.click(),
     "restore-all": handleRestoreAllTrash,
@@ -1362,11 +1364,23 @@ const ACTIONS = {
         writeStorage(STORAGE_KEYS.nextGroupes, value);
         renderNouvelle();
     },
-    compact: () => {
+    compact: ({ value }, btn) => {
         view.compact = !view.compact;
-        view.scrolledToNow = false;
         writeStorage(STORAGE_KEYS.nextCompact, view.compact ? "1" : "0");
+        view.scrolledToNow = wideScreen.matches;
+        if (!wideScreen.matches) {
+            renderNouvelle();
+            return;
+        }
+        // La grille change de hauteur : l'heure lue reste en haut, sous les titres.
+        const main = byId("nx-main");
+        const grid = () => [...main.querySelectorAll(".nx-day-section")].find((s) => s.dataset.day === value).querySelector(".nx-grid .nx-grid-body").getBoundingClientRect();
+        const line = btn.getBoundingClientRect().bottom;
+        const before = grid();
+        const read = Math.max(0, (line - before.top) / before.height);
         renderNouvelle();
+        const after = grid();
+        main.scrollTop += read ? after.top + read * after.height - line : after.top - before.top;
     },
     tab: ({ value }) => {
         closeSheet();

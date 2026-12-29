@@ -2,6 +2,16 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 43,
+        date: "29 décembre 2026",
+        title: "Moins de lignes, plus de groupes",
+        items: [
+            "Nouvelle interface sur ordinateur : « Imprimer » est à côté d'« Infos festival », et le nombre de groupes sous « Filtres ». Les vues commencent plus haut.",
+            "Dans Timeline, « Compact » est le bouton en haut à gauche de la grille.",
+            "Des icônes remplacent les mots soulignés. Dans les filtres, la flèche en arrière remet à zéro."
+        ]
+    },
+    {
         id: 42,
         date: "29 décembre 2026",
         title: "Sur ordinateur : un mode sombre plus doux",
@@ -339,6 +349,12 @@ export const GUIDE = [
         "Coche plusieurs jours dans les filtres. Si aucun n'est coché, tout le festival s'affiche.",
         "En haut, touche un jour pour ne voir que lui. Un appui long l'ajoute aux autres. Si aucun n'est choisi, tout le festival s'affiche."],
     ["Voir le programme de la bande", "Ouvre « Running Order », puis choisis un prénom ou « Toute la bande »."],
+    ["Voir toutes les scènes d'un coup",
+        "Dans Timeline, le bouton en haut à gauche de la grille resserre les scènes pour qu'elles tiennent toutes à l'écran.",
+        "Dans Timeline, « Compact » resserre les scènes pour qu'elles tiennent toutes à l'écran."],
+    ["Imprimer",
+        "Clique sur l'imprimante, à côté d'« Infos festival ». Tes filtres et ta recherche sont repris.",
+        "Touche l'imprimante, à côté du nombre de groupes. Tes filtres et ta recherche sont repris."],
     ["Sans réseau", "L'appli s'ouvre avec les dernières données reçues. Tes choix sont gardés et partent quand le réseau revient."]
 ];
 

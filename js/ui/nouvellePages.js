@@ -50,7 +50,7 @@ export function getPagesHtml() {
             </div>
         </div>
         <div data-page="impression" hidden>
-            ${head("Imprimer", `<span id="nx-print-count"></span>`, `<button type="button" class="nx-text-btn" data-nx="page-back">Retour aux groupes</button>`)}
+            ${head("Imprimer", `<span id="nx-print-count"></span>`, `<button type="button" class="nx-icon-btn" data-nx="page-back" aria-label="Retour aux groupes" title="Retour aux groupes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"></path></svg></button>`)}
             <div id="nx-slot-print" class="nx-box nx-print-page"></div>
         </div>
         <div data-page="compte" hidden>
@@ -73,7 +73,7 @@ export function getPagesHtml() {
                 ${box("Nouveautés", `
                     ${newsHtml(CHANGELOG.slice(0, NEWS_MAX)).replace("<details", "<details open")}
                     <div id="nx-help-older" hidden>${newsHtml(CHANGELOG.slice(NEWS_MAX))}</div>
-                    <button type="button" class="nx-text-btn" data-nx="all-news" aria-expanded="false" aria-controls="nx-help-older">Voir toutes les nouveautés</button>`)}
+                    <button type="button" class="nx-text-btn" data-nx="all-news" aria-expanded="false" aria-controls="nx-help-older"><span>Voir toutes les nouveautés</span>${CHEVRON}</button>`)}
             </div>
         </div>`;
 }
@@ -142,7 +142,7 @@ function showCurrent() {
     byId("app-next").classList.toggle("has-page", Boolean(current));
     byId("app-next").classList.toggle("has-decide", current === "decide");
     byId("nx-page").querySelectorAll("[data-page]").forEach((el) => { el.hidden = el.dataset.page !== current; });
-    Object.entries({ "nx-infos-btn": "infos", "nx-profile-btn": "compte", "nx-help-btn": "aide" })
+    Object.entries({ "nx-infos-btn": "infos", "nx-profile-btn": "compte", "nx-help-btn": "aide", "nx-print-open": "impression" })
         .forEach(([id, page]) => byId(id).setAttribute("aria-pressed", String(page === current)));
     byId("nx-menu-btn").classList.toggle("is-on", ["compte", "aide"].includes(current));
     syncPage();
@@ -265,7 +265,7 @@ export const PAGE_ACTIONS = {
         const older = byId("nx-help-older");
         older.hidden = !older.hidden;
         btn.setAttribute("aria-expanded", String(!older.hidden));
-        btn.textContent = older.hidden ? "Voir toutes les nouveautés" : "Voir moins de nouveautés";
+        btn.querySelector("span").textContent = older.hidden ? "Voir toutes les nouveautés" : "Voir moins de nouveautés";
     }
 };
 

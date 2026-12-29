@@ -36,7 +36,7 @@ export function getNouvelleHtml() {
                 </div>
             </header>
             <aside id="nx-side" class="nx-side" aria-labelledby="nx-side-title">
-                <div class="nx-side-head"><div><h2 id="nx-side-title">Filtres</h2><p id="nx-side-days" class="nx-soft"></p></div><button type="button" id="nx-side-reset" class="nx-text-btn" data-nx="reset">Réinitialiser</button></div>
+                <div class="nx-side-head"><div><h2 id="nx-side-title">Filtres</h2><p id="nx-side-count" class="nx-soft" role="status"></p></div><button type="button" id="nx-side-reset" class="nx-reset" data-nx="reset" aria-label="Réinitialiser tous les filtres" title="Réinitialiser tous les filtres">${svg("M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8m0-5v5h5", 20)}</button></div>
                 <div id="nx-side-body"></div>
             </aside>
             <div class="nx-views">
@@ -46,7 +46,7 @@ export function getNouvelleHtml() {
                     <input type="search" id="nx-search-input" class="nx-search-input" placeholder="Rechercher…" aria-label="Rechercher un groupe, un style ou un titre">
                 </div>
                 <button type="button" id="nx-filters-open" class="nx-filters-open" data-nx="filters">${svg(FILTERS, 20)}Filtres<strong id="nx-filters-open-count"></strong></button>
-                <div class="nx-switch nx-views-infos"><button type="button" id="nx-infos-btn" data-nx="page" data-value="infos">Infos festival</button></div>
+                <div class="nx-switch nx-views-infos"><button type="button" id="nx-infos-btn" data-nx="page" data-value="infos">Infos festival</button><button type="button" id="nx-print-open" data-nx="print" aria-label="Imprimer ou enregistrer en PDF" title="Imprimer ou enregistrer en PDF">${svg("M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7z", 22)}<span>Imprimer</span></button></div>
             </div>
         </div>
         <main id="nx-main" class="nx-main" tabindex="-1"></main>
@@ -58,8 +58,8 @@ export function getNouvelleHtml() {
         <div id="nx-filters" class="nx-filters-backdrop hidden">
             <section class="nx-filters" role="dialog" aria-modal="true" aria-labelledby="nx-filters-title">
                 <header class="nx-filters-head">
-                    <h2 id="nx-filters-title">Filtres</h2>
-                    <button type="button" id="nx-filters-reset" class="nx-text-btn" data-nx="reset">Réinitialiser</button>
+                    <div><h2 id="nx-filters-title">Filtres</h2><p id="nx-filters-count" class="nx-on-wide" role="status"></p></div>
+                    <button type="button" id="nx-filters-reset" class="nx-reset" data-nx="reset" aria-label="Réinitialiser tous les filtres" title="Réinitialiser tous les filtres">${svg("M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8m0-5v5h5", 20)}</button>
                     <button type="button" id="nx-filters-close" class="nx-icon-btn" data-nx="close-filters" aria-label="Fermer">${svg("M5 5l14 14M19 5L5 19", 24)}</button>
                 </header>
                 <div id="nx-filters-body" class="nx-filters-body"></div>

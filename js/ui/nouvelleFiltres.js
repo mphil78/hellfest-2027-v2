@@ -36,9 +36,8 @@ function lineHtml({ action, value = "", label, on, count = "", before = "", aria
     return `<button type="button" class="nx-line ${on ? "is-on" : ""}" data-nx="${action}" data-value="${escapeHtml(value)}" aria-pressed="${on}"${ariaLabel ? ` aria-label="${escapeHtml(ariaLabel)}"` : ""}>${before}<span class="nx-line-label">${escapeHtml(label)}</span>${count === "" ? "" : `<span class="nx-line-count">${count}</span>`}${TICK}</button>`;
 }
 
-const resetHtml = (section, label, active) => active
-    ? `<button type="button" class="nx-section-reset" data-nx="f-reset" data-value="${section}" aria-label="Réinitialiser : ${label}" title="Réinitialiser : ${label}">${RESET}</button>`
-    : "";
+// Une seule icône pour tout remettre à zéro. Sa place est toujours réservée ; elle ne se voit que si elle sert.
+const resetHtml = (action, value, label, active) => `<button type="button" class="nx-reset" data-nx="${action}" data-value="${value}" aria-label="${label}" title="${label}" ${active ? "" : "hidden"}>${RESET}</button>`;
 
 // Ce que filtre une partie, dit à côté de son titre : le nom s'il n'y en a qu'un, sinon le nombre.
 function summary(id, labels, none) {
@@ -56,7 +55,7 @@ function foldHtml(id, title, chosen, none, body) {
                     <span class="nx-fold-summary">${escapeHtml(summary(id, chosen, none))}</span>
                     ${CHEVRON}
                 </button>
-                ${resetHtml(id, title, chosen.length > 0)}
+                ${resetHtml("f-reset", id, `Réinitialiser : ${title}`, chosen.length > 0)}
             </div>
             ${open ? `<div class="nx-fold-body">${body}</div>` : ""}
         </section>`;
@@ -91,7 +90,7 @@ function bodyHtml() {
         const label = escapeHtml(HEART_STAMPS[color].label);
         return `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="f-heart" data-value="${color}" aria-pressed="${on}" aria-label="${label}" title="${label}">${heart(on)}</button>`;
     }).join("");
-    const picks = (label, buttons, action, all) => `<div class="nx-line nx-line--picks" role="group" aria-label="${label}"><span class="nx-line-label">${label}</span>${buttons}<button type="button" class="nx-text-btn" data-nx="${action}">${all}</button></div>`;
+    const picks = (label, buttons, action, all, active) => `<div class="nx-line nx-line--picks" role="group" aria-label="${label}"><span class="nx-line-label">${label}</span>${buttons}${resetHtml(action, "", all, active)}</div>`;
 
     const stages = getStageOrder().map((stage) => lineHtml({
         action: "f-stage",
@@ -117,8 +116,8 @@ function bodyHtml() {
         ${foldHtml("jours", "Jours", getDays().filter((day) => state.selectedDays.has(day)).map(shortDay), "Tous", `<div class="nx-lines-2">${days}</div>`)}
         ${foldHtml("groupes", "Mes groupes", chosenGroups, "Tous", `
             ${groups}
-            ${picks("Notes", stars, "f-stars", state.ratingFilters.size ? "Aucune" : "Toutes")}
-            ${picks("Tampons", hearts, "f-hearts", state.heartFilters.size ? "Aucun" : "Tous")}
+            ${picks("Notes", stars, "f-stars", "Toutes les notes", state.ratingFilters.size > 0)}
+            ${picks("Tampons", hearts, "f-hearts", "Tous les tampons", state.heartFilters.size > 0)}
             <button type="button" class="nx-line" role="switch" aria-checked="${state.showTrashInline}" data-nx="f-trash" ${!hiddenTotal || state.showHiddenOnly ? "disabled" : ""}><span class="nx-line-label">Inclure les masqués</span><span class="nx-toggle"></span></button>`)}
         ${foldHtml("scenes", "Scènes", getStageOrder().filter((s) => state.selectedStages.has(s)), "Toutes", `<div class="nx-lines-2 nx-lines-stages">${stages}</div>`)}
         ${foldHtml("styles", "Styles", families.filter((f) => state.selectedStyles.has(f.id)).map((f) => f.label), "Tous", styles)}`;
@@ -126,8 +125,10 @@ function bodyHtml() {
 
 export const isFiltersOpen = () => Boolean(opener);
 
-export function renderFilters(applyLabel) {
+export function renderFilters(applyLabel, countText) {
     if (applyLabel) byId("nx-filters-apply").textContent = applyLabel;
+    // Écrit seulement s'il change : les lecteurs d'écran l'annoncent.
+    if (countText) ["nx-side-count", "nx-filters-count"].forEach((id) => { if (byId(id).textContent !== countText) byId(id).textContent = countText; });
     const nothing = countActiveFilters() === 0 && !state.searchQuery.trim();
     if (sideColumn.matches) {
         byId("nx-side-body").innerHTML = bodyHtml();
@@ -175,26 +176,33 @@ const update = (change) => ({ value }) => {
     notifyUiUpdate();
 };
 
+// L'icône disparaît ou se grise une fois utilisée : le focus passe à ce qu'elle a remis à zéro.
+const resetThen = (run, next) => (data, btn) => {
+    const box = btn.closest(".nx-side, .nx-filters");
+    run(data);
+    box?.querySelector(next(data))?.focus({ preventScroll: true });
+};
+
 // Ajoutées aux actions de ui/nouvelle.js (attribut data-nx).
 export const FILTER_ACTIONS = {
     filters: openFilters,
     "close-filters": closeFilters,
-    reset: resetAllFilters,
+    reset: resetThen(resetAllFilters, () => ".nx-fold-btn"),
     "f-fold": ({ value }, btn) => {
         const body = btn.closest("#nx-side-body, #nx-filters-body");
         opened[value] = !opened[value];
         renderFilters();
         body.querySelector(`.nx-fold-btn[data-value="${value}"]`).focus({ preventScroll: true });
     },
-    "f-reset": update((section) => SECTION_RESETS[section]()),
+    "f-reset": resetThen(update((section) => SECTION_RESETS[section]()), ({ value }) => `.nx-fold-btn[data-value="${value}"]`),
     "f-day": update((day) => toggleInSet(state.selectedDays, day)),
     "f-stage": update((stage) => toggleInSet(state.selectedStages, stage)),
     "f-style": update((id) => toggleInSet(state.selectedStyles, id)),
     "f-ro": ({ value }) => toggleRoFilter(value),
     "f-star": ({ value }) => toggleRatingFilter(Number(value)),
-    "f-stars": toggleAllRatings,
+    "f-stars": resetThen(toggleAllRatings, () => '[data-nx="f-star"]'),
     "f-heart": ({ value }) => toggleHeartFilter(value),
-    "f-hearts": toggleAllHearts,
+    "f-hearts": resetThen(toggleAllHearts, () => '[data-nx="f-heart"]'),
     "f-hidden": update(() => { state.showHiddenOnly = !state.showHiddenOnly; }),
     "f-trash": update(() => { state.showTrashInline = !state.showTrashInline; })
 };
