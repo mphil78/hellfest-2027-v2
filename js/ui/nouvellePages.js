@@ -1,6 +1,6 @@
-// Pages du milieu de la nouvelle interface, sur grand écran seulement : Infos festival, Mon compte, Aide et Imprimer.
-// Elles remplacent la vue entre les filtres et la colonne de droite. Leurs formulaires sont ceux des fenêtres communes,
-// déplacés ici (initMoves) puis remis à leur place quand l'écran rétrécit ou que l'interface change : même code, mêmes id.
+// Pages de la nouvelle interface : À décider (sur téléphone seulement), Infos festival, Mon compte, Aide et Imprimer.
+// Sans fenêtre : elles remplacent la vue, au milieu sur grand écran, en pleine page sur téléphone. Leurs formulaires sont
+// ceux des fenêtres communes, déplacés ici (initMoves) puis remis à leur place dans l'interface actuelle : même code, mêmes id.
 import { CHANGELOG, GUIDE } from "../config/changelog.js";
 import { getDays, getEditionConfig, getLineup } from "../state/edition.js";
 import { state } from "../state/store.js";
@@ -12,9 +12,8 @@ import { getEditionEndTime, getEditionStartTime } from "./header.js";
 import { closeAccountModal, fillAccount, isAccountModalOpen } from "./modals.js";
 import { hasUnreadNews, markNewsRead } from "./news.js";
 import { datesLabel, dayLabel, isNouvelle, isProgrammeShown, syncPage, wideScreen } from "./nouvelle.js";
-import { openAccountPanel } from "./nouvelleFenetres.js";
 import { CHEVRON } from "./nouvelleFiltres.js";
-import { closePrintModal, isPrintModalOpen, resetPrint, showPrintWindow } from "./print.js";
+import { closePrintModal, isPrintModalOpen, resetPrint } from "./print.js";
 
 const byId = (id) => document.getElementById(id);
 const DAY_MS = 86400000;
@@ -23,8 +22,8 @@ const NEWS_MAX = 5;
 let current = null;
 let opener = null;
 let adminFilled = false;
+let savedTop = 0; // téléphone : position de la vue pendant qu'une page est ouverte
 
-export const isPageMode = () => isNouvelle() && wideScreen.matches;
 export const currentPage = () => current;
 
 /* ---------- Ossature ---------- */
@@ -70,7 +69,7 @@ export function getPagesHtml() {
         <div data-page="aide" hidden>
             ${head("Aide", `<span id="nx-help-version">Festiv'All</span>`)}
             <div class="nx-boxes">
-                ${box("Mode d'emploi", foldsHtml(GUIDE.map(([title, text]) => [title, `<p>${escapeHtml(text)}</p>`])))}
+                ${box("Mode d'emploi", foldsHtml(GUIDE.map(([title, wide, small]) => [title, small ? `<p class="nx-on-wide">${escapeHtml(wide)}</p><p class="nx-on-small">${escapeHtml(small)}</p>` : `<p>${escapeHtml(wide)}</p>`])))}
                 ${box("Nouveautés", `
                     ${newsHtml(CHANGELOG.slice(0, NEWS_MAX)).replace("<details", "<details open")}
                     <div id="nx-help-older" hidden>${newsHtml(CHANGELOG.slice(NEWS_MAX))}</div>
@@ -101,41 +100,29 @@ function initMoves() {
     });
 }
 
-// Range chaque élément du côté qui l'affiche. La recherche passe de l'en-tête à la ligne des vues.
+// Range chaque élément du côté de l'interface qui l'affiche.
 function placeShared() {
-    const wide = isPageMode();
-    const active = document.activeElement;
+    const inPages = isNouvelle();
     moves.forEach(({ el, slot, home }) => {
-        if (wide && el.parentElement !== slot) slot.append(el);
-        else if (!wide && el.parentElement === slot) home.after(el);
+        if (inPages && el.parentElement !== slot) slot.append(el);
+        else if (!inPages && el.parentElement === slot) home.after(el);
     });
-    const search = byId("nx-search-row");
-    if (wide) byId("nx-infos-btn").parentElement.before(search);
-    else document.querySelector(".nx-header").append(search);
-    if (active !== document.activeElement && active?.isConnected) active.focus({ preventScroll: true });
 }
 
-// Appelé quand la largeur ou l'interface change : ce qui était ouvert se retrouve sous sa forme de l'autre côté.
-// Renvoie l'onglet à montrer sur petit écran.
-export function arrangePages(tab) {
-    const wide = isPageMode();
-    const editing = document.activeElement?.closest("#account-address-section, #change-password-section")?.id || null;
+// Appelé quand la largeur ou l'interface change. Une page ouverte le reste, sauf « À décider », qui est une colonne sur grand écran ;
+// une fenêtre laissée ouverte par l'interface actuelle devient la page équivalente.
+export function arrangePages() {
     placeShared();
-    if (!wide) {
-        const was = current;
+    if (!isNouvelle()) {
         current = null;
         showCurrent();
-        if (!isNouvelle()) return tab;
-        if (was === "compte") {
-            openAccountPanel(editing); // la partie en cours de saisie reste dépliée
-            byId("account-modal").classList.remove("hidden");
-        } else if (was === "impression") showPrintWindow();
-        else if (was) return "plus";
-        return tab;
+        return;
     }
+    savedTop = 0;
+    if (wideScreen.matches && current === "decide") current = null;
     const from = isPrintModalOpen() ? "impression"
         : isAccountModalOpen() || isAdminModalOpen() ? "compte"
-            : isFestivalModalOpen() || tab === "plus" ? "infos" : null;
+            : isFestivalModalOpen() ? "infos" : null;
     const filled = isAccountModalOpen(); // garde ce qui est en cours de saisie
     closePrintModal();
     closeAccountModal();
@@ -145,26 +132,29 @@ export function arrangePages(tab) {
         current = from;
         adminFilled = false;
         if (from === "compte" && !filled) fillAccount();
-        showCurrent();
     }
-    return "groupes";
+    showCurrent();
 }
 
 /* ---------- Ouvrir, fermer ---------- */
 
 function showCurrent() {
     byId("app-next").classList.toggle("has-page", Boolean(current));
+    byId("app-next").classList.toggle("has-decide", current === "decide");
     byId("nx-page").querySelectorAll("[data-page]").forEach((el) => { el.hidden = el.dataset.page !== current; });
-    const pressed = { "nx-infos-btn": ["infos"], "nx-profile-btn": ["compte"], "nx-help-btn": ["aide"] };
-    Object.entries(pressed).forEach(([id, pages]) => {
-        if (isPageMode()) byId(id).setAttribute("aria-pressed", String(pages.includes(current)));
-        else byId(id).removeAttribute("aria-pressed");
-    });
+    Object.entries({ "nx-infos-btn": "infos", "nx-profile-btn": "compte", "nx-help-btn": "aide" })
+        .forEach(([id, page]) => byId(id).setAttribute("aria-pressed", String(page === current)));
+    byId("nx-menu-btn").classList.toggle("is-on", ["compte", "aide"].includes(current));
     syncPage();
 }
 
+const pageBox = () => byId(current === "decide" ? "nx-decide" : "nx-page");
+
 export function openPage(page, focus = true) {
-    if (!current) opener = document.activeElement;
+    if (!current) {
+        opener = document.activeElement;
+        savedTop = document.scrollingElement.scrollTop;
+    }
     if (current === "compte" && page !== "compte") closeAdminModal(); // replie le QR code
     current = page;
     if (page === "compte") {
@@ -176,21 +166,26 @@ export function openPage(page, focus = true) {
     showCurrent();
     renderPage();
     byId("nx-page").scrollTop = 0;
-    if (focus) byId("nx-page").focus({ preventScroll: true });
+    if (!wideScreen.matches) document.scrollingElement.scrollTop = 0;
+    if (focus) pageBox().focus({ preventScroll: true });
 }
 
-// Revient à la vue. Faux si aucune page n'est ouverte.
+// Revient à la vue, où elle en était. Faux si aucune page n'est ouverte.
 export function closePage({ refocus = false } = {}) {
     if (!current) return false;
     const was = current;
     if (current === "compte") closeAdminModal();
     current = null;
     showCurrent();
+    if (!wideScreen.matches) document.scrollingElement.scrollTop = savedTop;
     // L'icône d'imprimante est recréée à chaque rendu de la vue : on la retrouve par son id.
     if (refocus) (was === "impression" && byId("nx-print-btn") || (opener?.isConnected && opener !== document.body ? opener : byId("nx-main"))).focus({ preventScroll: true });
     opener = null;
     return true;
 }
+
+// La vue cachée a changé de contenu (autres jours, autre festival) : elle repartira du haut.
+export const forgetPlace = () => { savedTop = 0; };
 
 export const togglePage = (page) => current === page ? closePage({ refocus: true }) : openPage(page);
 
@@ -252,7 +247,7 @@ function renderAccount() {
 
 // À chaque rendu de l'interface. Les formulaires et les parties dépliées ne sont jamais recréés.
 export function renderPage() {
-    byId("nx-help-dot").classList.toggle("hidden", !hasUnreadNews());
+    document.querySelectorAll(".nx-help-dot").forEach((dot) => dot.classList.toggle("hidden", !hasUnreadNews()));
     if (current === "infos") renderInfos();
     if (current === "compte") renderAccount();
 }

@@ -1,8 +1,8 @@
-// Fenêtres communes, vues dans la nouvelle interface : textes plus courts, pavés du profil et réglages
+// Fenêtres communes, vues dans la nouvelle interface : textes plus courts et réglages
 // de l'impression sur un seul écran. Chaque élément ajouté ici agit sur celui de la fenêtre commune.
 import { printState } from "../state/store.js";
 import { escapeHtml } from "../utils/helpers.js";
-import { isNouvelle, paveIcon } from "./nouvelle.js";
+import { isNouvelle } from "./nouvelle.js";
 import { getPrintDayOptions, renderPrintOutput } from "./print.js";
 
 const byId = (id) => document.getElementById(id);
@@ -32,44 +32,6 @@ export function applyWindowTexts() {
         if (!el) return; // au démarrage, l'interface est choisie avant que les fenêtres existent
         if (!originalTexts.has(selector)) originalTexts.set(selector, el.innerHTML);
         el.innerHTML = isNouvelle() ? text : originalTexts.get(selector);
-    });
-}
-
-/* ---------- Pavés du profil ---------- */
-
-// Chaque pavé déclenche le bouton de la fenêtre commune, ou déplie une de ses parties.
-const ACCOUNT_PAVES = [
-    ["news", "Nouveautés", "account-news-btn"],
-    ["members", "Membres", "account-admin-btn"],
-    ["address", "Mon adresse", "account-address-section"],
-    ["password", "Mot de passe", "change-password-section"],
-    ["layout", "Interface actuelle", "account-ui-btn"],
-    ["logout", "Se déconnecter", "logout-user-btn"]
-];
-
-const isAccountPanel = (id) => id.endsWith("-section");
-
-export function openAccountPanel(openId) {
-    ACCOUNT_PAVES.filter(([, , id]) => isAccountPanel(id)).forEach(([, , id]) => {
-        byId(id).classList.toggle("nx-open", id === openId);
-        const pave = document.querySelector(`.nx-account-paves [data-target="${id}"]`);
-        pave.classList.toggle("is-on", id === openId);
-        pave.setAttribute("aria-expanded", String(id === openId));
-    });
-}
-
-function initAccountPaves() {
-    byId("account-news-btn").insertAdjacentHTML("beforebegin", `<div class="nx-only nx-account-paves">${ACCOUNT_PAVES.map(([iconName, label, id]) => `<button type="button" class="nx-pave nx-pave--row" data-target="${id}"${isAccountPanel(id) ? ` aria-expanded="false" aria-controls="${id}"` : ""}>${paveIcon(iconName)}<span>${label}</span></button>`).join("")}</div>`);
-    document.querySelector(".nx-account-paves").addEventListener("click", (e) => {
-        const id = e.target.closest("[data-target]")?.dataset.target;
-        if (!id) return;
-        const target = byId(id);
-        if (!isAccountPanel(id)) {
-            target.click();
-            return;
-        }
-        openAccountPanel(target.classList.contains("nx-open") ? null : id);
-        if (target.classList.contains("nx-open")) target.scrollIntoView({ block: "nearest" });
     });
 }
 
@@ -134,7 +96,6 @@ export function syncPrintPanel() {
 
 export function initWindows() {
     byId("admin-code-form").insertAdjacentHTML("beforebegin", `<h4 class="nx-only section-micro-label nx-invite-title">Inviter</h4>`);
-    initAccountPaves();
     initPrintPanel();
     applyWindowTexts();
 }

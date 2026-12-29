@@ -12,7 +12,7 @@ import { filterLineupBands } from "./filters.js";
 import { openTileZoomModal } from "./lineupView.js";
 import { isNouvelle, openSheet } from "./nouvelle.js";
 import { syncPrintPanel } from "./nouvelleFenetres.js";
-import { currentPage, isPageMode, openPage } from "./nouvellePages.js";
+import { currentPage, openPage } from "./nouvellePages.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts } from "../utils/time.js";
 
@@ -21,7 +21,7 @@ export function isPrintModalOpen() {
     return Boolean(printModalEl && !printModalEl.classList.contains("hidden"));
 }
 
-// Aperçu visible : dans sa fenêtre ou, sur grand écran, dans la page « Imprimer ».
+// Aperçu visible : dans sa fenêtre (interface actuelle) ou dans la page « Imprimer ».
 export const isPrintOpen = () => isPrintModalOpen() || currentPage() === "impression";
 
 function getPrintScopeLabel() {
@@ -554,19 +554,15 @@ export function resetPrint(scope = "active") {
     renderPrintOutput();
 }
 
-export function showPrintWindow() {
-    document.getElementById("print-modal")?.classList.remove("hidden");
-    document.body.classList.add("body-lock");
-}
-
 export function openPrintModal() {
-    if (isPageMode()) {
+    if (isNouvelle()) {
         openPage("impression");
         return;
     }
     closePrintOptionsModal();
     closePrintSelectModal();
-    showPrintWindow();
+    document.getElementById("print-modal")?.classList.remove("hidden");
+    document.body.classList.add("body-lock");
     resetPrint();
 }
 

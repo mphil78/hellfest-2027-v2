@@ -63,40 +63,37 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .nx-square { flex: none; width: 10px; height: 10px; background: var(--nx-stage); }
 
-/* En-tête : sombre dans les deux modes, pour les logos clairs */
-.nx-header { position: sticky; top: 0; z-index: 30; padding: env(safe-area-inset-top) 0 10px; background: var(--zinc-950); color: #f6f3ef; }
-.nx-topbar, .nx-fest-row, .nx-search-row { max-width: 1100px; margin: 0 auto; }
-.nx-topbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 18px; }
+/* En-tête : sombre dans les deux modes, pour les logos clairs. Sa mise en place : « Petit écran » et « Grand écran », à la fin. */
+.nx-header { background: var(--zinc-950); color: #f6f3ef; }
 /* Le logo Festiv'All ne dépend pas du festival, ni de ses couleurs. */
-.nx-brand { min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; font-family: 'Anton', 'Inter', sans-serif; font-size: clamp(17px, 5.8vw, 21px); line-height: 1; white-space: nowrap; }
-.nx-brand img { flex: none; width: 32px; height: 32px; }
+.nx-brand { min-width: 0; display: flex; align-items: center; font-family: 'Anton', 'Inter', sans-serif; line-height: 1; white-space: nowrap; }
+.nx-brand img { flex: none; }
 .nx-brand i { font-style: normal; color: #ff5a52; }
-.nx-fest-row { display: flex; gap: 4px; padding: 0 18px; }
-.nx-fest { flex: none; width: 70px; height: 46px; display: grid; grid-template: 30px 16px / auto auto; place-content: center; align-items: center; justify-items: center; column-gap: 2px; font-size: 13px; line-height: 1; }
-.nx-fest > :where(img, #nx-fest-name) { grid-column: 1 / -1; max-width: 66px; }
-.nx-fest img { width: 66px; height: 28px; object-fit: contain; }
-.nx-fest > svg { width: 12px; height: 12px; justify-self: start; }
-#nx-fest-name { display: none; overflow: hidden; font-size: 12px; text-align: center; }
-.nx-fest.no-logo img, .nx-fest-text small { display: none; }
+.nx-fest { flex: none; display: flex; align-items: center; }
+.nx-fest img { width: auto; object-fit: contain; }
+.nx-fest > svg { flex: none; }
+#nx-fest-name { display: none; }
+.nx-fest.no-logo img { display: none; }
 .nx-fest.no-logo #nx-fest-name { display: block; }
-.nx-fest-text { justify-self: end; }
 .nx-topbar-actions { display: flex; }
 .nx-icon-btn { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
-.nx-badge { position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #ffc14d; color: #17120f; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
+.nx-badge { position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #ffc14d; color: #17120f; font-size: 12px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; }
 .nx-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f6f3ef; color: #17120f; font-size: 14px; font-weight: 700; }
 .nx-sync-dot { position: absolute; right: 5px; bottom: 6px; width: 11px; height: 11px; border: 2px solid var(--zinc-950); border-radius: 50%; }
-.nx-days { flex: 1; min-width: 0; display: flex; gap: 4px; }
-.nx-day { flex: 1 1 0; min-width: 0; height: 46px; background: #242023; color: #c4bebc; font-family: 'Anton', 'Inter', sans-serif; font-size: clamp(15px, 4.7vw, 20px); letter-spacing: 0.02em; white-space: nowrap; text-transform: uppercase; }
-.nx-day { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.nx-day.is-on { background: var(--red-600); color: #ffffff; }
-.nx-day[aria-current] { color: #ffffff; box-shadow: inset 0 -4px #ffffff; }
-.nx-search-row { padding: 10px 18px 0; }
-.nx-search-input { width: 100%; height: 46px; padding: 0; border-bottom: 2px solid #f6f3ef; background: none; color: #f6f3ef; font-size: 17px; font-weight: 600; }
-.nx-search-input::placeholder { color: #b9b4b2; }
+.nx-help-dot { position: absolute; top: 9px; right: 7px; width: 12px; height: 12px; border-radius: 50%; background: #ffc14d; }
+.nx-days { display: flex; }
+.nx-day { min-width: 0; font-family: 'Anton', 'Inter', sans-serif; letter-spacing: 0.02em; white-space: nowrap; text-transform: uppercase; }
+/* La recherche, à sa place dans la ligne des vues */
+.nx-search-row { position: relative; min-width: 0; }
+.nx-search-row > svg { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--nx-soft); pointer-events: none; }
+.nx-search-input { display: block; width: 100%; height: 42px; padding: 0 12px 0 42px; background: var(--nx-card); color: var(--nx-ink); font-size: 17px; font-weight: 600; }
+.nx-search-input::placeholder { color: var(--nx-soft); }
 
-.nx-side, .nx-decide { display: none; }
+.nx-side, .nx-decide, .nx-page { display: none; }
+.nx.has-page > .nx-main, .nx.has-page > .nx-main .nx-tick { visibility: hidden; } /* elle garde sa position et ses mesures */
+.nx.has-page:not(.has-decide) > .nx-page { display: block; }
 .nx-main:focus, .nx-page:focus, .nx-decide:focus { outline: 0; }
-.nx-main { max-width: 1100px; min-height: 60vh; margin: 0 auto; padding: 0 18px calc(96px + env(safe-area-inset-bottom)); }
+.nx-main { position: relative; max-width: 1100px; min-height: 60vh; margin: 0 auto; padding: 0 18px calc(96px + env(safe-area-inset-bottom)); }
 .nx-day-section { padding-bottom: 20px; }
 .nx-day-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 12px 0 8px; font-size: 14px; }
 .nx .weather-badge { margin-left: auto; font-size: 14px; color: var(--nx-ink); }
@@ -205,7 +202,15 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-bubble--editions small { font-size: 14px; color: #b9b4b2; }
 .nx-bubble--editions .nx-tick { visibility: hidden; color: #f87171; }
 .nx-bubble--editions [aria-pressed="true"] .nx-tick { visibility: visible; }
-.nx-bubble--editions .nx-editions-more { min-height: 48px; border-top: 1px solid #4a4441; font-weight: 700; }
+/* Menu ☰ et festivals sur petit écran : un panneau d'un bord à l'autre, sous la première ligne. */
+.nx-bubble.is-panel { left: 0; right: 0; width: auto; padding: 4px 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.nx-bubble.is-panel::before { inset: 0; }
+.nx-bubble.is-panel::after { content: none; }
+.nx-bubble.is-panel > div { flex: 1; max-height: calc(var(--nx-room, 100vh) - 16px); }
+.nx-menu-mark { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.nx-menu-mark .nx-avatar { width: 34px; height: 34px; font-size: 16px; }
+.nx-menu-mark .nx-sync-dot { right: 2px; bottom: 2px; border-color: #17120f; }
+.nx-menu-mark .nx-help-dot { top: 4px; right: 3px; }
 .nx-jump [aria-current] { background-image: linear-gradient(#17120f 0 0); background-repeat: no-repeat; background-position: 50% calc(100% - 7px); background-size: calc(100% - 28px) 3px; }
 .nx-card .nx-tile-top { height: 20px; gap: 4px; margin-right: 0; }
 .nx-card .band-flag-img { flex: none; width: 24px; }
@@ -241,7 +246,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 :is(.nx-switch button, .nx .programme-who-btn) { min-height: 46px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-size: 17px; font-weight: 600; color: var(--nx-soft); }
 :is(.nx-switch button:is(.is-on, [aria-pressed="true"]), .nx .programme-who-btn.is-active) { border-bottom-color: var(--nx-accent); background: none; font-weight: 700; color: var(--nx-ink); }
 .nx-programme { margin-top: 14px; }
-.nx-hour { margin-bottom: 18px; scroll-margin-top: 130px; }
+.nx-hour { margin-bottom: 18px; scroll-margin-top: calc(var(--nx-header, 116px) + 14px); }
 .nx-hour-title { margin-bottom: 6px; font-family: 'Anton', 'Inter', sans-serif; font-size: 26px; line-height: 1.2; }
 .nx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; }
 .nx-tile { position: relative; display: flex; min-height: 112px; background: var(--nx-card); }
@@ -345,14 +350,9 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx .programme-keep-btn span { height: 30px; display: grid; place-items: center; padding: 0 8px; background: #17120f; }
 .nx :is(.programme-gap, .programme-empty) { font-size: 14px; color: var(--nx-soft); }
 
-/* Plus */
-.nx-more { max-width: 720px; }
-.nx-main > .nx-title { padding-top: 16px; }
-.nx-countdown { margin-bottom: 12px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.nx-more-row { width: 100%; min-height: 64px; padding: 10px 0; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--nx-rule); text-align: left; }
-.nx-more-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nx-more-row { width: 100%; min-height: 56px; padding: 10px 0; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--nx-rule); text-align: left; }
 .nx-more-row > .nx-chevron, .nx-line > .nx-chevron { transform: rotate(-90deg); }
-.nx-more-row strong { font-size: 18px; font-weight: 700; }
+.nx-more-row strong { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
 
 .nx-empty { max-width: 420px; margin: 48px auto; display: flex; flex-direction: column; gap: 10px; text-align: center; font-size: 17px; }
 .nx-banner { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 4px 0; border-bottom: 1px solid var(--nx-rule); }
@@ -361,10 +361,9 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 
 /* Onglets du bas */
 .nx-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--nx-rule); background: var(--nx-bar); }
-.nx-tab { flex: 1 1 0; max-width: 180px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--nx-soft); }
+.nx-tab { position: relative; flex: 1 1 0; max-width: 180px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--nx-soft); }
 .nx-tab.is-on { color: var(--nx-accent); }
-/* Grand écran seulement : ligne des vues, pages du milieu, aide */
-#nx-help-btn, .nx-views, .nx-page, .nx-search-row > svg, #nx-side-days:empty { display: none; }
+.nx-tab .nx-badge { top: 5px; right: auto; left: calc(50% + 8px); background: var(--red-600); color: #ffffff; }
 
 /* Fiche d'un groupe */
 .nx-sheet-backdrop { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.65); }
@@ -518,12 +517,8 @@ html[data-ui="nouvelle"] :is(#admin-modal .modal-dialog, #nx-slot-admin) { displ
 html[data-ui="nouvelle"] :is(#admin-modal .modal-dialog, #nx-slot-admin) > :not(#admin-qr-btn, #admin-backup-btn) { grid-column: 1 / -1; }
 html[data-ui="nouvelle"] #admin-qr-box { order: 1; }
 
-/* Profil : les pavés remplacent les boutons communs et déplient l'adresse ou le mot de passe. */
-.nx-account-paves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-html[data-ui="nouvelle"] :is(#account-news-btn, #account-admin-btn, #account-ui-btn, #logout-user-btn, #account-address-section:not(.nx-open), #change-password-section:not(.nx-open)) { display: none; }
-#account-modal:has(#account-admin-btn.hidden) [data-target="account-admin-btn"],
-#account-modal:has(#account-address-section.hidden) [data-target="account-address-section"],
-#account-modal:has(#change-password-section.hidden) :is([data-target="change-password-section"], [data-target="logout-user-btn"]) { display: none; }
+/* Mon compte : ces boutons de la fenêtre commune ont leur équivalent dans la page. */
+html[data-ui="nouvelle"] :is(#account-news-btn, #account-admin-btn, #account-ui-btn, #logout-user-btn) { display: none; }
 
 html[data-ui="nouvelle"] :is(.form-label, .section-micro-label) { font-size: 15px; font-weight: 700; text-transform: none; color: var(--nx-ink); }
 html[data-ui="nouvelle"] .section-micro-label { font-family: 'Anton', 'Inter', sans-serif; font-size: 21px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
@@ -663,6 +658,152 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     :is(.nx-edition-logo, .nx-edition-logo img) { width: 84px; }
 }
 
+/* ---------- Pages : Infos festival, Mon compte, Aide, Imprimer. Au milieu sur grand écran, en pleine page sur petit écran. ---------- */
+.nx-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 20px 0 18px; }
+.nx-page-title { margin: 0; font-family: 'Anton', 'Inter', sans-serif; font-size: 38px; font-weight: 400; line-height: 1.15; text-transform: uppercase; }
+.nx-page-head p { margin: 4px 0 0; font-size: 16px; }
+.nx-page-countdown { flex: none; text-align: right; }
+.nx-page-countdown strong { display: block; font-family: 'Anton', 'Inter', sans-serif; font-size: 38px; font-weight: 400; line-height: 1.1; color: var(--nx-accent); }
+.nx-boxes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.nx-boxes > div { display: grid; gap: 14px; min-width: 0; }
+.nx-box { min-width: 0; padding: 16px 18px 18px; background: var(--nx-card); }
+.nx-box--wide { grid-column: 1 / -1; }
+.nx-box p { margin: 0; }
+.nx-box > .nx-section-title { margin: 0 0 8px; }
+.nx-box--actions, .nx-route-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.nx-slot { display: contents; }
+html[data-ui="nouvelle"] #nx-page :is(.btn, .btn-primary, .form-buttons-row .btn-secondary) { width: auto; min-height: 46px; padding: 4px 16px; justify-content: center; font-size: 16px; text-align: center; }
+#nx-page .nx-more-row:last-child, #nx-page .nx-details:last-of-type { border-bottom: 0; }
+/* Y aller, météo : le titre du bloc remplace celui de la fenêtre. */
+#nx-page :is(.festival-route-meta, .festival-weather-box) > .section-micro-label { display: none; }
+#nx-page .festival-route-meta { flex: 1 0 100%; }
+html[data-ui="nouvelle"] #nx-page .festival-route-btn { order: 0; }
+#nx-page .nx-route { margin: 0 0 4px; padding: 0; background: none; }
+#nx-page .weather-source { color: var(--nx-soft); }
+.nx-day-bars { margin: 0; padding: 0; list-style: none; }
+.nx-day-bars li { display: grid; grid-template-columns: 56px minmax(20px, 1fr) auto; align-items: center; gap: 12px; min-height: 38px; }
+.nx-day-bars i { width: calc(var(--nx-share) * 100%); height: 14px; background: var(--red-600); }
+.nx-day-bars span { font-size: 14px; white-space: nowrap; }
+.nx-day-bars + p { margin-top: 8px; }
+/* Mon compte : les formulaires de la fenêtre du profil, tous dépliés. */
+html[data-ui="nouvelle"] #nx-page :is(#account-address-section, #change-password-section):not(.hidden) { display: flex; padding: 0; }
+#nx-page #account-address-section { margin-top: 16px; }
+#nx-page :is(#account-address-section, #change-password-section) > .section-micro-label { display: none; }
+#nx-page .form-buttons-row { display: flex; flex-wrap: wrap; justify-content: flex-start; }
+#nx-page .modal-form > .btn { align-self: flex-start; }
+#nx-page #admin-code-form > .btn { align-self: flex-end; }
+#nx-slot-admin { margin-top: 10px; }
+html[data-ui="nouvelle"] #nx-page .admin-member { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 8px 8px 12px; }
+#nx-page .admin-member-list { gap: 6px; }
+html[data-ui="nouvelle"] #nx-page .admin-member-actions { margin: 0; }
+html[data-ui="nouvelle"] #nx-page .admin-action { flex: none; min-height: 40px; padding: 4px 12px; font-size: 14px; }
+/* Aide */
+.nx-details { border-bottom: 1px solid var(--nx-rule); }
+.nx-details summary { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 16px; font-weight: 700; line-height: 1.25; cursor: pointer; list-style: none; }
+.nx-details summary::-webkit-details-marker { display: none; }
+.nx-details summary::after { content: "+"; flex: none; width: 16px; font-size: 22px; line-height: 1; text-align: center; }
+.nx-details[open] summary::after { content: "–"; }
+.nx-details p { padding: 0 30px 10px 0; }
+#nx-help-older { border-top: 1px solid var(--nx-rule); }
+/* Imprimer : les réglages, puis l'aperçu à la largeur de la colonne. */
+#nx-page .nx-print-panel { padding: 0; }
+html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top: 16px; padding: 14px; overflow: hidden; }
+#nx-page .print-page { zoom: var(--nx-zoom, 1); }
+
+/* À décider : la colonne de droite sur grand écran, une page sur petit écran. */
+:is(.nx-decide > h2, .nx-side-head h2) { margin: 0; font-family: 'Anton', 'Inter', sans-serif; font-size: 28px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
+:is(.nx-decide, .nx-side) p { margin: 2px 0 0; }
+.nx-decide section { margin-top: 20px; }
+.nx-decide h3 { margin: 0; }
+.nx-decide ul { margin: 0; padding: 0; list-style: none; }
+.nx-decide li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--nx-rule); }
+.nx-decide-band { flex: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 5px 0; text-align: left; }
+.nx-decide-band > span:last-child { min-width: 0; font-size: 14px; color: var(--nx-soft); }
+.nx-decide-band :is(strong, .nx-decide-crew) { display: block; overflow-wrap: anywhere; }
+.nx-decide-band strong { font-size: 16px; line-height: 1.2; color: var(--nx-ink); }
+.nx-decide-crew { font-weight: 600; color: var(--nx-ink); }
+.nx-decide-pair { background: var(--nx-bg); }
+.nx-decide .nx-decide-pair { margin-top: 8px; padding: 0 10px; }
+.nx-decide-pair li:last-child { border: 0; }
+.nx-keep { flex: none; height: 36px; padding: 0 12px; background: var(--nx-ink); color: var(--nx-bg); font-size: 14px; font-weight: 700; }
+
+/* ---------- Petit écran : en-tête sur deux lignes, vues et recherche toujours visibles, pages entières, barre du bas. ---------- */
+@media (max-width: 999.98px) {
+    :is(.nx-filters-btn, #nx-light-btn, #nx-help-btn, #nx-profile-btn, .nx-views-infos, .nx-on-wide) { display: none; }
+    .nx-top { position: sticky; top: 0; z-index: 30; background: var(--nx-bg); }
+    /* 8 px, le logo (32 px), 8 px, les jours (32 px), 8 px. Marge des deux lignes de chaque côté : --nx-head-side. */
+    .nx-header { --nx-head-side: 0px; display: grid; grid-template: 48px 40px / minmax(0, 1fr) auto auto; padding: env(safe-area-inset-top) max(var(--nx-head-side), env(safe-area-inset-right)) 0 max(var(--nx-head-side), env(safe-area-inset-left)); }
+    /* Les boutons vont du haut à 44 px, leur dessin est centré sur le logo ; les jours prennent la suite. */
+    .nx-header :is(.nx-brand, .nx-fest, .nx-icon-btn) { height: 44px; padding-top: 4px; }
+    .nx-brand { gap: 8px; font-size: clamp(17px, 5.8vw, 21px); }
+    .nx-brand img { width: 32px; height: 32px; }
+    .nx-fest-row { display: contents; }
+    .nx-fest { gap: 5px; padding-inline: 4px; font-size: 16px; }
+    .nx-fest img { height: 34px; max-width: clamp(62px, 21vw, 78px); }
+    .nx-fest > svg { width: 13px; height: 13px; }
+    .nx-fest-text small { display: none; }
+    .nx-fest.no-logo #nx-fest-name { max-width: clamp(68px, 21vw, 110px); font-size: 13px; line-height: 1.1; text-align: right; }
+    .nx-topbar-actions { grid-area: 1 / 3; }
+    #nx-menu-btn.is-on { background: #353035; }
+    #nx-menu-btn .nx-sync-dot { right: 3px; bottom: 5px; }
+    #nx-menu-btn .nx-help-dot { top: 6px; right: 3px; box-shadow: 0 0 0 2px var(--zinc-950); }
+    .nx-days { grid-area: 2 / 1 / auto / -1; gap: 4px; }
+    .nx-day { position: relative; flex: 1 1 0; height: 32px; background: #242023; color: #c4bebc; font-size: clamp(15px, 4.7vw, 17px); line-height: 32px; text-align: center; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .nx-day::after { content: ""; position: absolute; inset: -4px -2px -8px; } /* 44 px pour le doigt */
+    .nx-day:last-child::after { right: 0; }
+    .nx-day:focus-visible { outline-offset: -3px; }
+    .nx-day.is-on { background: var(--red-600); color: #ffffff; }
+    .nx-day[aria-current] { color: #ffffff; box-shadow: inset 0 -3px #ffffff; }
+
+    .nx-views { --nx-side: max(18px, env(safe-area-inset-left), env(safe-area-inset-right)); display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--nx-side) 8px; }
+    .has-page .nx-views { display: none; }
+    #nx-views { flex: 1 0 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 0; }
+    #nx-views button { min-height: 44px; font-size: clamp(15px, 4.5vw, 17px); white-space: nowrap; }
+    .nx-search-row { flex: 1; }
+    .nx-search-input { height: 44px; }
+    .nx-filters-open { flex: none; height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--nx-card); font-size: 16px; font-weight: 700; }
+    .nx-filters-open strong { color: var(--nx-accent); }
+    .nx-filters-open strong:empty { display: none; }
+
+    .nx-main { padding-inline: max(18px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+    /* Nombre de groupes, option de la vue, imprimante : une seule ligne. L'imprimante est hors du flux, à la même place dans les quatre vues. */
+    #nx-print-btn { position: absolute; top: 1px; right: calc(max(18px, env(safe-area-inset-right)) - 11px); z-index: 1; }
+    .nx-count-line { height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 40px; font-size: 14px; white-space: nowrap; }
+    .nx .nx-count-line .weather-badge { margin-left: 0; font-size: 13px; }
+    .nx-count-line > .nx-soft { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .nx-count-line > :not(.nx-soft) { flex: none; }
+    .nx-count-line .nx-line { width: auto; min-height: 44px; border: 0; font-size: 16px; }
+    .nx-count-line + .nx-banner { margin-top: 0; }
+    .nx-day-head:has(> .nx-sr) { padding: 0; }
+    .nx-day-head:has(> .nx-title) { padding-top: 4px; }
+    .nx-programme { margin-top: 0; }
+    .nx-programme .programme-live:not(:empty) { padding-top: 8px; }
+    .nx-programme .programme-live:empty { display: none; } /* aucun concert en cours ni à venir */
+    .nx-programme .programme-live:empty + .programme-who { margin-right: 40px; padding-top: 0; }
+    .nx-programme .programme-live:empty + .programme-day > .day-section-header { margin-right: 40px; }
+    .nx .day-section-header { flex-wrap: wrap; gap: 0 12px; }
+
+    /* Pages : la vue, cachée, sort de la page sans perdre ses mesures. */
+    .nx.has-page > .nx-main { position: fixed; top: 0; left: 0; right: 0; }
+    .nx.has-decide > .nx-decide { display: block; }
+    .nx.has-page > :is(.nx-page, .nx-decide) { max-width: 756px; min-height: 60vh; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-left), env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)); }
+    .nx-page-head { padding: 14px 0 12px; }
+    .nx-page-title, .nx-decide > h2, .nx-page-countdown strong { font-size: 30px; }
+    .nx-decide > h2 { padding-top: 14px; }
+    .nx-boxes, .nx-boxes > div { gap: 10px; }
+    .nx-box { padding: 14px 16px 16px; }
+    .nx-decide-pair { background: var(--nx-card); }
+    html[data-ui="nouvelle"] #nx-page .nx-route-row .btn { padding-inline: 12px; } /* les deux sur une ligne à 360 px */
+}
+@media (max-width: 999.98px) and (min-width: 600px) and (max-height: 480px) {
+    /* Téléphone couché : vues, recherche et filtres sur une seule ligne. */
+    #nx-views { flex: none; gap: 16px; border: 0; }
+}
+
+@media (max-width: 479.98px) {
+    .nx-count-line:has(> .nx-line) > .weather-badge { display: none; } /* la place est pour Compact */
+}
+
 /* ---------- Grand écran : colonnes fixes sous l'en-tête, qui défilent chacune de son côté.
    Filtres à gauche (à partir de 1180 px), vues au milieu, à droite « À décider » ou la fiche, qui le couvre. ---------- */
 @media (min-width: 1000px) {
@@ -676,27 +817,24 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     :is(.nx-views, .nx-main, .nx-page) { grid-column: -3 / -2; }
     .nx-decide, .nx-sheet-backdrop.is-docked { grid-column: -2 / -1; border-left: 1px solid var(--nx-rule); background: var(--nx-card); }
     /* En-tête : logo, festival et ses jours au milieu, boutons. */
+    .nx-top { display: contents; }
+    :is(.nx-tabs, #nx-menu-btn, .nx-filters-open, .nx-on-small, #nx-side-days:empty) { display: none; }
     .nx-header { height: 96px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 0; }
     .nx-brand { justify-self: start; gap: 10px; margin-left: 18px; font-size: 31px; }
     .nx-brand img { width: 54px; height: 54px; }
-    .nx-fest-row { justify-content: center; align-items: center; gap: 14px; width: 100%; max-width: none; padding: 0 8px; }
-    .nx-fest { width: auto; height: 72px; display: flex; gap: 10px; padding: 0 8px; font-size: 22px; line-height: 1.2; text-align: left; }
-    .nx-fest img { width: auto; height: 62px; max-width: 115px; }
+    .nx-fest-row { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; padding: 0 8px; }
+    .nx-fest { height: 72px; gap: 10px; padding: 0 8px; font-size: 22px; line-height: 1.2; text-align: left; }
+    .nx-fest img { height: 62px; max-width: 115px; }
     .nx-fest > svg { width: 18px; height: 18px; }
     .nx-fest-text :is(strong, small) { display: block; white-space: nowrap; }
     .nx-fest-text small { font-size: 15px; font-weight: 500; color: #b9b4b2; }
-    .nx-fest.no-logo #nx-fest-name { max-width: none; font-size: 22px; }
-    .nx-topbar { display: contents; }
-    .nx-topbar-actions { order: 3; justify-content: flex-end; padding-right: 14px; }
+    .nx-topbar-actions { justify-content: flex-end; padding-right: 14px; }
     .nx-topbar-actions .nx-icon-btn { width: 48px; height: 56px; }
     .nx-topbar-actions .nx-icon-btn > svg { width: 29px; height: 29px; }
     .nx-avatar { width: 44px; height: 44px; font-size: 19px; }
-    #nx-search-btn, .nx-tabs { display: none; }
-    #nx-help-btn { display: grid; }
     .nx-topbar-actions [aria-pressed="true"] { background: #353035; }
-    .nx-help-dot { position: absolute; top: 9px; right: 7px; width: 12px; height: 12px; border-radius: 50%; background: #ffc14d; }
     /* Jours : une indication. En clair ceux qui sont affichés, un trait sous celui qu'on lit. */
-    .nx-days { flex: none; gap: 14px; }
+    .nx-days { gap: 14px; }
     .nx-day { flex: none; height: 44px; font-size: 20px; border-bottom: 4px solid transparent; line-height: 44px; }
     .nx-day, .nx-day.is-on { background: none; color: #8f8886; }
     .nx-day.is-on, .nx-day[aria-current] { color: #f6f3ef; box-shadow: none; }
@@ -707,104 +845,29 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     .nx-views .nx-switch { flex: none; flex-wrap: nowrap; gap: 20px; padding: 0; border: 0; }
     .nx-views .nx-switch button { min-height: 54px; white-space: nowrap; }
     .nx-views .nx-switch:last-child { margin-left: auto; }
-    .nx-search-row { position: relative; flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: 6px 0; }
-    .nx-search-row > svg { display: block; position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--nx-soft); pointer-events: none; }
-    .nx-search-input { display: block; height: 42px; padding: 0 12px 0 42px; border: 0; background: var(--nx-card); color: var(--nx-ink); }
-    .nx-search-input::placeholder { color: var(--nx-soft); }
+    .nx-search-row { flex: 1 1 0; padding: 6px 0; }
     @container (max-width: 660px) {
         .nx-views .nx-switch { gap: 16px; }
         .nx-search-row { order: 1; flex-basis: 100%; padding-top: 0; }
         .nx-search-row > svg { top: calc(50% - 3px); }
     }
 
-    /* Pages du milieu : elles couvrent la vue, qui garde sa position. */
-    .nx.has-page > .nx-main { visibility: hidden; }
-    .nx.has-page > .nx-page { display: block; }
     .nx-page { padding: 0 12px 40px 20px; container-type: inline-size; }
-    .nx-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 20px 0 18px; }
-    .nx-page-title { margin: 0; font-family: 'Anton', 'Inter', sans-serif; font-size: 38px; font-weight: 400; line-height: 1.15; text-transform: uppercase; }
-    .nx-page-head p { margin: 4px 0 0; font-size: 16px; }
-    .nx-page-countdown { flex: none; text-align: right; }
-    .nx-page-countdown strong { display: block; font-family: 'Anton', 'Inter', sans-serif; font-size: 38px; font-weight: 400; line-height: 1.1; color: var(--nx-accent); }
-    .nx-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-    .nx-boxes > div { display: grid; gap: 14px; min-width: 0; }
-    @container (max-width: 640px) { .nx-boxes { grid-template-columns: minmax(0, 1fr); } }
-    .nx-box { min-width: 0; padding: 16px 18px 18px; background: var(--nx-card); }
-    .nx-box--wide { grid-column: 1 / -1; }
-    .nx-box p { margin: 0; }
-    .nx-box > .nx-section-title { margin: 0 0 8px; }
-    .nx-box--actions, .nx-route-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .nx-slot { display: contents; }
-    html[data-ui="nouvelle"] #nx-page :is(.btn, .btn-primary, .form-buttons-row .btn-secondary) { width: auto; min-height: 46px; padding: 4px 16px; justify-content: center; font-size: 16px; text-align: center; }
-    #nx-page .nx-more-row:last-child, #nx-page .nx-details:last-of-type { border-bottom: 0; }
-    #nx-page .nx-more-row { min-height: 56px; }
-    #nx-page .nx-more-row strong { flex: 1; min-width: 0; font-size: 16px; }
-    /* Y aller, météo : le titre du bloc remplace celui de la fenêtre. */
-    #nx-page :is(.festival-route-meta, .festival-weather-box) > .section-micro-label { display: none; }
-    #nx-page .festival-route-meta { flex: 1 0 100%; }
-    html[data-ui="nouvelle"] #nx-page .festival-route-btn { order: 0; }
-    #nx-page .nx-route { margin: 0 0 4px; padding: 0; background: none; }
-    #nx-page .weather-source { color: var(--nx-soft); }
-    .nx-day-bars { margin: 0; padding: 0; list-style: none; }
-    .nx-day-bars li { display: grid; grid-template-columns: 56px minmax(20px, 1fr) auto; align-items: center; gap: 12px; min-height: 38px; }
-    .nx-day-bars i { width: calc(var(--nx-share) * 100%); height: 14px; background: var(--red-600); }
-    .nx-day-bars span { font-size: 14px; white-space: nowrap; }
-    .nx-day-bars + p { margin-top: 8px; }
-    /* Mon compte : les formulaires de la fenêtre du profil, tous dépliés. */
-    html[data-ui="nouvelle"] #nx-page :is(#account-address-section, #change-password-section):not(.hidden) { display: flex; padding: 0; }
-    #nx-page #account-address-section { margin-top: 16px; }
-    #nx-page :is(#account-address-section, #change-password-section) > .section-micro-label { display: none; }
-    #nx-page .form-buttons-row { display: flex; flex-wrap: wrap; justify-content: flex-start; }
-    #nx-page .modal-form > .btn { align-self: flex-start; }
-    #nx-page #admin-code-form > .btn { align-self: flex-end; }
-    #nx-slot-admin { margin-top: 10px; }
-    html[data-ui="nouvelle"] #nx-page .admin-member { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 8px 8px 12px; }
-    #nx-page .admin-member-list { gap: 6px; }
-    html[data-ui="nouvelle"] #nx-page .admin-member-actions { margin: 0; }
-    html[data-ui="nouvelle"] #nx-page .admin-action { flex: none; min-height: 40px; padding: 4px 12px; font-size: 14px; }
-    /* Aide */
-    .nx-details { border-bottom: 1px solid var(--nx-rule); }
-    .nx-details summary { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 16px; font-weight: 700; line-height: 1.25; cursor: pointer; list-style: none; }
-    .nx-details summary::-webkit-details-marker { display: none; }
-    .nx-details summary::after { content: "+"; flex: none; width: 16px; font-size: 22px; line-height: 1; text-align: center; }
-    .nx-details[open] summary::after { content: "–"; }
-    .nx-details p { padding: 0 30px 10px 0; }
-    #nx-help-older { border-top: 1px solid var(--nx-rule); }
-    /* Imprimer : les réglages, puis l'aperçu à la largeur de la colonne. */
-    #nx-page .nx-print-panel { padding: 0; }
     #nx-page .nx-print-selects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #nx-page .nx-print-selects > :first-child { grid-column: auto; }
     #nx-page .nx-paves { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
     #nx-page #nx-print-confirm { align-self: flex-start; }
-    html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top: 16px; padding: 14px; overflow: hidden; }
-    #nx-page .print-page { zoom: var(--nx-zoom, 1); }
+    @container (min-width: 640.02px) { .nx-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    .nx-main { --nx-header: 0px; position: relative; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0 12px 40px 20px; }
+    .nx-main { --nx-header: 0px; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0 12px 40px 20px; }
     /* L'imprimante : hors du flux, à la même place dans les quatre vues ; ce qui est sur sa ligne lui laisse 46 px. */
     #nx-print-btn { position: absolute; top: 4px; right: 8px; z-index: 1; width: 38px; height: 38px; }
-    #nx-print-btn ~ .nx-banner, #nx-print-btn ~ .nx-day-section:first-of-type > .nx-day-head, #nx-print-btn ~ .nx-programme .programme > .programme-who:first-child { margin-right: 46px; }
+    #nx-print-btn ~ .nx-banner, #nx-print-btn ~ .nx-day-section:first-of-type > .nx-day-head, #nx-print-btn ~ .nx-programme .programme-live:empty + .programme-who { margin-right: 46px; }
     .nx-main > .nx-line[data-nx="compact"] { float: right; width: max-content; min-height: 38px; margin: 4px 46px 0 16px; border: 0; }
     .nx-main > .nx-line[data-nx="compact"] + .nx-day-section > .nx-grid-day { clear: both; }
-    .nx-main > .nx-line[data-nx="compact"] .nx-soft { display: none; }
 
     .nx-decide { display: block; padding: 16px 10px 30px 18px; }
     .nx:has(> .is-docked:not(.hidden)) > .nx-decide { visibility: hidden; } /* garde sa position */
-    :is(.nx-decide > h2, .nx-side-head h2) { margin: 0; font-family: 'Anton', 'Inter', sans-serif; font-size: 28px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
-    :is(.nx-decide, .nx-side) p { margin: 2px 0 0; }
-    .nx-decide section { margin-top: 20px; }
-    .nx-decide h3 { margin: 0; }
-    .nx-decide ul { margin: 0; padding: 0; list-style: none; }
-    .nx-decide li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--nx-rule); }
-    .nx-decide-band { flex: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 5px 0; text-align: left; }
-    .nx-decide-band > span:last-child { min-width: 0; font-size: 14px; color: var(--nx-soft); }
-    .nx-decide-band :is(strong, .nx-decide-crew) { display: block; overflow-wrap: anywhere; }
-    .nx-decide-band strong { font-size: 16px; line-height: 1.2; color: var(--nx-ink); }
-    .nx-decide-crew { font-weight: 600; color: var(--nx-ink); }
-    .nx-decide-pair { background: var(--nx-bg); }
-    .nx-decide .nx-decide-pair { margin-top: 8px; padding: 0 10px; }
-    .nx-decide-pair li:last-child { border: 0; }
-    .nx-keep { flex: none; height: 36px; padding: 0 12px; background: var(--nx-ink); color: var(--nx-bg); font-size: 14px; font-weight: 700; }
-
     .nx-hero-name { font-size: min(84px, calc(100cqw / var(--nx-len) * 2.1)); }
     .nx-hero-style { justify-content: flex-start; }
     .nx-rows { grid-template-columns: repeat(auto-fill, minmax(min(420px, calc(50% - 16px)), 1fr)); }

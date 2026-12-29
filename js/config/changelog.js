@@ -2,6 +2,16 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 41,
+        date: "29 décembre 2026",
+        title: "Sur téléphone : comme sur ordinateur",
+        items: [
+            "Nouvelle interface sur téléphone : les vues, la recherche et les filtres restent toujours en haut. Le menu ☰ ouvre ton compte, l'aide et l'affichage sombre ou clair.",
+            "En bas, « À décider » liste tes clashs à trancher, avec leur nombre, et « Infos festival » réunit le trajet, la météo et les jours. « Plus » disparaît.",
+            "L'imprimante est à côté du nombre de groupes, dans les quatre vues."
+        ]
+    },
+    {
         id: 40,
         date: "29 décembre 2026",
         title: "Sur ordinateur : imprimer depuis les groupes",
@@ -307,11 +317,19 @@ export const LATEST_NEWS_ID = CHANGELOG[0].id;
 
 // Mode d'emploi de la page « Aide » (nouvelle interface, grand écran).
 export const GUIDE = [
-    ["Ajouter un groupe à mon programme", "Clique un groupe : sa fiche s'ouvre à droite. « Ajouter » le met dans ton Running Order et il prend la couleur de sa scène. Un nouveau clic l'enlève."],
-    ["Noter un groupe", "Dans sa fiche, clique de une à cinq étoiles. Cliquer la même étoile enlève la note."],
-    ["Régler un clash", "Un éclair signale les groupes de ton programme qui jouent en même temps. « À décider », à droite, les met face à face : « Garder » retire l'autre de ton programme."],
+    ["Ajouter un groupe à mon programme",
+        "Clique un groupe : sa fiche s'ouvre à droite. « Ajouter » le met dans ton Running Order et il prend la couleur de sa scène. Un nouveau clic l'enlève.",
+        "Touche un groupe : sa fiche s'ouvre en bas. « Ajouter » le met dans ton Running Order et il prend la couleur de sa scène. Touche encore pour l'enlever."],
+    ["Noter un groupe",
+        "Dans sa fiche, clique de une à cinq étoiles. Cliquer la même étoile enlève la note.",
+        "Dans sa fiche, touche de une à cinq étoiles. Toucher la même étoile enlève la note."],
+    ["Régler un clash",
+        "Un éclair signale les groupes de ton programme qui jouent en même temps. « À décider », à droite, les met face à face : « Garder » retire l'autre de ton programme.",
+        "Un éclair signale les groupes de ton programme qui jouent en même temps. « À décider », en bas, les met face à face : « Garder » retire l'autre de ton programme."],
     ["À quoi servent les cœurs", "Dans un clash, le cœur de la fiche dit quel concert passe en premier : 1, 2 ou plan B."],
-    ["Voir plusieurs jours", "Coche plusieurs jours dans les filtres. Si aucun n'est coché, tout le festival s'affiche."],
+    ["Voir plusieurs jours",
+        "Coche plusieurs jours dans les filtres. Si aucun n'est coché, tout le festival s'affiche.",
+        "En haut, touche un jour pour ne voir que lui. Un appui long l'ajoute aux autres. Si aucun n'est choisi, tout le festival s'affiche."],
     ["Voir le programme de la bande", "Ouvre « Running Order », puis choisis un prénom ou « Toute la bande »."],
     ["Sans réseau", "L'appli s'ouvre avec les dernières données reçues. Tes choix sont gardés et partent quand le réseau revient."]
 ];
