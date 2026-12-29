@@ -1,8 +1,9 @@
+import { getLogoHtml } from "./splashTemplate.js";
+
 export function getGateHtml() {
     return `
         <div class="modal-dialog gate-card">
-            <img src="./icons/icon-192.png" alt="" class="nx-only gate-logo">
-            <h1 class="font-metal gate-title">Festiv'All</h1>
+            <h1 class="font-metal gate-title"><span class="gate-name">Festiv'All</span>${getLogoHtml("nx-only")}</h1>
             <p id="gate-message" class="gate-message" role="status"></p>
 
             <form id="user-form" class="modal-form hidden">

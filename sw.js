@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v134"; // lu aussi par la page (index.html) : garder cette forme
+const CACHE_NAME = "festivall-pwa-v135"; // lu aussi par la page (index.html) : garder cette forme
 
 const PRECACHE_PATHS = [
     "./",
@@ -74,11 +74,14 @@ const PRECACHE_PATHS = [
     "./hellfest-h-32.png",
     "./icons/hellfest-h-96.png",
     "./icons/festiv-all.svg",
-    "./icons/icon-192.png",
-    "./icons/icon-512.png",
-    "./icons/icon-maskable-512.png",
-    "./icons/apple-touch-icon.png",
-    "./icons/favicon-32.png",
+    "./icons/festiv-all-clair.svg",
+    "./icons/appli-192.png",
+    "./icons/appli-512.png",
+    "./icons/appli-maskable-192.png",
+    "./icons/appli-maskable-512.png",
+    "./icons/appli-apple-180.png",
+    "./icons/appli-favicon.svg",
+    "./icons/appli-favicon-32.png",
     "./icons/hellfest-logo.png",
     "./icons/motocultor-logo.webp",
     "./icons/motocultor-m.webp",

@@ -472,7 +472,7 @@ html[data-ui="nouvelle"] .modal-dialog { max-width: 520px; max-height: 92vh; gap
 html[data-ui="nouvelle"] .modal-dialog > * { flex-shrink: 0; }
 html[data-ui="nouvelle"] .modal-header { position: sticky; top: 0; z-index: 1; align-items: center; margin: 0 -18px; padding: 10px 8px 10px 18px; background: var(--red-600); color: #ffffff; }
 html[data-ui="nouvelle"] #comment-modal .modal-header { background: var(--nx-stage); color: #17120f; }
-html[data-ui="nouvelle"] :is(.modal-title, .print-title, .gate-title, .splash-title) { font-family: 'Anton', 'Inter', sans-serif; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
+html[data-ui="nouvelle"] :is(.modal-title, .print-title) { font-family: 'Anton', 'Inter', sans-serif; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
 html[data-ui="nouvelle"] .modal-title { font-size: 32px; color: inherit; }
 html[data-ui="nouvelle"] .modal-title.text-truncate { white-space: normal; overflow-wrap: anywhere; }
 html[data-ui="nouvelle"] .modal-subtitle { margin: 0; font-size: 14px; font-weight: 600; color: inherit; }
@@ -610,13 +610,12 @@ html[data-ui="nouvelle"] .nx-print-panel .form-label { margin: 0; font-size: 14p
 /* Page d'accès et écran d'attente */
 html[data-ui="nouvelle"] .access-gate { background: var(--nx-card); }
 html[data-ui="nouvelle"] .gate-card { max-height: none; padding: 24px 18px; }
-.gate-logo { width: 84px; height: 84px; }
+html[data-ui="nouvelle"] .gate-name { display: none; }
+.gate-title img { width: 240px; max-width: 100%; height: auto; }
 html[data-ui="nouvelle"] :is(.gate-title, .gate-message) { text-align: left; }
 html[data-ui="nouvelle"] .gate-card .form-input { min-height: 50px; }
-html[data-ui="nouvelle"] .gate-title { font-size: 56px; line-height: 1.15; color: var(--nx-ink); }
 html[data-ui="nouvelle"] .gate-message { font-size: 16px; }
 html[data-ui="nouvelle"] .app-splash { background: var(--nx-bg); font-family: 'Barlow', 'Inter', sans-serif; }
-html[data-ui="nouvelle"] .splash-title { font-size: 48px; letter-spacing: 0; color: var(--nx-ink); text-shadow: none; }
 html[data-ui="nouvelle"] .splash-subtitle { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--nx-soft); }
 html[data-ui="nouvelle"] .splash-progress-track { height: 6px; border: 0; border-radius: 0; background: var(--nx-chip); }
 html[data-ui="nouvelle"] .splash-progress-bar { border-radius: 0; background: var(--red-600); }
@@ -720,7 +719,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     .nx-header { --nx-head-side: 0px; display: grid; grid-template: 48px 40px / minmax(0, 1fr) auto auto; padding: env(safe-area-inset-top) max(var(--nx-head-side), env(safe-area-inset-right)) 0 max(var(--nx-head-side), env(safe-area-inset-left)); }
     /* Les boutons vont du haut à 44 px, leur dessin est centré sur le logo ; les jours prennent la suite. */
     .nx-header :is(.nx-brand, .nx-fest, .nx-icon-btn) { height: 44px; padding-top: 4px; }
-    .nx-header .nx-brand { padding-top: 2px; }
+    .nx-header .nx-brand { padding: 2px 0 0 8px; }
     .nx-brand img { height: 46px; }
     .nx-fest-row { display: contents; }
     .nx-fest { gap: 5px; padding-inline: 4px; font-size: 16px; }
@@ -781,6 +780,9 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     html[data-ui="nouvelle"] #nx-page .nx-route-row .btn { padding-inline: 12px; } /* les deux sur une ligne à 360 px */
 }
 /* À 320 px, une icône remplace le mot Filtres. */
+@media (max-width: 335px) {
+    .nx-header .nx-brand img { height: 36px; }
+}
 @media (max-width: 350px) {
     .nx-brand img { height: 40px; }
     .nx-switch { gap: 10px; }

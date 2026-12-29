@@ -4,6 +4,15 @@ import { DECIDE_TITLE } from "./uiConstants.js";
 
 export const CHANGELOG = [
     {
+        id: 50,
+        date: "29 décembre 2026",
+        title: "Une nouvelle icône",
+        items: [
+            "L'icône de l'appli et de l'onglet change : une étoile blanche et trois projecteurs rouges sur fond noir. Sur ton écran d'accueil, elle peut mettre quelques jours à arriver.",
+            "L'écran de chargement montre le nouveau logo, et la page de connexion aussi dans la nouvelle interface."
+        ]
+    },
+    {
         id: 49,
         date: "29 décembre 2026",
         title: "Un nouveau logo Festiv'All",

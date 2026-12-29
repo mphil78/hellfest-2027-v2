@@ -22,7 +22,7 @@
 
 .splash-card {
     width: 100%;
-    max-width: 21rem;
+    max-width: 340px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -30,32 +30,33 @@
     gap: 18px;
 }
 
-.splash-emblem-wrap {
-    width: 104px;
-    height: 104px;
-    border-radius: 22%;
-    overflow: hidden;
-}
-
-.splash-emblem {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+/* Une seule des deux versions du logo : « nx-light » n'existe que dans la nouvelle interface, en clair. */
+.nx-light .logo-dark,
+html:not(.nx-light) .logo-light {
+    display: none;
 }
 
 .splash-title-group {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    gap: 12px;
 }
 
 .splash-title {
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #ffffff;
-    text-shadow: 0 2px 16px rgba(230, 152, 44, 0.4);
+    margin: 0;
+}
+
+.splash-title img {
+    width: 260px;
+    max-width: 100%;
+    height: auto;
+}
+
+@media (min-width: 1000px) {
+    .splash-title img {
+        width: 340px;
+    }
 }
 
 .splash-subtitle {
