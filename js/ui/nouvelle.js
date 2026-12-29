@@ -200,14 +200,21 @@ function programmeButton(b) {
     return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${label}"><span class="nx-long">${label}</span><span class="nx-short">${b.inRo ? "Ajouté" : "Ajouter"}</span>${b.inRo ? TICK : ""}</button>`;
 }
 
-// Vu, avis, masquer : trois pavés sur les cartes larges. Sur la fiche et les cartes étroites, « Masquer » est une icône à côté d'« Ajouter ».
+// Vu, avis, masquer : trois pavés sur les cartes larges. Sur les cartes étroites, « Masquer » est une icône à côté d'« Ajouter ».
 const hideLabel = (b) => b.hidden ? "Restaurer" : "Masquer";
-const paveHtml = (b, action, iconName, label, on, text = true) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}${text ? `<span>${label}</span>` : ""}</button>`;
+const paveHtml = (b, action, iconName, label, on, text = label) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}${text ? `<span>${text}</span>` : ""}</button>`;
 const hideHtml = (b, text) => paveHtml(b, "hide", b.hidden ? "eye" : "eyeOff", hideLabel(b), b.hidden, text);
+const commentLabel = (count) => `Avis${count ? ` (${count})` : ""}`;
+const statusLabel = (b) => b.item.cancelled ? "Annulé" : "Masqué"; // à la place d'« Ajouter »
 
-// mine : mon avis est écrit, le pavé est plein (sur la fiche).
-const seenAndCommentHtml = (b, commentCount, mine = false) => paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen) + paveHtml(b, "comment", "comment", `Avis${commentCount ? ` (${commentCount})` : ""}`, mine);
-const addOrStatusHtml = (b) => programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${b.item.cancelled ? "Annulé" : "Masqué"}</p>`;
+// Fiche : ajouter, vu, avis et masquer sur une ligne, une icône et un mot chacun. mine : mon avis est écrit, le pavé est plein.
+function sheetActionsHtml(b, commentCount, mine) {
+    const label = b.inRo ? "Dans mon programme" : "Ajouter à mon programme";
+    const add = b.canToggle
+        ? `<button type="button" class="nx-pave nx-pave--add ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${label}" title="${label}">${paveIcon(b.inRo ? "check" : "plus")}<span>${b.inRo ? "Ajouté" : "Ajouter"}</span></button>`
+        : `<p class="nx-pave nx-pave--off">${statusLabel(b)}</p>`;
+    return `<div class="nx-paves">${add}${paveHtml(b, "seen", "eye", "Vu en live", b.seen, "Vu")}${paveHtml(b, "comment", "comment", commentLabel(commentCount), mine)}${hideHtml(b)}</div>`;
+}
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
 // Le cœur dit quel concert choisir dans un clash : sans clash il n'apparaît pas, sauf s'il est déjà mis (pour pouvoir l'enlever).
@@ -299,8 +306,8 @@ function cardHtml(b) {
             </button>
             ${clashHtml(b)}
             <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${oneStampHtml(b)}</div>
-            <div class="nx-card-actions">${addOrStatusHtml(b)}${hideHtml(b, false)}</div>
-            <div class="nx-paves">${seenAndCommentHtml(b, comments)}${hideHtml(b)}</div>
+            <div class="nx-card-actions">${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${statusLabel(b)}</p>`}${hideHtml(b, "")}</div>
+            <div class="nx-paves">${paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${paveHtml(b, "comment", "comment", commentLabel(comments))}${hideHtml(b)}</div>
         </article>`;
 }
 
@@ -463,6 +470,7 @@ function sheetHtml(b) {
     const { item, key } = b;
     const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
     const mine = Boolean((myRecord()?.comments?.[key] || "").trim());
+    const digits = String(Math.max(b.crew.length, b.clash.length)).length; // bande et clash alignés l'un sous l'autre
     return `
         <section class="nx-sheet ${b.palette}" role="dialog" aria-modal="true" aria-labelledby="nx-sheet-title">
             <header class="nx-sheet-head">
@@ -473,11 +481,10 @@ function sheetHtml(b) {
                     <p>${b.time}${item.cancelled ? " • <strong>Annulé</strong>" : ""}</p>
                 </div>
             </header>
-            <div class="nx-sheet-body">
+            <div class="nx-sheet-body" style="--nx-digits:${digits}">
                 <div class="nx-sheet-style">${getBandFlagHtml(item.country, true)}<p class="nx-oneline">${escapeHtml(item.style)}</p>${crewButtonHtml(b)}</div>
                 <div class="nx-marks">${starsHtml(b)}${oneStampHtml(b)}${clashHtml(b, "nx-sheet-clash")}</div>
-                <div class="nx-sheet-actions">${addOrStatusHtml(b)}${hideHtml(b, false)}</div>
-                <div class="nx-paves">${seenAndCommentHtml(b, comments, mine)}</div>
+                ${sheetActionsHtml(b, comments, mine)}
                 <div class="nx-links">${listenLinksHtml(item)}</div>
             </div>
         </section>`;

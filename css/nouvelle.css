@@ -385,18 +385,18 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-sheet .nx-star { width: min(36px, 10vw); }
 .nx-sheet .nx-stamp { width: 40px; margin-left: auto; }
 /* Même dessin l'un au-dessus de l'autre : pictogramme au trait, puis le nombre. */
-:is(.nx-sheet-crew, .nx-sheet-clash) { flex: none; position: relative; height: 44px; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; text-align: left; }
+:is(.nx-sheet-crew, .nx-sheet-clash) { flex: none; position: relative; height: 44px; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 :is(.nx-sheet-crew, .nx-sheet-clash) svg { flex: none; width: 22px; height: 22px; }
-:is(.nx-sheet-crew, .nx-sheet-clash) span { min-width: 2ch; }
+:is(.nx-sheet-crew, .nx-sheet-clash) span { min-width: calc(var(--nx-digits) * 1ch); }
 :is(.nx-sheet-crew, .nx-sheet-clash)::after { content: ""; position: absolute; inset: 0 -12px 0 -4px; }
 .nx-sheet-crew { margin: -8px 0; }
 .nx-sheet-clash { margin-left: 6px; }
 .nx-sheet-clash svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
-.nx-sheet-actions { display: flex; gap: 6px; }
-.nx-sheet-actions .nx-main-btn { flex: 1; width: auto; min-width: 0; }
-.nx-sheet-actions .nx-pave { flex: none; width: calc((100% - 18px) / 4); /* un quart, comme les liens du bas */ min-height: 54px; padding: 0; }
-.nx-sheet .nx-paves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.nx-sheet .nx-paves > .nx-pave { min-height: 48px; flex-direction: row; gap: 8px; font-size: 16px; }
+/* Une seule ligne d'actions, un quart chacune comme les liens du dessous. */
+.nx-sheet .nx-paves { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nx-sheet .nx-pave { min-height: 56px; padding: 2px 0; gap: 2px; font-size: 14px; white-space: nowrap; }
+.nx-sheet .nx-pave--add:not(.is-on) { background: var(--red-600); color: #ffffff; }
+.nx-sheet .nx-pave--off { background: none; color: var(--nx-soft); }
 /* Pavés pleins : actions et liens de la fiche, des cartes et des fenêtres */
 .nx-paves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .nx-pave { min-height: 66px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: var(--nx-chip); color: var(--nx-ink); font-size: 15px; font-weight: 700; line-height: 1.15; }
@@ -428,9 +428,8 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-main-btn { width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--red-600); color: #ffffff; font-size: 17px; font-weight: 700; }
 /* Déjà choisi : plus rien à faire, donc plus de bouton plein. */
 .nx-main-btn.is-on { justify-content: flex-start; background: none; color: var(--nx-ink); }
-:is(.nx-sheet, .nx-card) .nx-main-btn.is-on { justify-content: center; background: var(--nx-ink); color: var(--nx-bg); }
-:is(.nx-sheet, .nx-card) .nx-main-btn > .nx-tick { order: -1; color: inherit; }
-.nx-sheet .nx-main-btn { height: 54px; }
+.nx-card .nx-main-btn.is-on { justify-content: center; background: var(--nx-ink); color: var(--nx-bg); }
+.nx-card .nx-main-btn > .nx-tick { order: -1; color: inherit; }
 
 /* Volet des filtres */
 .nx-filters-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.65); }
