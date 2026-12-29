@@ -4,6 +4,19 @@ import { DECIDE_TITLE } from "./uiConstants.js";
 
 export const CHANGELOG = [
     {
+        id: 45,
+        date: "29 décembre 2026",
+        title: "Par jour, par scène, et Running Order partout",
+        items: [
+            "Nouvelle interface : deux vues au lieu de quatre. « Par jour » suit l'ordre des horaires, « Par scène » montre des cartes ou une timeline.",
+            "« Running Order » s'allume dans toutes les vues et se combine aux filtres. À côté, choisis une ou plusieurs personnes : toi, tes amis, ou les deux.",
+            "Avec une seule personne, les trous d'au moins 30 minutes apparaissent entre ses concerts.",
+            "« Clashs & amis » devient « Infos planning », et y ajoute tes trous, jour par jour.",
+            "Sur téléphone : la loupe ouvre la recherche à la place des jours et cherche dans tout le festival. « Running Order » a son onglet en bas.",
+            "Un nouveau logo Festiv'All, en haut à gauche : touche-le pour l'aide et les nouveautés. « Imprimer » est en haut, ou dans le menu sur téléphone."
+        ]
+    },
+    {
         id: 44,
         date: "29 décembre 2026",
         title: "« Clashs & amis »",
@@ -358,13 +371,20 @@ export const GUIDE = [
     ["Voir plusieurs jours",
         "Coche plusieurs jours dans les filtres. Si aucun n'est coché, tout le festival s'affiche.",
         "En haut, touche un jour pour ne voir que lui. Un appui long l'ajoute aux autres. Si aucun n'est choisi, tout le festival s'affiche."],
-    ["Voir le programme des amis", "Ouvre « Running Order », puis choisis un prénom ou « Tous les amis »."],
+    ["Voir le programme des amis", 
+        "Allume « Running Order », en haut, puis coche une ou plusieurs personnes dans le menu à côté. Tu vois les groupes où va au moins l'une d'elles.",
+        "Touche « Running Order », en bas, puis « Moi », en haut, pour cocher une ou plusieurs personnes. Tu vois les groupes où va au moins l'une d'elles."],
+    ["Trouver ses trous",
+        `Allume « Running Order » avec une seule personne : les trous d'au moins 30 minutes s'affichent entre ses concerts. Les tiens sont aussi dans « ${DECIDE_TITLE} ».`,
+        `Touche « Running Order » avec une seule personne : les trous d'au moins 30 minutes s'affichent entre ses concerts. Les tiens sont aussi dans « ${DECIDE_TITLE} ».`],
+    ["Chercher un groupe",
+        "Tape un nom ou un style en haut. La recherche suit les jours et les filtres cochés.",
+        "Touche la loupe : la recherche porte sur tous les jours. La croix l'efface et rend les jours."],
     ["Voir toutes les scènes d'un coup",
-        "Dans Timeline, le bouton en haut à gauche de la grille resserre les scènes pour qu'elles tiennent toutes à l'écran.",
-        "Dans Timeline, « Compact » resserre les scènes pour qu'elles tiennent toutes à l'écran."],
+        "Dans « Par scène », choisis la timeline. Le bouton en haut à gauche de la grille resserre les scènes pour qu'elles tiennent toutes à l'écran."],
     ["Imprimer",
-        "Clique sur l'imprimante, à côté d'« Infos festival ». Tes filtres et ta recherche sont repris.",
-        "Touche l'imprimante, à côté du nombre de groupes. Tes filtres et ta recherche sont repris."],
+        "Clique sur l'imprimante, en haut à droite. Tes filtres et ta recherche sont repris.",
+        "Ouvre le menu en haut à droite, puis « Imprimer ». Tes filtres et ta recherche sont repris."],
     ["Sans réseau", "L'appli s'ouvre avec les dernières données reçues. Tes choix sont gardés et partent quand le réseau revient."]
 ];
 

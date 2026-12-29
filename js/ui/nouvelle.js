@@ -1,5 +1,5 @@
 // Nouvelle interface, en test : une autre présentation des mêmes données, activée appareil par appareil.
-// Le programme, l'impression et les formulaires (compte, commentaire…) sont ceux de
+// L'impression et les formulaires (compte, commentaire…) sont ceux de
 // l'interface actuelle, habillés par css/nouvelle.css ; seuls l'en-tête, les listes, les cartes, les grilles
 // et la fiche d'un groupe sont propres à celle-ci.
 import { BRAND_LOGOS } from "../config/brandLogos.js";
@@ -30,31 +30,31 @@ import {
     getBandKey,
     getUserDocId
 } from "../utils/helpers.js";
-import { HELP } from "../templates/nouvelleTemplate.js";
 import { currentTime, formatMinutesLabel, getConcertSpan, getDayConflictBands } from "../utils/time.js";
-import { countActiveFilters, filterLineupBands, toggleInSet, updateFilterCounters } from "./filters.js";
+import { activeDays, countActiveFilters, filterLineupBands, toggleInSet, updateFilterCounters } from "./filters.js";
 import { CHEVRON, FILTER_ACTIONS, TICK, isFiltersOpen, renderFilters } from "./nouvelleFiltres.js";
 import { applyWindowTexts, initWindows } from "./nouvelleFenetres.js";
 import { activateEdition } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
 import { openCommentModal } from "./modals.js";
-import { hasUnreadNews } from "./news.js";
+import { ME, getChosen, getFriends, holesOf, isRoOn, picksOf, setRo, shownPeople, toggleAllFriends, togglePerson } from "./nouvellePersonnes.js";
 import { PAGE_ACTIONS, arrangePages, closePage, currentPage, forgetPlace, initPages, openPage, renderPage, togglePage } from "./nouvellePages.js";
 import { isPrintModalOpen, openPrintModal } from "./print.js";
-import { renderProgramme } from "./programme.js";
+import { formatDelay } from "./programme.js";
 
 const GRID_PX_PER_MIN = 1.8;
 const byId = (id) => document.getElementById(id);
-// Grand écran : colonnes fixes (filtres, vues, fiche ou « Clashs & amis »), pages au milieu. En dessous : barre du bas, menu ☰,
+// Grand écran : colonnes fixes (filtres, vues, fiche ou « Infos planning »), pages au milieu. En dessous : barre du bas, menu ☰,
 // pages en pleine page (ui/nouvellePages.js ; règles « Grand écran » et « Petit écran » dans css/nouvelle.css).
 export const wideScreen = window.matchMedia("(min-width: 1000px)");
 // Ce qui défile vers le bas : la page ou, sur grand écran, la colonne du milieu.
 const page = () => wideScreen.matches ? byId("nx-main") : document.scrollingElement;
-// Ce qui reste en haut : l'en-tête et, sur petit écran, les vues et la recherche avec lui.
+// Ce qui reste en haut : l'en-tête et, sur petit écran, la ligne des vues avec lui.
 const topBar = () => document.querySelector(wideScreen.matches ? ".nx-header" : ".nx-top");
 
-// Présentations de l'onglet Groupes ; la première est celle par défaut.
-const LAYOUTS = [["liste", "Liste"], ["cartes", "Scènes"], ["timeline", "Timeline"], ["programme", "Running Order"]];
+// « Par jour » est la liste ; « Par scène » montre des cartes ou une timeline. La première est celle par défaut.
+const SCENE_LAYOUTS = ["cartes", "timeline"];
+const LAYOUTS = ["liste", ...SCENE_LAYOUTS];
 
 function savedChoice(key, allowed) {
     const saved = readStorage(key);
@@ -75,18 +75,25 @@ if (oldTab) {
     writeStorage(STORAGE_KEYS.nextTab, "groupes");
 }
 if (readStorage(STORAGE_KEYS.nextGroupes) === "heures") writeStorage(STORAGE_KEYS.nextGroupes, "timeline");
+// La vue « Running Order » est devenue un filtre de « Par jour ».
+if (readStorage(STORAGE_KEYS.nextGroupes) === "programme") {
+    writeStorage(STORAGE_KEYS.nextGroupes, "liste");
+    setRo(true);
+}
 
 const view = {
-    layout: savedChoice(STORAGE_KEYS.nextGroupes, LAYOUTS.map(([id]) => id)),
-    lastList: "liste", // vue à retrouver pour une recherche lancée depuis le programme
+    layout: savedChoice(STORAGE_KEYS.nextGroupes, LAYOUTS),
+    scene: savedChoice(STORAGE_KEYS.nextScene, SCENE_LAYOUTS), // ce que montre « Par scène »
+    searching: false, // petit écran : le champ a pris la place des jours
     compact: readStorage(STORAGE_KEYS.nextCompact) === "1", // option de la Timeline
     light: readStorage(STORAGE_KEYS.nextLight) === "1",
     sheetKey: null,
-    decideAll: new Set(), // listes de « Clashs & amis » dépliées
+    decideAll: new Set(), // listes d'« Infos planning » dépliées
     defaultDayFor: null, // édition pour laquelle un jour a été présélectionné
     autoDay: null,
     scrolledToNow: false
 };
+if (view.layout !== "liste") view.scene = view.layout;
 
 const ICONS = {
     plus: "M12 4v16M4 12h16",
@@ -123,7 +130,9 @@ export function toggleUiMode() {
         state.selectedDays.clear(); // l'interface actuelle montre tous les jours par défaut
     }
     view.defaultDayFor = null;
+    view.searching = false;
     state.uiMode = isNouvelle() ? "actuelle" : "nouvelle";
+    if (isNouvelle() && state.roFilters.delete("my-ro")) setRo(true); // ce filtre est ici le bouton Running Order
     writeStorage(STORAGE_KEYS.uiMode, state.uiMode);
     applyUiMode();
     arrangePages();
@@ -166,10 +175,11 @@ function buildContext() {
         const mine = getLineup().filter((b) => b.day === day && me?.runningOrder?.[getBandKey(b)]);
         getDayConflictBands(mine).forEach((list, key) => clashes.set(key, list));
     });
-    return { me, users: Object.values(state.allUsersData), clashes, now: currentTime() };
+    const users = Object.values(state.allUsersData);
+    return { me, users, friends: users.filter((u) => u !== me), clashes, now: currentTime() };
 }
 
-function describe(item, { me, users, clashes, now }) {
+function describe(item, { me, users, friends, clashes, now }) {
     const key = getBandKey(item);
     const span = getConcertSpan(item);
     const inRo = Boolean(me?.runningOrder?.[key]);
@@ -186,6 +196,7 @@ function describe(item, { me, users, clashes, now }) {
         heart: me?.hearts?.[key] || "",
         seen: Boolean(me?.seen?.[key]),
         crew: users.filter((u) => u.runningOrder?.[key]).map((u) => u.nickname),
+        friends: friends.filter((u) => u.runningOrder?.[key]).map((u) => u.nickname),
         clash: clashes.get(key) || [],
         live: !item.cancelled && span.startAt <= now && now < span.endAt,
         time: item.start && item.end ? `${item.start} – ${item.end}` : "Horaire à venir",
@@ -200,13 +211,6 @@ function toggleButton(b, className) {
     if (b.hidden) return `<button type="button" class="${className}" data-nx="hide" data-key="${b.key}" aria-label="Restaurer ${name}">${icon("restore", 20)}</button>`;
     if (!b.canToggle) return "";
     return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${b.inRo ? "Retirer" : "Ajouter"} ${name}">${icon(b.inRo ? "check" : "plus", 20)}</button>`;
-}
-
-// À 320 px, « nx-short » remplace « nx-long ».
-function programmeButton(b) {
-    if (!b.canToggle) return "";
-    const label = b.inRo ? "Dans mon programme" : "Ajouter à mon programme";
-    return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${label}"><span class="nx-long">${label}</span><span class="nx-short">${b.inRo ? "Ajouté" : "Ajouter"}</span>${b.inRo ? TICK : ""}</button>`;
 }
 
 // Pavés de la fiche.
@@ -253,54 +257,84 @@ function listenLinksHtml(item) {
 
 const tags = (b) => `${b.item.cancelled ? `<span class="nx-tag">Annulé</span>` : ""}${b.live ? `<span class="nx-tag nx-tag--live">En cours</span>` : ""}`;
 
-const friends = (n) => `${n} ami${n > 1 ? "s" : ""}`;
+const friendsLabel = (n) => `${n} ami${n > 1 ? "s" : ""}`;
+
+// Les prénoms des amis qui y vont : trois au plus, pour que les lignes gardent une hauteur proche.
+const FRIENDS_MAX = 3;
+
+function friendsHtml({ friends }) {
+    const more = friends.length - FRIENDS_MAX;
+    return friends.slice(0, FRIENDS_MAX).map((name) => `<span class="nx-friend">${escapeHtml(name)}</span>`).join("")
+        + (more > 0 ? `<span class="nx-friend" title="${escapeHtml(friends.slice(FRIENDS_MAX).join(", "))}">+${more}</span>` : "");
+}
 
 function marks(b) {
     return [
         tags(b),
         b.rating ? `<span class="nx-mark-star">★ ${b.rating}</span>` : "",
-        b.heart ? `<span class="nx-heart nx-heart--${b.heart}" title="${escapeHtml(HEART_STAMPS[b.heart].label)}">♥ ${HEART_COLORS.indexOf(b.heart) + 1}</span>` : "",
-        b.seen ? `<span>Vu</span>` : "",
-        b.crew.length ? `<span class="nx-soft" title="${escapeHtml(b.crew.join(", "))}">${friends(b.crew.length)}</span>` : ""
+        friendsHtml(b)
     ].join("");
 }
 
 const clashHtml = (b, className) => clashButtonHtml(b.key, b.clash.map(getBandKey), className);
 const rowClasses = (b) => `${b.palette} ${b.clash.length ? "has-clash" : ""} ${b.inRo ? "is-mine" : ""} ${b.hidden ? "is-hidden-band" : ""} ${b.item.cancelled ? "is-cancelled" : ""}`;
 
-/* ---------- Groupes ---------- */
+/* ---------- Par jour ---------- */
 
-function heroHtml(b) {
-    // Le nom tient sur une ligne : sa taille dépend de sa longueur (--nx-len).
+// Un groupe par ligne, dans l'ordre des horaires. note : « encore 20 min », pendant le festival.
+function groupRowHtml(b, { note = "", past = false } = {}) {
     return `
-        <article class="nx-hero ${rowClasses(b)}">
-            <h3><button type="button" class="nx-hero-name" style="--nx-len:${Math.max(8, b.item.band.length)}" data-nx="open" data-key="${b.key}">${escapeHtml(b.item.band)}</button></h3>
-            <p class="nx-meta nx-meta--hero"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</p>
-            <div class="nx-hero-style"><p class="nx-soft">${escapeHtml(b.item.style)}</p>${clashHtml(b)}</div>
-            <div class="nx-hero-actions">
-                ${programmeButton(b)}
-                <button type="button" class="nx-btn" data-nx="open" data-key="${b.key}">Voir la fiche${CHEVRON}</button>
-            </div>
-        </article>`;
-}
-
-function groupRowHtml(b) {
-    return `
-        <article class="nx-row ${rowClasses(b)}">
+        <article class="nx-row ${rowClasses(b)} ${past ? "is-past" : ""}">
             <button type="button" class="nx-row-main" data-nx="open" data-key="${b.key}">
-                <span class="nx-row-name ${b.item.headliner ? "is-headliner" : ""}">${escapeHtml(b.item.band)}</span>
-                <span class="nx-meta"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span><span class="nx-soft">${b.time}</span>${marks(b)}</span>
+                <span class="nx-row-time">${escapeHtml(b.item.start || "?")}<small>${escapeHtml(b.item.end || "")}</small></span>
+                <span class="nx-row-text">
+                    <span class="nx-row-name">${escapeHtml(b.item.band)}</span>
+                    <span class="nx-meta"><span class="nx-square"></span><span>${escapeHtml(b.item.stage)}</span>${note ? `<span>${note}</span>` : ""}${marks(note ? { ...b, live: false } : b)}</span>
+                </span>
             </button>
             ${clashHtml(b)}
             ${toggleButton(b, "nx-add")}
         </article>`;
 }
 
-function groupsDayHtml(bands, withHero) {
-    const sorted = [...bands].sort((a, b) => Boolean(b.item.headliner) - Boolean(a.item.headliner));
-    const hero = withHero && sorted[0]?.item.headliner && !sorted[0].item.cancelled ? sorted.shift() : null;
-    return `${hero ? heroHtml(hero) : ""}<div class="nx-rows">${sorted.map(groupRowHtml).join("")}</div>`;
+function sortByTime(bands) {
+    const order = getStageOrder();
+    return [...bands].sort((a, b) => (a.span.s ?? Infinity) - (b.span.s ?? Infinity) || order.indexOf(a.item.stage) - order.indexOf(b.item.stage));
 }
+
+// Les trous n'ont de sens que pour une seule personne.
+const shownHoles = (day) => {
+    const people = shownPeople();
+    return people.length === 1 && !state.showHiddenOnly ? holesOf(people[0], day) : [];
+};
+const holeText = ({ s, e }) => `Trou de ${formatDelay((e - s) * 60000)}`;
+
+function listDayHtml(bands, { now }) {
+    const holes = new Map(shownHoles(bands[0].item.day).map((hole) => [hole.e, hole]));
+    return `<div class="nx-rows">${sortByTime(bands).map((b) => {
+        const hole = holes.get(b.span.s);
+        holes.delete(b.span.s);
+        return (hole ? `<p class="nx-hole">${holeText(hole)}</p>` : "") + groupRowHtml(b, { past: b.span.endAt <= now });
+    }).join("")}</div>`;
+}
+
+// Pendant le festival, en haut de « Par jour » : ce qui joue et la suite, avec les filtres choisis, sauf les jours.
+const NEXT_MAX = 4;
+
+function liveHtml(ctx) {
+    const spans = getLineup().filter((b) => !b.cancelled).map(getConcertSpan).filter(({ startAt, endAt }) => startAt && endAt);
+    const live = ctx.now >= Math.min(...spans.map((s) => s.startAt)) && ctx.now < Math.max(...spans.map((s) => s.endAt));
+    if (!live || state.showHiddenOnly || state.searchQuery.trim()) return "";
+    const bands = filterLineupBands({ selectedDays: new Set() }).map((b) => describe(b, ctx)).filter((b) => !b.item.cancelled);
+    const playing = sortByTime(bands.filter((b) => b.live));
+    const next = bands.filter((b) => b.span.startAt > ctx.now).sort((a, b) => a.span.startAt - b.span.startAt).slice(0, shownPeople().length === 1 ? 1 : NEXT_MAX);
+    const block = (title, list, note) => list.length ? `<h2 class="nx-title">${title}</h2><div class="nx-rows">${list.map((b) => groupRowHtml(b, { note: note(b.span) })).join("")}</div>` : "";
+    const html = block("En ce moment", playing, ({ endAt }) => `encore ${formatDelay(endAt - ctx.now)}`)
+        + block("Ensuite", next, ({ startAt }) => `dans ${formatDelay(startAt - ctx.now)}`);
+    return html && `<section class="nx-live" aria-label="En direct">${html}</section>`;
+}
+
+/* ---------- Par scène ---------- */
 
 // Une colonne par scène. La carte se lit et s'ouvre, rien de plus : noter, ajouter ou masquer se fait sur la fiche.
 // Toutes ont la même hauteur : ni le nom, ni le style, ni les marques n'ajoutent de ligne.
@@ -315,7 +349,7 @@ function cardHtml(b) {
         b.rating ? `noté ${b.rating} sur 5` : "pas noté",
         b.heart && HEART_STAMPS[b.heart].label,
         b.clash.length && `${b.clash.length} groupe${b.clash.length > 1 ? "s" : ""} en même temps`,
-        crew.length && `dans le programme de ${friends(crew.length)}`
+        crew.length && `dans le programme de ${friendsLabel(crew.length)}`
     ].filter(Boolean).join(", ");
     return `
         <button type="button" class="nx-card ${rowClasses(b)}" data-nx="open" data-key="${key}" aria-label="${escapeHtml(label)}">
@@ -408,40 +442,6 @@ function cardsDayHtml(bands) {
     return `${jump}<div class="nx-heads">${heads}</div><div class="nx-columns nx-scroll">${columns}</div>`;
 }
 
-/* ---------- Horaires ---------- */
-
-function tileHtml(b) {
-    return `
-        <article class="nx-tile ${rowClasses(b)}">
-            <button type="button" class="nx-tile-main" data-nx="open" data-key="${b.key}">
-                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${getBandFlagHtml(b.item.country, true)}</span>
-                <span class="nx-tile-name">${escapeHtml(b.item.band)}</span>
-                <span class="nx-meta">${marks(b)}</span>
-                <span class="nx-tile-stage"><span class="nx-square"></span>${escapeHtml(b.item.stage)}</span>
-            </button>
-            ${clashHtml(b)}
-            ${toggleButton(b, "nx-tile-add")}
-        </article>`;
-}
-
-// Par heure : ce que la Timeline montre pour les groupes sans horaire complet.
-function hoursDayHtml(bands) {
-    const order = getStageOrder();
-    const groups = new Map();
-    [...bands]
-        .sort((a, b) => (a.span.s ?? Infinity) - (b.span.s ?? Infinity) || order.indexOf(a.item.stage) - order.indexOf(b.item.stage))
-        .forEach((b) => {
-            const hour = b.span.s === null ? "Horaire à venir" : `${Math.floor(b.span.s / 60) % 24} h`;
-            if (!groups.has(hour)) groups.set(hour, []);
-            groups.get(hour).push(b);
-        });
-    return [...groups].map(([hour, list]) => `
-        <section class="nx-hour ${list.some((b) => b.live) ? "is-live" : ""}">
-            <h3 class="nx-hour-title">${hour}</h3>
-            <div class="nx-tiles">${list.map(tileHtml).join("")}</div>
-        </section>`).join("");
-}
-
 // Deux lettres quand la colonne est trop étroite : WARZONE donne WA, MS 1 donne M1. fitStageTitles choisit.
 function stageTitleHtml(stage, count) {
     const { shortName, theme } = getStage(stage);
@@ -451,9 +451,10 @@ function stageTitleHtml(stage, count) {
 }
 
 // Timeline : grille à l'échelle, qui défile. Option Compact : toutes les scènes dans la largeur de l'écran.
-function gridDayHtml(bands, now, fit) {
+function gridDayHtml(bands, { now }) {
+    const fit = view.compact;
     const timed = bands.filter((b) => b.span.s !== null && b.span.e !== null);
-    if (!timed.length) return hoursDayHtml(bands);
+    if (!timed.length) return listDayHtml(bands, { now });
     const start = Math.floor(Math.min(...timed.map((b) => b.span.s)) / 60) * 60;
     const end = Math.ceil(Math.max(...timed.map((b) => b.span.e)) / 60) * 60;
     const pct = (min) => `${(min / (end - start) * 100).toFixed(3)}%`;
@@ -475,17 +476,22 @@ function gridDayHtml(bands, now, fit) {
                 ${nowLine}
             </div>
         </div>`).join("");
+    // Les trous sont hors des colonnes : une bande d'un bord à l'autre, sous les groupes.
+    const holes = shownHoles(bands[0].item.day)
+        .map((hole) => ({ hole, top: Math.max(hole.s, start), bottom: Math.min(hole.e, end) }))
+        .filter(({ top, bottom }) => bottom > top)
+        .map(({ hole, top, bottom }) => `<div class="nx-grid-hole" style="top:${pct(top - start)};height:${pct(bottom - top)}"><span>${holeText(hole)}</span></div>`).join("");
     // Les noms restent sous l'en-tête jusqu'à la fin de la grille du jour, qui les emmène avec elle.
     return `<div class="nx-grid-day ${fit ? "nx-grid-day--fit" : ""}" style="--nx-stages:${stages.length}">
-        <div class="nx-grid-heads"><div class="nx-grid-inner"><div class="nx-grid-ruler">${wideScreen.matches ? compactCellHtml(bands[0].item.day) : ""}</div>${heads}</div></div>
+        <div class="nx-grid-heads"><div class="nx-grid-inner"><div class="nx-grid-ruler">${compactCellHtml(bands[0].item.day)}</div>${heads}</div></div>
         <div class="nx-grid nx-scroll ${fit ? "nx-grid--fit" : ""}" tabindex="0" role="region" aria-label="Grille des scènes"><div class="nx-grid-inner">
             <div class="nx-grid-ruler"><div class="nx-grid-body" style="${bodyStyle}">${hours}</div></div>
-            ${columns}
+            ${holes ? `<div class="nx-grid-holes">${holes}</div>` : ""}${columns}
         </div></div>
-    </div>${untimed.length ? hoursDayHtml(untimed) : ""}`;
+    </div>${untimed.length ? listDayHtml(untimed, { now }) : ""}`;
 }
 
-/* ---------- Colonne de droite sans groupe choisi : « Clashs & amis », pour les jours filtrés ---------- */
+/* ---------- Colonne de droite sans groupe choisi : « Infos planning », pour les jours filtrés ---------- */
 
 const CLASH_MAX = 5;
 const CREW_MAX = 6;
@@ -519,6 +525,12 @@ function decideHtml(ctx, { bands, mine, pairs }) {
     };
     const pairHtml = ([a, b]) => `<ul class="nx-decide-pair">${decideRowHtml(a, { ...opts, button: keep(a, b) })}${decideRowHtml(b, { ...opts, button: keep(b, a) })}</ul>`;
 
+    // Mes trous, un bloc par jour, seulement quand mon Running Order est affiché.
+    const holes = shownPeople().includes(ME)
+        ? days.map((day) => [day, holesOf(ME, day).filter(({ endAt }) => endAt > ctx.now)]).filter(([, list]) => list.length)
+        : [];
+    const holesHtml = holes.map(([day, list]) => `<div class="nx-decide-pair">${opts.several ? `<h4>${escapeHtml(day)}</h4>` : ""}<ul>${list.map((hole) => `<li class="nx-decide-hole"><strong>${formatMinutesLabel(hole.s)} – ${formatMinutesLabel(hole.e)}</strong><span class="nx-soft">${formatDelay((hole.e - hole.s) * 60000)}</span></li>`).join("")}</ul></div>`).join("");
+
     const crew = bands
         .filter((b) => !b.inRo && !b.hidden && !b.item.cancelled && b.crew.length && !(b.span.endAt <= ctx.now))
         .sort((a, b) => b.crew.length - a.crew.length);
@@ -536,6 +548,7 @@ function decideHtml(ctx, { bands, mine, pairs }) {
     return `
         <h2 id="nx-decide-title">${DECIDE_TITLE}</h2>
         ${section("Clashs à trancher", list("clashes", pairs, CLASH_MAX, pairHtml, mine.length ? "Aucun clash, tout est réglé." : empty, (html) => html))}
+        ${holes.length ? section("Tes trous", holesHtml) : ""}
         ${section("Tes amis y vont, pas toi", list("crew", crew, CREW_MAX, (b) => decideRowHtml(b, { ...opts, extra: b.crew.join(", ") }), "Aucun autre groupe pour l'instant."))}
         ${section("Dans ton programme, sans note", list("unrated", unrated, UNRATED_MAX, (b) => decideRowHtml(b, opts), mine.length ? "Tout est noté." : empty))}`;
 }
@@ -617,9 +630,9 @@ let sheetOpener = null;
 let openedFromDecide = false;
 
 const isDocked = () => byId("nx-sheet").classList.contains("is-docked");
-const openersOf = (key) => [...byId("nx-main").querySelectorAll(`[data-nx="open"][data-key="${key}"], [data-programme-band="${key}"]`)];
+const openersOf = (key) => [...byId("nx-main").querySelectorAll(`[data-nx="open"][data-key="${key}"]`)];
 
-// Volet : il couvre « Clashs & amis », les autres colonnes restent utilisables. Au-dessus de l'aperçu à imprimer, la fiche reste une fenêtre.
+// Volet : il couvre « Infos planning », les autres colonnes restent utilisables. Au-dessus de l'aperçu à imprimer, la fiche reste une fenêtre.
 function placeSheet() {
     const docked = wideScreen.matches && !isPrintModalOpen();
     byId("nx-sheet").classList.toggle("is-docked", docked);
@@ -630,7 +643,7 @@ function placeSheet() {
 function markOpenBand() {
     byId("nx-main").querySelectorAll(".is-open").forEach((el) => el.classList.remove("is-open"));
     if (!view.sheetKey || !isDocked()) return;
-    openersOf(view.sheetKey).forEach((el) => (el.closest("article, .programme-item") || el).classList.add("is-open"));
+    openersOf(view.sheetKey).forEach((el) => (el.closest("article") || el).classList.add("is-open"));
 }
 
 export function openSheet(key, fromDecide = false) {
@@ -700,7 +713,7 @@ function renderDays() {
     });
 }
 
-/* Bulle ouverte par un bouton (clashs ; tampons et bande d'une fiche) : au-dessus de lui, ou dessous s'il y a plus de place. */
+/* Bulle ouverte par un bouton (clashs ; tampons et amis d'une fiche ; festivals, menu, personnes) : au-dessus de lui, ou dessous s'il y a plus de place. */
 
 let bubbleOpener = null; // retrouvé par ses données : le bouton est recréé à chaque rendu
 
@@ -717,7 +730,7 @@ function openBubble(btn, { className, label, html }) {
     byId("app-next").append(box);
     const inSheet = Boolean(btn.closest("#nx-sheet"));
     const panel = !wideScreen.matches && Boolean(btn.closest(".nx-header")); // sur toute la largeur, sous la première ligne
-    bubbleOpener = { nx: btn.dataset.nx, key: btn.dataset.key, inSheet, fixed: btn.closest(".nx-header") && btn };
+    bubbleOpener = { nx: btn.dataset.nx, key: btn.dataset.key, inSheet, fixed: btn.closest(".nx-top") && btn };
     // Ni sur l'en-tête, ni sur la ligne des scènes.
     const top = inSheet ? 0 : (btn.closest(".nx-day-section")?.querySelector(".nx-heads") || topBar()).getBoundingClientRect().bottom;
 
@@ -731,10 +744,10 @@ function openBubble(btn, { className, label, html }) {
     box.style.setProperty("--nx-room", `${above ? spaceAbove : spaceBelow}px`);
     const left = Math.max(8, Math.min(middle - box.offsetWidth / 2, window.innerWidth - box.offsetWidth - 8));
     if (!panel) box.style.left = `${left}px`;
-    box.style.top = `${above ? anchor.top - box.offsetHeight : panel ? byId("nx-days").getBoundingClientRect().top : anchor.bottom}px`;
+    box.style.top = `${above ? anchor.top - box.offsetHeight : panel ? byId(isSearching() ? "nx-search-row" : "nx-days").getBoundingClientRect().top : anchor.bottom}px`;
     box.style.setProperty("--nx-arrow", `${middle - left}px`);
     btn.setAttribute("aria-expanded", "true");
-    (box.querySelector('[aria-pressed="true"]') || box.querySelector("button") || box).focus({ preventScroll: true });
+    (box.querySelector('[aria-pressed="true"], [aria-checked="true"]') || box.querySelector("button") || box).focus({ preventScroll: true });
 }
 
 function closeBubble(refocus = false) {
@@ -814,10 +827,45 @@ function openMenu(btn) {
         label: "Menu",
         html: `<div>
             ${row("profile", `<span class="nx-avatar">${escapeHtml(byId("nx-avatar").textContent)}</span><span class="${sync}"></span>`, "Mon compte", `${state.currentUser || ""}, adresse, mot de passe${state.isAdmin ? ", membres" : ""}`)}
-            ${row("help", `<svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${HELP}"></path></svg>${hasUnreadNews() ? `<span class="nx-help-dot"></span>` : ""}`, "Aide", `Mode d'emploi, nouveautés${hasUnreadNews() ? " à lire" : ""}, version`)}
+            ${row("print", `<svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.print}"></path></svg>`, "Imprimer", "Ce que tu as filtré, sur papier ou en PDF")}
             ${row("light", icon(view.light ? "moon" : "sun", 28), view.light ? "Affichage sombre" : "Affichage clair")}
         </div>`
     });
+}
+
+/* Running Order : les personnes à cocher. Le menu reste ouvert ; il est mis à jour sur place (syncWho). */
+
+function openWho(btn) {
+    const person = ({ id, nickname }) => `<button type="button" role="checkbox" aria-checked="false" data-nx="who-pick" data-value="${escapeHtml(id)}"><span class="nx-check">${TICK}</span><strong>${escapeHtml(nickname)}</strong><small></small></button>`;
+    openBubble(btn, {
+        className: "nx-bubble--who",
+        label: "Running Order de",
+        html: `<div>${person({ id: ME, nickname: "Moi" })}<div class="nx-who-friends"><h3>Mes amis</h3><button type="button" data-nx="who-all"></button></div>${getFriends().map(person).join("")}</div>`
+    });
+    syncWho();
+}
+
+function syncWho() {
+    const btn = byId("nx-who-btn");
+    const friends = getFriends();
+    const chosen = getChosen(friends);
+    btn.hidden = !isRoOn() || !friends.length; // sans ami, il n'y a rien à choisir
+    btn.querySelector(".nx-who-name").textContent = chosen[0].nickname;
+    btn.querySelector(".nx-who-more").textContent = chosen.length > 1 ? `+${chosen.length - 1}` : "";
+    btn.setAttribute("aria-label", `Running Order de ${chosen.map((p) => p.nickname).join(", ")}. Choisir les personnes`);
+    btn.title = chosen.map((p) => p.nickname).join(", ");
+
+    const box = document.querySelector(".nx-bubble--who");
+    if (!box) return;
+    const ids = chosen.map((p) => p.id);
+    const bands = getLineup().filter((b) => !activeDays().size || activeDays().has(b.day));
+    box.querySelectorAll('[data-nx="who-pick"]').forEach((el) => {
+        const count = picksOf(el.dataset.value, bands).length;
+        el.setAttribute("aria-checked", String(ids.includes(el.dataset.value)));
+        el.querySelector("small").textContent = count;
+        el.setAttribute("aria-label", `${el.querySelector("strong").textContent}, ${plural(count, "concert")}`);
+    });
+    box.querySelector('[data-nx="who-all"]').textContent = friends.every(({ id }) => ids.includes(id)) ? "Tout décocher" : "Tout cocher";
 }
 
 function initBubble() {
@@ -837,7 +885,9 @@ function initBubble() {
         closeBubble(true);
     }, true);
     window.addEventListener("scroll", (e) => {
-        if (!byId("nx-bubble")?.contains(e.target)) closeBubble();
+        const box = byId("nx-bubble");
+        // Cocher une personne change la vue, qui peut défiler : son menu tient à la ligne des vues, il reste ouvert.
+        if (box && !box.contains(e.target) && !box.matches(".nx-bubble--who")) closeBubble();
     }, { capture: true, passive: true });
     window.addEventListener("resize", () => closeBubble());
     byId("app-next").addEventListener("focusout", (e) => {
@@ -846,22 +896,22 @@ function initBubble() {
     });
 }
 
-/* Un trait marque, dans la ligne des jours, celui qui est sous l'en-tête : s'il y en a plusieurs, et toujours sur grand écran. */
+/* Un trait marque, dans la ligne des jours, celui qui est sous l'en-tête : s'il y en a plusieurs, et toujours sur grand écran.
+   « Par jour » met les jours côte à côte sur grand écran : tous ceux de la rangée sont marqués. */
 
 function markReadingDay() {
     const sections = [...byId("nx-main").querySelectorAll("section[data-day]")];
-    let day = null;
-    // RO sur grand écran : les jours sont côte à côte, aucun n'est « sous l'en-tête ».
-    const sideBySide = wideScreen.matches && sections.length > 1 && sections[0].matches(".programme-day");
-    if (sections.length > (wideScreen.matches ? 0 : 1) && !sideBySide && !currentPage()) {
+    let shown = [];
+    if (sections.length > (wideScreen.matches ? 0 : 1) && !currentPage()) {
         const top = topBar().getBoundingClientRect().bottom + 1;
         const { scrollTop, clientHeight, scrollHeight } = page();
         const atEnd = scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 2;
-        const reading = atEnd ? sections.at(-1) : sections.filter((s) => s.getBoundingClientRect().top <= top).at(-1);
-        day = (reading || sections[0]).dataset.day;
+        const topOf = (section) => section.getBoundingClientRect().top;
+        const reading = (atEnd ? sections.at(-1) : sections.filter((s) => topOf(s) <= top).at(-1)) || sections[0];
+        shown = sections.filter((s) => Math.abs(topOf(s) - topOf(reading)) < 1).map((s) => s.dataset.day);
     }
     [...byId("nx-days").children].forEach((btn) => {
-        if (btn.dataset.value === day) btn.setAttribute("aria-current", "true");
+        if (shown.includes(btn.dataset.value)) btn.setAttribute("aria-current", "true");
         else btn.removeAttribute("aria-current");
     });
 }
@@ -899,7 +949,7 @@ function renderHeader() {
     lightBtn.innerHTML = icon(view.light ? "moon" : "sun");
     lightBtn.setAttribute("aria-label", view.light ? "Passer en mode sombre" : "Passer en mode clair");
 
-    // Le badge ne compte pas les jours, déjà visibles dans les onglets.
+    // Le nombre ne compte pas les jours, déjà visibles en haut.
     const filters = countActiveFilters() - state.selectedDays.size;
     byId("nx-filters-open-count").textContent = filters || "";
     byId("nx-filter-count").textContent = filters;
@@ -907,27 +957,56 @@ function renderHeader() {
 
     const input = byId("nx-search-input");
     if (input.value !== state.searchQuery) input.value = state.searchQuery;
+    syncSearch();
 
     renderDays();
     renderViews();
 }
 
+/* Petit écran : la loupe ouvre le champ à la place des jours. Il y reste tant qu'un texte est tapé, et cherche dans tous les jours (activeDays). */
+
+const isSearching = () => !wideScreen.matches && (view.searching || Boolean(state.searchQuery));
+
+function syncSearch() {
+    byId("app-next").classList.toggle("is-searching", isSearching());
+    byId("nx-search-btn").setAttribute("aria-expanded", String(isSearching()));
+}
+
+function closeSearch() {
+    view.searching = false;
+    state.searchQuery = "";
+    renderNouvelle(); // le jour choisi avant est toujours là
+    page().scrollTop = 0;
+    byId("nx-search-btn").focus({ preventScroll: true });
+}
+
 function emptyHtml() {
     const hiddenView = state.showHiddenOnly;
+    const people = shownPeople();
+    const noPicks = people.length > 0 && !people.some((id) => picksOf(id, getLineup()).length);
+    const text = hiddenView ? "Aucun groupe masqué."
+        : noPicks ? "Ton programme est encore vide : ajoute des groupes avec le bouton +."
+            : people.length ? "Aucun concert ne correspond." : "Aucun groupe ne correspond.";
     return `
         <div class="nx-empty">
-            <p>${hiddenView ? "Aucun groupe masqué." : "Aucun groupe ne correspond."}</p>
-            ${!hiddenView && state.selectedDays.size ? `<button type="button" class="nx-btn" data-nx="all-days">Chercher dans tous les jours</button>` : ""}
-            <button type="button" class="nx-btn" data-nx="reset">Tout réafficher</button>
+            <p>${text}</p>
+            ${!hiddenView && !noPicks && activeDays().size ? `<button type="button" class="nx-btn" data-nx="all-days">Chercher dans tous les jours</button>` : ""}
+            ${!hiddenView && people.length ? `<button type="button" class="nx-btn" data-nx="ro-off">Voir tous les groupes</button>` : `<button type="button" class="nx-btn" data-nx="reset">Tout réafficher</button>`}
         </div>`;
 }
 
-// La ligne des vues ne défile pas avec elles, et la recherche y garde le focus. Barre du bas : une page du menu n'y marque rien.
+const baseTab = () => isRoOn() ? "ro" : "groupes";
+
+// La ligne des vues ne défile pas avec elles, et la recherche garde le focus : rien n'y est recréé. Barre du bas : une page du menu n'y marque rien.
 function renderViews() {
-    const box = byId("nx-views");
-    if (!box.children.length) box.innerHTML = LAYOUTS.map(([id, label]) => `<button type="button" data-nx="layout" data-value="${id}">${label}</button>`).join("");
-    [...box.children].forEach((btn) => btn.setAttribute("aria-pressed", String(!currentPage() && btn.dataset.value === view.layout)));
-    const tab = [null, "impression"].includes(currentPage()) ? "groupes" : currentPage();
+    const byStage = view.layout !== "liste";
+    document.querySelectorAll('.nx-views [data-nx="layout"]').forEach((btn) => {
+        const { value } = btn.dataset;
+        btn.setAttribute("aria-pressed", String(!currentPage() && (value === "scene" ? byStage : value === view.layout)));
+    });
+    byId("nx-scene-views").classList.toggle("is-idle", !byStage);
+    byId("nx-ro-switch").setAttribute("aria-checked", String(isRoOn()));
+    const tab = [null, "impression"].includes(currentPage()) ? baseTab() : currentPage();
     document.querySelectorAll(".nx-tab").forEach((btn) => {
         const on = btn.dataset.value === tab;
         btn.classList.toggle("is-on", on);
@@ -943,90 +1022,33 @@ export function syncPage() {
     markReadingDay();
 }
 
-// Petit écran : en haut à droite, à la même place dans les quatre vues. Grand écran : sur la ligne des vues (#nx-print-open).
-const printButtonHtml = () => wideScreen.matches ? "" : `<button type="button" id="nx-print-btn" class="nx-icon-btn" data-nx="print" aria-label="Imprimer ou enregistrer en PDF" title="Imprimer ou enregistrer en PDF">${paveIcon("print")}</button>`;
-
-export const isProgrammeShown = () => view.layout === "programme";
-
 const plural = (n, word = "groupe") => `${n} ${word}${n > 1 ? "s" : ""}`;
 const estimatedText = () => getEditionConfig()?.scheduleEstimated ? ", horaires simulés" : "";
 
-// Grand écran : dans la case vide de la grille, au-dessus des heures. Un par jour, ils changent ensemble.
+// Dans la case vide de la grille, au-dessus des heures. Un par jour, ils changent ensemble.
 const COMPACT_TITLE = "Compact : toutes les scènes à l'écran";
 const compactCellHtml = (day) => `<button type="button" class="nx-compact-cell" data-nx="compact" data-value="${escapeHtml(day)}" aria-pressed="${view.compact}" aria-label="${COMPACT_TITLE}" title="${COMPACT_TITLE}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4v16M2 12h7M6 8.5l3.5 3.5L6 15.5M22 12h-7M18 8.5L14.5 12l3.5 3.5"></path></svg></button>`;
 
-const compactHtml = () => view.layout === "timeline"
-    ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-sr">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>`
-    : "";
-
-function listHtml(filtered, ctx) {
-    const withHero = !state.searchQuery.trim() && countActiveFilters() === state.selectedDays.size;
+function listHtml(filtered, ctx, word) {
     const banner = state.showHiddenOnly
         ? `<div class="nx-banner"><span>Tes groupes masqués. Les autres filtres sont ignorés.</span><button type="button" class="nx-btn" data-nx="restore-all">Tout restaurer</button></div>`
         : "";
-    const current = view.layout;
-    const dayBody = {
-        liste: (bands) => groupsDayHtml(bands, withHero),
-        cartes: cardsDayHtml,
-        timeline: (bands) => gridDayHtml(bands, ctx.now, view.compact)
-    }[current];
+    const byDay = view.layout === "liste";
+    const dayBody = { liste: listDayHtml, cartes: cardsDayHtml, timeline: gridDayHtml }[view.layout];
     const days = getDays().filter((day) => filtered.some((b) => b.day === day));
-    const several = days.length > 1;
-    // Grand écran : la vue commence tout de suite, le nombre est sous « Filtres ». Petit écran : le nombre, l'option de la vue et l'imprimante sur une seule ligne ; un jour seul n'a pas d'autre titre.
-    const countLine = wideScreen.matches ? banner
-        : `<div class="nx-count-line"><span class="nx-soft">${plural(filtered.length)}${current === "timeline" ? "" : estimatedText()}</span>${several || !days.length ? "" : weatherBadgeHtml(days[0])}${compactHtml()}</div>${banner}`;
-    return printButtonHtml() + countLine + (days.map((day) => {
+    const sections = days.map((day) => {
         const bands = filtered.filter((b) => b.day === day).map((b) => describe(b, ctx));
-        const info = several ? `<span class="nx-soft">${plural(bands.length)}</span>${weatherBadgeHtml(day)}` : "";
         return `
             <section class="nx-day-section" data-day="${escapeHtml(day)}">
-                <div class="nx-day-head"><h2 class="${several ? "nx-title" : "nx-sr"}">${escapeHtml(day)}</h2>${info}</div>
-                ${dayBody(bands)}
+                <div class="nx-day-head"><h2 class="nx-title">${escapeHtml(day)}</h2>${weatherBadgeHtml(day)}<span class="nx-soft">${plural(bands.length, word)}</span></div>
+                ${dayBody(bands, ctx)}
             </section>`;
-    }).join("") || emptyHtml());
+    }).join("") || emptyHtml();
+    if (!byDay) return banner + sections;
+    return `${banner}${liveHtml(ctx)}<div class="nx-by-day ${days.length > 1 ? "has-days" : ""}" style="--nx-day-count:${days.length}">${sections}</div>`;
 }
 
-/* Rangée des membres de « Mon programme » : une seule ligne qui défile. */
-
-const WHO_FADE = 32; // largeur du fondu (css/nouvelle.css)
-
-function updateWhoFades(row) {
-    row.classList.toggle("has-before", row.scrollLeft > 1);
-    row.classList.toggle("has-after", row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
-}
-
-// Amène le nom choisi hors des fondus, sans toucher au défilement de la page.
-function revealWho(row) {
-    const chosen = row.querySelector('[aria-pressed="true"]');
-    if (!chosen) return;
-    const box = row.getBoundingClientRect();
-    const { left, right } = chosen.getBoundingClientRect();
-    const before = left - box.left - WHO_FADE;
-    const after = right - box.right + WHO_FADE;
-    if (before < 0) row.scrollLeft += before;
-    else if (after > 0) row.scrollLeft += Math.min(after, before);
-}
-
-// Le rendu recrée la rangée : garde sa position et le focus, et ne la déplace que si le choix change.
-function keepWhoRow(render) {
-    const main = byId("nx-main");
-    const chosenIn = (row) => row?.querySelector('[aria-pressed="true"]')?.dataset.who;
-    const old = main.querySelector(".programme-who");
-    const scrollLeft = old?.scrollLeft || 0;
-    const focused = old?.contains(document.activeElement) ? document.activeElement.dataset.who : null;
-    const result = render();
-    const row = main.querySelector(".programme-who");
-    if (!row) return result;
-    row.scrollLeft = scrollLeft;
-    if (chosenIn(row) !== chosenIn(old)) revealWho(row);
-    if (focused) [...row.children].find((btn) => btn.dataset.who === focused)?.focus({ preventScroll: true });
-    updateWhoFades(row);
-    row.addEventListener("scroll", () => updateWhoFades(row), { passive: true });
-    new ResizeObserver(() => updateWhoFades(row)).observe(row);
-    return result;
-}
-
-/* Vue Cartes : la ligne des titres et les colonnes ont toujours la même position. Celle que l'on
+/* Par scène : la ligne des titres et les colonnes ont toujours la même position. Celle que l'on
    touche mène, l'autre copie ; l'aimantation de celle qui copie est coupée (« is-heads-lead »). */
 
 // Cartes et Timeline : une ligne de titres collée sous l'en-tête, et les colonnes qui défilent de côté.
@@ -1210,11 +1232,10 @@ function keepVisibleDay(render) {
 
 function scrollToNowOnce() {
     if (view.scrolledToNow || (!wideScreen.matches && currentPage()) || view.layout !== "timeline" || view.compact) return;
-    const target = byId("nx-main").querySelector(".nx-hour.is-live, .nx-grid-now");
+    const target = byId("nx-main").querySelector(".nx-grid-now");
     if (!target) return;
     view.scrolledToNow = true;
-    if (target.matches(".nx-grid-now")) target.scrollIntoView({ block: "center", inline: "nearest" });
-    else target.scrollIntoView({ block: "start" });
+    target.scrollIntoView({ block: "center", inline: "nearest" });
 }
 
 export function renderNouvelle() {
@@ -1224,29 +1245,17 @@ export function renderNouvelle() {
     keepPlace(() => {
         const main = byId("nx-main");
         renderHeader();
-        main.classList.toggle("nx-main--wide", ["cartes", "timeline"].includes(view.layout));
-        if (view.layout === "programme") {
-            const count = keepWhoRow(() => {
-                main.innerHTML = `${printButtonHtml()}<div class="nx-programme"></div>`;
-                const box = main.querySelector(".nx-programme");
-                const shown = renderProgramme(box, { onOpenBand: openSheet });
-                const days = box.querySelectorAll(".programme-day").length;
-                box.classList.toggle("has-days", days > 1);
-                box.style.setProperty("--nx-day-count", days);
-                return shown;
-            });
-            updateFilterCounters(count, "Voir mon programme");
-            renderFilters("Voir mon programme", plural(count, "concert") + estimatedText());
-        } else {
-            const filtered = filterLineupBands();
-            updateFilterCounters(filtered.length);
-            renderFilters(filtered.length ? `Voir ${filtered.length > 1 ? `les ${filtered.length} groupes` : "le groupe"}` : "Aucun groupe", filtered.length ? plural(filtered.length) + estimatedText() : "Aucun groupe");
-            main.innerHTML = listHtml(filtered, ctx);
-        }
+        const filtered = filterLineupBands();
+        const word = shownPeople().length ? "concert" : "groupe";
+        const count = filtered.length;
+        updateFilterCounters(count);
+        renderFilters(count ? `Voir ${count > 1 ? `les ${count} ${word}s` : `le ${word}`}` : `Aucun ${word}`, count ? plural(count, word) + estimatedText() : `Aucun ${word}`);
+        main.innerHTML = listHtml(filtered, ctx, word);
         renderDecide(ctx);
         renderPage();
         renderSheet(ctx);
     });
+    syncWho();
     fitNames();
     markOpenBand();
     scrollToNowOnce();
@@ -1258,22 +1267,29 @@ export function renderNouvelle() {
 function changeDays(change) {
     change(state.selectedDays);
     view.autoDay = null;
-    if (currentPage() !== "decide") closePage(); // « Clashs & amis » suit les jours, les autres pages non
+    if (currentPage() !== "decide") closePage(); // « Infos planning » suit les jours, les autres pages non
     keepVisibleDay(notifyUiUpdate);
 }
 
-// Colonne des filtres : l'effet est immédiat, la liste repart du haut. RO ne suit que les jours :
-// un autre choix montre les groupes, comme la recherche.
+// Colonne des filtres : l'effet est immédiat, la liste repart du haut.
 function filterFromColumn({ nx, value }, run) {
     const reset = nx === "reset" || nx === "f-reset";
     const days = nx === "f-day" || (reset && value === "jours");
-    if (!days && !reset && view.layout === "programme") view.layout = view.lastList;
     if (days) {
         view.autoDay = null;
         keepVisibleDay(run);
         return;
     }
     run();
+    page().scrollTop = 0;
+}
+
+// Allume ou éteint Running Order, ou change ses personnes : la vue repart du haut.
+function changeRo(change) {
+    change();
+    closePage();
+    forgetPlace();
+    renderNouvelle();
     page().scrollTop = 0;
 }
 
@@ -1288,10 +1304,6 @@ const ACTIONS = {
         page().scrollTop = 0;
         forgetPlace();
         activateEdition(value);
-    },
-    top: () => {
-        closePage();
-        page().scrollTop = 0;
     },
     profile: () => togglePage("compte"),
     print: () => currentPage() === "impression" ? closePage({ refocus: true }) : openPrintModal(),
@@ -1351,24 +1363,39 @@ const ACTIONS = {
         state.selectedDays.clear();
         notifyUiUpdate();
     },
-    layout: ({ value }) => {
-        view.layout = value;
-        if (value !== "programme") view.lastList = value;
+    layout: ({ value }, btn) => {
+        view.layout = value === "scene" ? view.scene : value;
+        if (view.layout !== "liste") {
+            view.scene = view.layout;
+            writeStorage(STORAGE_KEYS.nextScene, view.scene);
+        }
         view.scrolledToNow = false;
         page().scrollTop = 0;
         // Les colonnes d'une vue ne sont pas celles d'une autre : on repart de la première.
         byId("nx-main").querySelectorAll(".nx-scroll").forEach((el) => { el.scrollLeft = 0; });
-        writeStorage(STORAGE_KEYS.nextGroupes, value);
+        writeStorage(STORAGE_KEYS.nextGroupes, view.layout);
         renderNouvelle();
+        // Petit écran : une seule icône, qui passe de l'une à l'autre ; celle que l'on vient de toucher a disparu.
+        if (!btn.offsetParent) byId("nx-scene-views").querySelector('[aria-pressed="false"]').focus({ preventScroll: true });
+    },
+    who: (_, btn) => openWho(btn),
+    "who-pick": ({ value }) => changeRo(() => togglePerson(value)),
+    "who-all": () => changeRo(toggleAllFriends),
+    "ro-switch": () => changeRo(() => setRo(!isRoOn())),
+    "ro-off": () => changeRo(() => setRo(false)),
+    search: () => {
+        if (isSearching()) {
+            closeSearch();
+            return;
+        }
+        view.searching = true;
+        syncSearch();
+        byId("nx-search-input").focus({ preventScroll: true }); // tout de suite, sinon le clavier ne s'ouvre pas
     },
     compact: ({ value }, btn) => {
         view.compact = !view.compact;
         writeStorage(STORAGE_KEYS.nextCompact, view.compact ? "1" : "0");
-        view.scrolledToNow = wideScreen.matches;
-        if (!wideScreen.matches) {
-            renderNouvelle();
-            return;
-        }
+        view.scrolledToNow = true;
         // La grille change de hauteur : l'heure lue reste en haut, sous les titres.
         const main = byId("nx-main");
         const grid = () => [...main.querySelectorAll(".nx-day-section")].find((s) => s.dataset.day === value).querySelector(".nx-grid .nx-grid-body").getBoundingClientRect();
@@ -1377,13 +1404,16 @@ const ACTIONS = {
         const read = Math.max(0, (line - before.top) / before.height);
         renderNouvelle();
         const after = grid();
-        main.scrollTop += read ? after.top + read * after.height - line : after.top - before.top;
+        page().scrollTop += read ? after.top + read * after.height - line : after.top - before.top;
     },
     tab: ({ value }) => {
         closeSheet();
-        if (value === (currentPage() || "groupes")) page().scrollTop = 0;
-        else if (value === "groupes") closePage();
-        else openPage(value);
+        if (!state.searchQuery) view.searching = false;
+        syncSearch();
+        if (value === (currentPage() || baseTab())) page().scrollTop = 0;
+        else if (!["groupes", "ro"].includes(value)) openPage(value);
+        else if (value === baseTab()) closePage();
+        else changeRo(() => setRo(value === "ro"));
     }
 };
 
@@ -1470,12 +1500,14 @@ function initCardPress() {
     });
 }
 
+const isModalOpen = () => Boolean(document.querySelector("#app-modals > .modal-backdrop:not(.hidden)"));
+
 // Bouton retour du téléphone (Chrome) : il ferme d'abord ce qui est ouvert, comme Échap. Ailleurs, il garde son rôle habituel.
 function initBackButton() {
     if (!("CloseWatcher" in window)) return;
     let watcher = null;
-    const isOpen = () => isNouvelle() && !wideScreen.matches && Boolean(byId("nx-bubble") || view.sheetKey || currentPage()
-        || isFiltersOpen() || document.querySelector("#app-modals > .modal-backdrop:not(.hidden)"));
+    const isOpen = () => isNouvelle() && !wideScreen.matches && Boolean(byId("nx-bubble") || view.sheetKey || currentPage() || isSearching()
+        || isFiltersOpen() || isModalOpen());
     const sync = () => {
         if (isOpen() && !watcher) {
             watcher = new CloseWatcher();
@@ -1521,20 +1553,28 @@ export function initNouvelle() {
         if (target.closest(".nx-bubble--menu")) closeBubble(true);
         const run = () => ACTIONS[nx]?.(target.dataset, target);
         // Choisir une vue ou un filtre quitte la page ouverte au milieu.
+        if (nx === "reset") view.searching = false;
         if (nx === "layout" || nx === "reset" || (nx.startsWith("f-") && nx !== "f-fold")) closePage();
         if (target.closest("#nx-side") && nx !== "f-fold") filterFromColumn(target.dataset, run);
         else run();
     });
     byId("nx-search-input")?.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
-        // Une recherche lancée depuis une page ou Running Order montre les groupes.
-        if (state.searchQuery) {
-            closePage();
-            if (view.layout === "programme") view.layout = view.lastList;
-        }
+        if (!wideScreen.matches) view.searching = true; // effacer le texte ne ferme pas le champ
+        if (state.searchQuery) closePage(); // une recherche lancée depuis une page montre les groupes
         renderNouvelle();
         if (!wideScreen.matches) page().scrollTop = 0; // les résultats, pas le milieu de la liste d'avant
     });
+    byId("nx-search-input")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !wideScreen.matches) e.target.blur(); // range le clavier, les résultats restent
+    });
+    // Échap ferme la recherche du petit écran, une fois fermé ce qui est ouvert au-dessus.
+    window.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !isNouvelle() || !isSearching() || byId("nx-bubble") || view.sheetKey || currentPage() || isFiltersOpen() || isModalOpen()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeSearch();
+    }, true);
     // Grand écran : la page ne défile plus, les touches de défilement vont à la colonne du milieu.
     document.addEventListener("keydown", (e) => {
         const scrolls = ["PageDown", "PageUp", "Home", "End", "ArrowDown", "ArrowUp", " "].includes(e.key);
@@ -1547,7 +1587,7 @@ export function initNouvelle() {
         if (view.sheetKey) placeSheet();
         if (isNouvelle()) renderNouvelle();
     });
-    // Le direct (« En cours », ligne de l'heure, Mon programme) et la page ouverte avancent seuls.
+    // Le direct (« En ce moment », ligne de l'heure) et la page ouverte avancent seuls.
     setInterval(() => {
         if (!isNouvelle() || state.access !== "active") return;
         renderPage();

@@ -1,7 +1,7 @@
 // Constantes du moteur de l'application, communes à tous les festivals et toutes les éditions.
 
-// Titre de la liste des clashs, des groupes où vont les amis et des groupes sans note : colonne de droite, onglet du téléphone et aide.
-export const DECIDE_TITLE = "Clashs & amis";
+// Titre de la liste des clashs, des trous, des groupes où vont les amis et des groupes sans note : colonne de droite, onglet du téléphone et aide.
+export const DECIDE_TITLE = "Infos planning";
 
 export const STORAGE_PREFIX = "festival-planner";
 
@@ -13,7 +13,10 @@ export const STORAGE_KEYS = {
     uiMode: `${STORAGE_PREFIX}:ui-mode`, // "actuelle" ou "nouvelle" (en test)
     nextLight: `${STORAGE_PREFIX}:next-light`,
     nextTab: `${STORAGE_PREFIX}:next-tab`,
-    nextGroupes: `${STORAGE_PREFIX}:next-groupes`,
+    nextGroupes: `${STORAGE_PREFIX}:next-groupes`, // vue affichée : liste (« Par jour »), cartes ou timeline
+    nextScene: `${STORAGE_PREFIX}:next-scene`, // cartes ou timeline : ce que montre « Par scène »
+    nextRo: `${STORAGE_PREFIX}:next-ro`,
+    nextPeople: `${STORAGE_PREFIX}:next-people`,
     nextHoraires: `${STORAGE_PREFIX}:next-horaires`,
     nextCompact: `${STORAGE_PREFIX}:next-compact`,
     edition: `${STORAGE_PREFIX}:edition`,

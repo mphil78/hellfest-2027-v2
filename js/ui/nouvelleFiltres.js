@@ -17,8 +17,11 @@ import {
     toggleRatingFilter,
     toggleRoFilter
 } from "./filters.js";
+import { isRoOn } from "./nouvellePersonnes.js";
 
 const byId = (id) => document.getElementById(id);
+// Running Order n'est pas ici : il a son bouton sur la ligne des vues, ou son onglet en bas (ui/nouvellePersonnes.js).
+const GROUP_FILTERS = RO_FILTERS_LIST.filter(({ id }) => id !== "my-ro");
 const opened = { jours: true, groupes: true, scenes: false, styles: false }; // à chaque chargement
 let opener = null;
 // Largeur à partir de laquelle la colonne remplace la fenêtre (règle du même nom dans css/nouvelle.css).
@@ -73,11 +76,10 @@ function bodyHtml() {
     const days = getDays().map((day) => lineHtml({ action: "f-day", value: day, label: shortDay(day), ariaLabel: day, on: state.selectedDays.has(day) })).join("");
 
     const roLabel = (label) => label.replace(/^[^\p{L}]+/u, ""); // sans l'emoji de l'interface actuelle
-    const groups = RO_FILTERS_LIST.map(({ id, label }) => lineHtml({
+    const groups = GROUP_FILTERS.map(({ id, label }) => lineHtml({
         action: "f-ro",
         value: id,
         label: roLabel(label),
-        count: id === "my-ro" ? count("runningOrder") : "",
         on: state.roFilters.has(id)
     })).join("") + lineHtml({ action: "f-hidden", label: "Masqués", count: hiddenTotal, on: state.showHiddenOnly });
 
@@ -105,7 +107,7 @@ function bodyHtml() {
     const styles = families.map((f) => lineHtml({ action: "f-style", value: f.id, label: f.label, count: f.count, on: state.selectedStyles.has(f.id) })).join("");
 
     const chosenGroups = [
-        ...RO_FILTERS_LIST.filter(({ id }) => state.roFilters.has(id)).map(({ label }) => roLabel(label)),
+        ...GROUP_FILTERS.filter(({ id }) => state.roFilters.has(id)).map(({ label }) => roLabel(label)),
         ...(state.showHiddenOnly ? ["Masqués"] : []),
         ...[1, 2, 3, 4, 5].filter((n) => state.ratingFilters.has(n)).map((n) => `${n} étoile${n > 1 ? "s" : ""}`),
         ...HEART_COLORS.filter((color) => state.heartFilters.has(color)).map((color) => HEART_STAMPS[color].label),
@@ -129,7 +131,7 @@ export function renderFilters(applyLabel, countText) {
     if (applyLabel) byId("nx-filters-apply").textContent = applyLabel;
     // Écrit seulement s'il change : les lecteurs d'écran l'annoncent.
     if (countText) ["nx-side-count", "nx-filters-count"].forEach((id) => { if (byId(id).textContent !== countText) byId(id).textContent = countText; });
-    const nothing = countActiveFilters() === 0 && !state.searchQuery.trim();
+    const nothing = countActiveFilters() === 0 && !state.searchQuery.trim() && !isRoOn();
     if (sideColumn.matches) {
         byId("nx-side-body").innerHTML = bodyHtml();
         byId("nx-side-reset").disabled = nothing;

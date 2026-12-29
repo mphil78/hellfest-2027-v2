@@ -1,13 +1,13 @@
-// Vue « Mon programme » : un Running Order (le mien, celui d'un membre ou de toute la bande)
+// Vue « Mon programme » de l'interface actuelle : un Running Order (le mien, celui d'un membre ou de toute la bande)
 // dans l'ordre des horaires, et le direct pendant le festival.
 import { getLineup, getDays, getStage, getStageOrder } from "../state/edition.js";
 import { state, notifyUiUpdate } from "../state/store.js";
 import { handleKeepOnly } from "../services/userActions.js";
 import { weatherBadgeHtml } from "../services/weather.js";
-import { clashButtonHtml, escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
+import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { getConcertSpan, currentTime } from "../utils/time.js";
 
-const GAP_MIN = 30; // en dessous, on ne signale pas de trou
+export const GAP_MIN = 30; // en dessous, on ne signale pas de trou
 
 // Couleurs des membres, lisibles sur fond sombre.
 const MEMBER_COLORS = [
@@ -54,7 +54,7 @@ function context() {
     return { myDocId, me, all, mine: picks(me), picks, members, who, colors, fans };
 }
 
-function formatDelay(ms) {
+export function formatDelay(ms) {
     const total = Math.max(1, Math.round(ms / 60000));
     if (total < 60) return `${total} min`;
     if (total < 24 * 60) return `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, "0")}`;
@@ -65,7 +65,7 @@ const crewHtml = crew => crew.length
     ? `<span class="programme-crew">${crew.map(m => `<span class="member-chip" style="--member-color:${m.color}">${escapeHtml(m.nickname)}</span>`).join("")}</span>`
     : "";
 
-function rowHtml(concert, { me, fans, myDocId }, { extra = "", mark = "", note = "", classes = "", endAt = "", except = myDocId } = {}) {
+function rowHtml(concert, { me, fans, myDocId }, { extra = "", note = "", classes = "", endAt = "", except = myDocId } = {}) {
     const { item, key } = concert;
     const cfg = getStage(item.stage);
     const notes = [item.cancelled ? "Annulé" : "", note].filter(Boolean).join(" • ");
@@ -79,7 +79,7 @@ function rowHtml(concert, { me, fans, myDocId }, { extra = "", mark = "", note =
                     ${crewHtml(fans(key, except))}
                 </span>
             </button>
-            ${mark}${extra}
+            ${extra}
         </li>
     `;
 }
@@ -126,17 +126,6 @@ function liveHtml(ctx) {
     return `<h2 class="font-metal day-section-title"><span class="day-section-accent"></span>En ce moment</h2>${blocks}`;
 }
 
-// Nouvelle interface : l'éclair, qui ouvre la liste, et un bouton court en dessous, sans ligne en plus.
-function compactClash({ item, key }, clashes, canKeep) {
-    const names = clashes.map(c => c.item.band).join(", ");
-    return {
-        mark: clashButtonHtml(key, clashes.map(c => c.key)),
-        extra: canKeep
-            ? `<button type="button" class="programme-keep-btn" data-keep-band="${key}" data-drop-bands="${clashes.map(c => c.key).join(" ")}" aria-label="${escapeHtml(`Garder ${item.band} et retirer ${names}`)}"><span>Garder</span></button>`
-            : ""
-    };
-}
-
 // Trous et clashs n'ont de sens que pour le programme d'une personne.
 function dayHtml(dayName, concerts, ctx) {
     const now = currentTime();
@@ -156,15 +145,14 @@ function dayHtml(dayName, concerts, ctx) {
             if (concert.e !== null) busyUntil = Math.max(busyUntil ?? 0, concert.e);
         }
 
-        const compact = clashes.length && state.uiMode === "nouvelle" ? compactClash(concert, clashes, ctx.who === "me") : null;
-        const extra = compact ? compact.extra : clashes.length
+        const extra = clashes.length
             ? `<div class="programme-clash">
                 <span>⚡ En même temps que ${escapeHtml(clashes.map(c => c.item.band).join(", "))}</span>
                 ${ctx.who === "me" ? `<button type="button" class="programme-keep-btn" data-keep-band="${concert.key}" data-drop-bands="${clashes.map(c => c.key).join(" ")}">Garder celui-ci</button>` : ""}
             </div>`
             : "";
-        const classes = `${clashes.length ? "has-clash" : ""} ${compact?.extra ? "has-keep" : ""} ${concert.endAt <= now ? "is-past" : ""}`;
-        return gap + rowHtml(concert, ctx, { extra, mark: compact?.mark, classes, endAt: concert.endAt, except });
+        const classes = `${clashes.length ? "has-clash" : ""} ${concert.endAt <= now ? "is-past" : ""}`;
+        return gap + rowHtml(concert, ctx, { extra, classes, endAt: concert.endAt, except });
     }).join("");
 
     return `
@@ -186,7 +174,7 @@ function whoHtml({ members, who, colors, myDocId }) {
     return `
         <div class="programme-who" role="group" aria-label="Choisir le programme affiché">
             ${chip("me", "Moi", colors.get(myDocId))}
-            ${chip("all", state.uiMode === "nouvelle" ? "Tous les amis" : "Toute la bande")}
+            ${chip("all", "Toute la bande")}
             ${members.map(m => chip(m.docId, m.nickname, colors.get(m.docId))).join("")}
         </div>
     `;
@@ -194,7 +182,7 @@ function whoHtml({ members, who, colors, myDocId }) {
 
 function emptyMessage(who) {
     if (state.selectedDays.size) return "Aucun concert pour ces jours.";
-    if (who === "me") return `Ton programme est vide : ajoute des groupes avec ${state.uiMode === "nouvelle" ? "le bouton +" : "« + RO »"}.`;
+    if (who === "me") return "Ton programme est vide : ajoute des groupes avec « + RO ».";
     return "Aucun concert à afficher.";
 }
 

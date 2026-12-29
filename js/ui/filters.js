@@ -9,6 +9,7 @@ import {
 } from "../services/routeService.js";
 import { escapeHtml, normalizeText, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { getStyleFamilies, listStyleFamilies } from "../utils/styles.js";
+import { picksOf, setRo, shownPeople } from "./nouvellePersonnes.js";
 
 let activeRouteRequestToken = 0;
 
@@ -65,8 +66,13 @@ export async function renderFestivalRouteWidget() {
     showRoute(metaEl, `🚗 ${route.distanceKm} km • ~${formatRouteDuration(route.durationMin)}`, route);
 }
 
+// Nouvelle interface sur petit écran : la recherche prend la place des jours et porte sur tous.
+const smallScreen = window.matchMedia("(max-width: 999.98px)");
+export const activeDays = () => state.uiMode === "nouvelle" && smallScreen.matches && state.searchQuery.trim() ? new Set() : state.selectedDays;
+
 export function filterLineupBands({
-    selectedDays = state.selectedDays,
+    people = shownPeople(),
+    selectedDays = activeDays(),
     selectedStages = state.selectedStages,
     selectedStyles = state.selectedStyles,
     roFilters = state.roFilters,
@@ -80,14 +86,18 @@ export function filterLineupBands({
     const myDocId = state.currentUser ? getUserDocId(state.currentUser) : null;
     const myUserObj = myDocId ? state.allUsersData[myDocId] : null;
     const allUsersList = Object.values(state.allUsersData);
+    const lineup = getLineup();
+    const chosen = new Set(people.flatMap(id => picksOf(id, lineup)));
 
-    return getLineup().filter(item => {
+    return lineup.filter(item => {
         const bKey = getBandKey(item);
         const isHiddenByMe = Boolean(myUserObj?.hiddenBands?.[bKey]);
 
         // La vue « Masqués » montre tous les groupes masqués, sans tenir compte des autres filtres.
         if (showHiddenOnly) return isHiddenByMe;
         if (isHiddenByMe && !showTrashInline) return false;
+
+        if (people.length && !chosen.has(item)) return false;
 
         const matchDay = selectedDays.size === 0 || selectedDays.has(item.day);
         const matchStage = selectedStages.size === 0 || selectedStages.has(item.stage);
@@ -227,6 +237,7 @@ export function resetAllFilters() {
     state.selectedStages.clear();
     state.selectedStyles.clear();
     clearGroupFilters();
+    if (state.uiMode === "nouvelle") setRo(false);
     state.searchQuery = "";
     const searchInputEl = document.getElementById("search-input");
     if (searchInputEl) searchInputEl.value = "";

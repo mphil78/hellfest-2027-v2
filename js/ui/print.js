@@ -8,9 +8,10 @@ import {
     getStagePrintColors
 } from "../state/edition.js";
 import { state, printState } from "../state/store.js";
-import { filterLineupBands } from "./filters.js";
+import { activeDays, filterLineupBands } from "./filters.js";
 import { openTileZoomModal } from "./lineupView.js";
 import { isNouvelle, openSheet } from "./nouvelle.js";
+import { ME, getChosen, isRoOn } from "./nouvellePersonnes.js";
 import { syncPrintPanel } from "./nouvelleFenetres.js";
 import { currentPage, openPage } from "./nouvellePages.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
@@ -34,6 +35,7 @@ function getPrintScopeLabel() {
 
     const parts = [];
     if (state.showHiddenOnly) return `Groupes masqués${userSuffix}`;
+    if (isRoOn()) parts.push(`Running Order (${getChosen().map(({ id, nickname }) => id === ME ? state.currentUser : nickname).join(", ")})`);
     if (state.roFilters.has("my-ro")) parts.push(`Running Order${userSuffix}`);
     if (state.roFilters.has("group-ro")) parts.push(crewChoiceLabel());
     if (state.roFilters.has("seen")) parts.push(`Concerts vus${userSuffix}`);
@@ -62,7 +64,8 @@ function getPrintScopeLabel() {
 function getPrintConfigAndBands() {
     let days = getDays();
     if (printState.dayOverride === "active") {
-        if (state.selectedDays.size > 0) days = days.filter(day => state.selectedDays.has(day));
+        const chosen = activeDays();
+        if (chosen.size > 0) days = days.filter(day => chosen.has(day));
     } else if (printState.dayOverride !== "Tous") {
         days = [printState.dayOverride];
     }
@@ -73,6 +76,7 @@ function getPrintConfigAndBands() {
         filtered = filterLineupBands({ selectedDays });
     } else {
         filtered = filterLineupBands({
+            people: [],
             selectedDays,
             selectedStages: new Set(),
             selectedStyles: new Set(),

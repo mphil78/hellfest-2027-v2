@@ -50,6 +50,14 @@ function loadSavedViewMode() {
     return "condensed";
 }
 
+function loadPeople() {
+    try {
+        return new Set(JSON.parse(readStorage(STORAGE_KEYS.nextPeople)));
+    } catch {
+        return new Set();
+    }
+}
+
 export const state = {
     selectedDays: new Set(),
     selectedStages: new Set(),
@@ -60,7 +68,9 @@ export const state = {
     heartFilters: new Set(),
     showTrashInline: false,
     searchQuery: "",
-    programmeWho: "me", // programme affiché : "me", "all" ou l'identifiant d'un membre
+    roOn: readStorage(STORAGE_KEYS.nextRo) === "1", // nouvelle interface : le filtre Running Order
+    roPeople: loadPeople(), // et les personnes cochées (ui/nouvellePersonnes.js)
+    programmeWho: "me", // interface actuelle, programme affiché : "me", "all" ou l'identifiant d'un membre
     viewMode: loadSavedViewMode(),
     uiMode: readStorage(STORAGE_KEYS.uiMode) === "nouvelle" ? "nouvelle" : "actuelle",
     currentUser: readStorage(STORAGE_KEYS.member),
@@ -115,6 +125,10 @@ export function clearMember() {
     state.homeLocation = null;
     state.allUsersData = {};
     state.programmeWho = "me";
+    state.roOn = false;
+    state.roPeople = new Set();
+    removeStorage(STORAGE_KEYS.nextRo);
+    removeStorage(STORAGE_KEYS.nextPeople);
     removeStorage(STORAGE_KEYS.member);
     removeStorage(STORAGE_KEYS.homeCache);
     clearAllPending();
