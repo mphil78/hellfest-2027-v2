@@ -4,6 +4,14 @@ import { DECIDE_TITLE } from "./uiConstants.js";
 
 export const CHANGELOG = [
     {
+        id: 47,
+        date: "29 décembre 2026",
+        title: "Une ligne du haut plus fine",
+        items: [
+            "Nouvelle interface sur ordinateur : la recherche est au bout des jours, et tout tient sur une ligne. Les groupes commencent plus haut."
+        ]
+    },
+    {
         id: 46,
         date: "29 décembre 2026",
         title: "Tes filtres t'attendent",
