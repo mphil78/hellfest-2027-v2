@@ -720,8 +720,8 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     .nx-header { --nx-head-side: 0px; display: grid; grid-template: 48px 40px / minmax(0, 1fr) auto auto; padding: env(safe-area-inset-top) max(var(--nx-head-side), env(safe-area-inset-right)) 0 max(var(--nx-head-side), env(safe-area-inset-left)); }
     /* Les boutons vont du haut à 44 px, leur dessin est centré sur le logo ; les jours prennent la suite. */
     .nx-header :is(.nx-brand, .nx-fest, .nx-icon-btn) { height: 44px; padding-top: 4px; }
-    .nx-header .nx-brand { padding: 2px 0 0 8px; }
-    .nx-brand img { height: 46px; }
+    .nx-header .nx-brand { padding: 4px 0 0 8px; }
+    .nx-brand img { height: 40px; }
     .nx-fest-row { display: contents; }
     .nx-fest { gap: 5px; padding-inline: 4px; font-size: 16px; }
     .nx-fest img { height: 34px; max-width: clamp(62px, 21vw, 78px); }
@@ -782,10 +782,9 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
 }
 /* À 320 px, une icône remplace le mot Filtres. */
 @media (max-width: 335px) {
-    .nx-header .nx-brand img { height: 36px; }
+    .nx-header .nx-brand img { height: 34px; }
 }
 @media (max-width: 350px) {
-    .nx-brand img { height: 40px; }
     .nx-switch { gap: 10px; }
     .nx-seg { margin-left: -6px; }
     .nx-seg button { width: 32px; }
