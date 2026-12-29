@@ -221,7 +221,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
     :is(.nx-heads, .nx-columns) { gap: 8px; margin: 0; padding-inline: 0; scroll-padding: 0; }
     .nx-day-section:not(.is-heads-lead) > .nx-columns, .is-heads-lead > .nx-heads { scroll-snap-type: x mandatory; }
     :is(.nx-column, .nx-column-title) { flex-basis: calc(50% - 4px); max-width: none; }
-    .nx-column-title:not(:only-child) { gap: 6px; padding: 6px 8px; font-size: 16px; overflow-wrap: anywhere; }
+    .nx-column-title:not(:where(:only-child, .nx-grid-ruler + :last-child)) { gap: 6px; padding: 6px 8px; font-size: 16px; overflow-wrap: anywhere; }
 }
 /* À 320 px, le bouton de la tête d'affiche aussi prend le texte court. */
 @container (max-width: 285px) {
@@ -269,12 +269,16 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-grid-heads { position: sticky; top: calc(var(--nx-header, 116px) - 1px); z-index: 5; padding: 1px 0 3px; scrollbar-width: none; }
 /* L'accroche évite un arrêt entre deux pixels, qui bloquait parfois le geste suivant ; 48px : la colonne des heures. */
 .nx-grid-day:not(.is-heads-lead) > .nx-grid, .is-heads-lead > .nx-grid-heads { scroll-snap-type: x proximity; scroll-padding-left: 48px; }
-:is(.nx-grid-col, .nx-grid-stage) { scroll-snap-align: start; }
 .nx-grid-inner { display: flex; gap: 4px; width: max(100%, calc(44px + var(--nx-stages) * 108px)); }
 .nx-grid-ruler { position: sticky; left: 0; z-index: 3; flex: none; width: 44px; background: var(--nx-bg); }
 .nx-grid-ruler span { position: absolute; left: 0; font-size: 13px; font-weight: 600; color: var(--nx-soft); }
-.nx-grid-col, .nx-grid-stage { flex: 1 1 0; min-width: 0; }
-.nx-grid-stage { height: 32px; padding: 0 4px; background: var(--nx-stage); color: #17120f; font-size: 13px; font-weight: 700; line-height: 32px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-grid-inner > :is(.nx-grid-col, .nx-grid-stage) { flex: 1 1 0; min-width: 0; max-width: none; scroll-snap-align: start; }
+/* Le titre de la vue Scènes (.nx-column-title) ; fitStageTitles l'ajuste à la colonne. */
+.nx-grid-heads .nx-grid-stage { gap: 0; padding-inline: var(--nx-title-pad, 12px); white-space: nowrap; }
+.nx-grid-stage::before { content: "\200b"; width: 0; } /* garde la hauteur quand les lettres diminuent */
+:is(.nx-stage-name, .nx-stage-count) { font-size: var(--nx-title-size, 1em); }
+.nx-stage-name { margin-right: auto; }
+.no-count .nx-stage-count { display: none; }
 .nx-grid-body { position: relative; }
 .nx-grid-col .nx-grid-body { background: repeating-linear-gradient(to bottom, var(--nx-rule) 0 1px, transparent 1px var(--nx-hour)); }
 .nx-grid-tile { position: absolute; left: 0; right: 0; min-height: 40px; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 6px; background: var(--nx-card); text-align: left; overflow: hidden; }
@@ -285,14 +289,8 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-grid-day--fit { margin: 0 -12px; }
 .nx-grid-day--fit > * { overflow: visible; }
 .nx-grid-day--fit .nx-grid-inner { width: 100%; gap: 2px; }
-.nx-grid--fit .nx-grid-body { height: max(780px, calc(100vh - 330px)); }
+.nx-grid--fit .nx-grid-body { height: max(780px, calc(100vh - 334px)); }
 .nx-grid-day--fit .nx-grid-ruler { position: static; width: 26px; }
-.nx-grid-day--fit .nx-grid-stage { padding: 0; font-size: 12px; container-type: inline-size; }
-.nx-stage-code { display: none; font-size: 14px; }
-@container (max-width: 74px) {
-    .nx-stage-name { display: none; }
-    .nx-stage-code { display: inline; }
-}
 .nx-grid--fit .nx-grid-tile { justify-content: flex-start; min-height: 0; padding: 1px 3px; }
 .nx-grid--fit .nx-grid-name { flex: none; font-size: 12px; line-height: 1.15; }
 .nx-grid--fit .nx-grid-ruler span { font-size: 12px; line-height: 1; }
@@ -830,7 +828,7 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     }
     .nx-grid--fit .nx-grid-name { font-size: 14px; }
     .nx-grid-day--fit { margin: 0; }
-    .nx-grid--fit .nx-grid-body { height: max(600px, calc(100vh - 210px)); }
+    .nx-grid--fit .nx-grid-body { height: max(600px, calc(100vh - 220px)); }
 
     /* RO : un jour par colonne ; un jour seul garde une largeur lisible. */
     .nx .programme { max-width: 720px; margin: 0; }

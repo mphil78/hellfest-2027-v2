@@ -2,6 +2,12 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 39,
+        date: "29 décembre 2026",
+        title: "Timeline : les mêmes titres que dans Scènes",
+        items: ["Nouvelle interface : dans Timeline, les scènes ont le même titre que dans la vue Scènes, avec leur nombre de groupes. Quand la place manque, le nom se raccourcit sans être coupé."]
+    },
+    {
         id: 38,
         date: "29 décembre 2026",
         title: "Sur ordinateur : infos, compte et aide au milieu",

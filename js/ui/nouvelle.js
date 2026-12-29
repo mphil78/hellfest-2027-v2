@@ -345,9 +345,51 @@ function fitCardNames() {
     });
 }
 
+// Titres de la Timeline : ceux de la vue Scènes. Quand la colonne est étroite, les marges et les lettres diminuent,
+// puis le nombre disparaît, puis le nom court, puis deux lettres. Le même choix pour toute la ligne, sans jamais couper un nom.
+const STAGE_TITLE_SIZES = [[20, 12], [18, 10], [16, 8], [15, 7], [14, 6], [14, 4]]; // lettres, marges
+const STAGE_TITLE_GAP = 6;
+let titleRuler = null;
+
+function textWidth(text) { // largeur en Anton, pour des lettres de 1 px
+    titleRuler ??= document.createElement("canvas").getContext("2d");
+    titleRuler.font = "100px Anton, Inter, sans-serif";
+    return titleRuler.measureText(text.toUpperCase()).width / 100;
+}
+
+function fitStageTitles() {
+    const rows = [...byId("app-next").querySelectorAll(".nx-grid-heads")].map((row) => {
+        const titles = [...row.querySelectorAll(".nx-grid-stage")];
+        return { row, titles, names: titles.map((el) => el.querySelector(".nx-stage-name")), width: titles[0].getBoundingClientRect().width, base: parseFloat(getComputedStyle(titles[0]).fontSize) };
+    });
+    // Le plus grand nombre de tous les jours : un jour plus chargé ne change pas la taille des titres.
+    const count = Math.max(0, ...rows.flatMap(({ titles }) => titles.map((el) => textWidth(el.querySelector(".nx-stage-count").textContent))));
+    rows.forEach(({ row, names, width, base }) => {
+        if (!width) return;
+        const sizes = STAGE_TITLE_SIZES.filter(([size]) => size <= base);
+        const longest = (kind) => Math.max(...names.map((el) => textWidth(el.dataset[kind])));
+        let choice = null;
+        for (const [kind, withCount] of [["full", true], ["full", false], ["short", false], ["code", false]]) {
+            const name = longest(kind);
+            const size = sizes.find(([font, pad]) => Math.ceil(name * font) + (withCount ? Math.ceil(count * font) + STAGE_TITLE_GAP : 0) + 2 * pad <= width);
+            choice = { kind, withCount, size: size || [14, 2] };
+            if (size) break;
+        }
+        row.classList.toggle("no-count", !choice.withCount);
+        row.style.setProperty("--nx-title-size", `${choice.size[0]}px`);
+        row.style.setProperty("--nx-title-pad", `${choice.size[1]}px`);
+        names.forEach((el) => { el.textContent = el.dataset[choice.kind]; });
+    });
+}
+
+function fitNames() {
+    fitCardNames();
+    fitStageTitles();
+}
+
 function initCardNames() {
-    window.addEventListener("resize", fitCardNames);
-    document.fonts?.addEventListener("loadingdone", fitCardNames);
+    window.addEventListener("resize", fitNames);
+    document.fonts?.addEventListener("loadingdone", fitNames);
 }
 
 function cardsDayHtml(bands) {
@@ -402,15 +444,15 @@ function hoursDayHtml(bands) {
         </section>`).join("");
 }
 
-// Timeline : grille à l'échelle, qui défile. Option Compact : toutes les scènes dans la largeur de l'écran.
-// Deux lettres quand la colonne est trop étroite : WARZONE donne WA, MS 1 donne M1.
-function stageLabelHtml(stage) {
-    const { shortName } = getStage(stage);
+// Deux lettres quand la colonne est trop étroite : WARZONE donne WA, MS 1 donne M1. fitStageTitles choisit.
+function stageTitleHtml(stage, count) {
+    const { shortName, theme } = getStage(stage);
     const digit = shortName.match(/\d$/)?.[0];
     const code = digit ? shortName[0] + digit : shortName.slice(0, 2);
-    return `<span class="nx-sr">${escapeHtml(stage)}</span><span class="nx-stage-name" aria-hidden="true">${escapeHtml(shortName)}</span><span class="nx-stage-code" aria-hidden="true">${escapeHtml(code)}</span>`;
+    return `<h3 class="nx-column-title nx-grid-stage ${theme}" title="${escapeHtml(stage)}"><span class="nx-sr">${escapeHtml(stage)}</span><span class="nx-stage-name" data-full="${escapeHtml(stage)}" data-short="${escapeHtml(shortName)}" data-code="${escapeHtml(code)}" aria-hidden="true">${escapeHtml(stage)}</span><span class="nx-stage-count">${count}</span></h3>`;
 }
 
+// Timeline : grille à l'échelle, qui défile. Option Compact : toutes les scènes dans la largeur de l'écran.
 function gridDayHtml(bands, now, fit) {
     const timed = bands.filter((b) => b.span.s !== null && b.span.e !== null);
     if (!timed.length) return hoursDayHtml(bands);
@@ -423,7 +465,7 @@ function gridDayHtml(bands, now, fit) {
     const nowLine = nowMin >= start && nowMin <= end ? `<div class="nx-grid-now" style="top:${pct(nowMin - start)}"></div>` : "";
     const hours = Array.from({ length: (end - start) / 60 }, (_, i) => `<span style="top:${pct(i * 60)}">${fit ? `${Math.floor(start / 60 + i) % 24}h` : formatMinutesLabel(start + i * 60)}</span>`).join("");
     const stages = getStageOrder().filter((stage) => timed.some((b) => b.item.stage === stage));
-    const heads = stages.map((stage) => `<div class="nx-grid-stage ${getStage(stage).theme}" title="${escapeHtml(stage)}">${fit ? stageLabelHtml(stage) : escapeHtml(getStage(stage).shortName)}</div>`).join("");
+    const heads = stages.map((stage) => stageTitleHtml(stage, bands.filter((b) => b.item.stage === stage).length)).join("");
     const columns = stages.map((stage) => `
         <div class="nx-grid-col ${getStage(stage).theme}">
             <div class="nx-grid-body" style="${bodyStyle}">
@@ -636,7 +678,7 @@ export function openSheet(key, fromDecide = false) {
     placeSheet();
     byId("nx-sheet").classList.remove("hidden");
     renderSheet(buildContext());
-    fitCardNames();
+    fitNames();
     markOpenBand();
     byId("nx-sheet").querySelector('[data-nx="close-sheet"]').focus({ preventScroll: true });
 }
@@ -1201,7 +1243,7 @@ export function renderNouvelle() {
         renderPage();
         renderSheet(ctx);
     });
-    fitCardNames();
+    fitNames();
     markOpenBand();
     scrollToNowOnce();
     markReadingDay();
