@@ -392,6 +392,15 @@ function fitStageTitles() {
 function fitNames() {
     fitCardNames();
     fitStageTitles();
+    fitLastDay();
+}
+
+// Le dernier jour a au moins la hauteur de l'écran : en défilant, il monte jusqu'en haut comme les autres.
+// Pas si tous les jours sont côte à côte.
+function fitLastDay() {
+    const sections = byId("nx-main").querySelectorAll(".nx-day-section");
+    const last = sections[sections.length - 1];
+    last?.classList.toggle("is-last-day", last.offsetTop > sections[0].offsetTop);
 }
 
 function initCardNames() {

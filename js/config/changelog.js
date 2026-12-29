@@ -4,6 +4,14 @@ import { DECIDE_TITLE } from "./uiConstants.js";
 
 export const CHANGELOG = [
     {
+        id: 48,
+        date: "29 décembre 2026",
+        title: "Le dernier jour monte jusqu'en haut",
+        items: [
+            "Nouvelle interface : en défilant, le dernier jour affiché monte jusqu'en haut de l'écran, comme les autres."
+        ]
+    },
+    {
         id: 47,
         date: "29 décembre 2026",
         title: "Une ligne du haut plus fine",

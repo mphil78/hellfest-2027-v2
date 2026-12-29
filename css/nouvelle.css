@@ -110,6 +110,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-main:focus, .nx-page:focus, .nx-decide:focus { outline: 0; }
 .nx-main { position: relative; max-width: 1100px; min-height: 60vh; margin: 0 auto; padding: 0 18px calc(96px + env(safe-area-inset-bottom)); }
 .nx-day-section { padding-bottom: 20px; }
+.nx-day-section.is-last-day { min-height: calc(100vh - var(--nx-around)); } /* fitLastDay */
 .nx-day-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 12px 0 8px; font-size: 14px; font-weight: 600; }
 .nx-day-head > .nx-soft { margin-left: auto; }
 .nx .weather-badge { font-size: 14px; color: var(--nx-ink); }
@@ -763,7 +764,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     .nx-filters-open strong { position: absolute; top: 1px; right: -10px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--red-600); color: #ffffff; font-family: 'Barlow', 'Inter', sans-serif; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
     .nx-filters-open strong:empty { display: none; }
 
-    .nx-main { padding-inline: max(18px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+    .nx-main { --nx-around: calc(228px + env(safe-area-inset-top) + env(safe-area-inset-bottom)); padding-inline: max(18px, env(safe-area-inset-left), env(safe-area-inset-right)); }
     .nx-day-head { padding-top: 10px; }
 
     /* Pages : la vue, cachée, sort de la page sans perdre ses mesures. */
@@ -860,7 +861,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     #nx-page #nx-print-confirm { align-self: flex-start; }
     @container (min-width: 640.02px) { .nx-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    .nx-main { --nx-header: 0px; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0 12px 40px 20px; }
+    .nx-main { --nx-header: 0px; --nx-around: 196px; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0 12px 40px 20px; }
     .nx-main > :first-child { margin-top: 8px; } /* pas une marge intérieure : les titres collés s'y arrêteraient */
     .nx-main > .nx-banner { margin-bottom: 8px; }
     .nx-grid-day--fit { --nx-ruler: 42px; }
