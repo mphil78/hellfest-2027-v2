@@ -4,6 +4,14 @@ import { DECIDE_TITLE } from "./uiConstants.js";
 
 export const CHANGELOG = [
     {
+        id: 49,
+        date: "29 décembre 2026",
+        title: "Un nouveau logo Festiv'All",
+        items: [
+            "Nouvelle interface : le logo en haut à gauche a changé. Quatre projecteurs rouges se croisent sur une étoile, derrière le nom. Un clic dessus ouvre toujours l'aide et les nouveautés."
+        ]
+    },
+    {
         id: 48,
         date: "29 décembre 2026",
         title: "Le dernier jour monte jusqu'en haut",

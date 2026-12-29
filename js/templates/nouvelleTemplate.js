@@ -19,7 +19,7 @@ export function getNouvelleHtml() {
         <div class="nx-top">
             <header class="nx-header">
                 <button type="button" id="nx-help-btn" class="nx-brand" data-nx="help" aria-label="Festiv'All, aide et nouveautés" title="Aide et nouveautés">
-                    <img src="./icons/festiv-all.svg" alt="" width="1582" height="614">
+                    <img src="./icons/festiv-all.svg" alt="" width="1191" height="476">
                     <span class="nx-help-dot hidden"></span>
                 </button>
                 <div class="nx-fest-row">

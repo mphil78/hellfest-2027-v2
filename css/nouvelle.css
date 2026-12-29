@@ -81,7 +81,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 
 /* En-tête : sombre dans les deux modes, pour les logos clairs. Sa mise en place : « Petit écran » et « Grand écran », à la fin. */
 .nx-header { background: var(--zinc-950); color: #f6f3ef; }
-/* Le logo Festiv'All (icons/festiv-all.svg, avec son nom) ne dépend pas du festival, ni de ses couleurs. */
+/* Le logo Festiv'All (icons/festiv-all.svg : le nom, une étoile et ses projecteurs) ne dépend pas du festival, ni de ses couleurs. */
 .nx-brand { position: relative; min-width: 0; display: flex; align-items: center; }
 .nx-brand img { flex: none; width: auto; }
 .nx-fest { flex: none; display: flex; align-items: center; }
@@ -716,11 +716,12 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
 @media (max-width: 999.98px) {
     :is(.nx-filters-btn, #nx-light-btn, #nx-print-open, #nx-profile-btn, #nx-infos-btn, .nx-ro-switch, .nx-on-wide) { display: none; }
     .nx-top { position: sticky; top: 0; z-index: 30; background: var(--nx-bg); }
-    /* 8 px, le logo (32 px), 8 px, les jours (32 px), 8 px. Marge des deux lignes de chaque côté : --nx-head-side. */
+    /* 48 px pour le logo et les boutons, les jours (32 px), 8 px. Marge des deux lignes de chaque côté : --nx-head-side. */
     .nx-header { --nx-head-side: 0px; display: grid; grid-template: 48px 40px / minmax(0, 1fr) auto auto; padding: env(safe-area-inset-top) max(var(--nx-head-side), env(safe-area-inset-right)) 0 max(var(--nx-head-side), env(safe-area-inset-left)); }
     /* Les boutons vont du haut à 44 px, leur dessin est centré sur le logo ; les jours prennent la suite. */
     .nx-header :is(.nx-brand, .nx-fest, .nx-icon-btn) { height: 44px; padding-top: 4px; }
-    .nx-brand img { height: 40px; }
+    .nx-header .nx-brand { padding-top: 2px; }
+    .nx-brand img { height: 46px; }
     .nx-fest-row { display: contents; }
     .nx-fest { gap: 5px; padding-inline: 4px; font-size: 16px; }
     .nx-fest img { height: 34px; max-width: clamp(62px, 21vw, 78px); }
@@ -731,7 +732,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     #nx-menu-btn.is-on { background: #353035; }
     #nx-menu-btn .nx-sync-dot { right: 3px; bottom: 5px; }
     .nx-brand { justify-self: start; }
-    .nx-brand .nx-help-dot { right: 3px; bottom: 6px; } /* place libre à côté de « All » */
+    .nx-brand .nx-help-dot { top: 0; right: 0; width: 8px; height: 8px; } /* au-dessus de la fin du nom, hors des lettres et des projecteurs */
     #nx-search-btn { width: 40px; }
     #nx-search-btn[aria-expanded="true"] { background: #353035; }
     /* Le champ prend exactement la ligne des jours. */
@@ -780,7 +781,8 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     html[data-ui="nouvelle"] #nx-page .nx-route-row .btn { padding-inline: 12px; } /* les deux sur une ligne à 360 px */
 }
 /* À 320 px, une icône remplace le mot Filtres. */
-@media (max-width: 345px) {
+@media (max-width: 350px) {
+    .nx-brand img { height: 40px; }
     .nx-switch { gap: 10px; }
     .nx-seg { margin-left: -6px; }
     .nx-seg button { width: 32px; }
@@ -812,8 +814,8 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     :is(.nx-tabs, #nx-menu-btn, #nx-search-btn, #nx-search-close, .nx-filters-open, .nx-on-small, #nx-side-count:empty) { display: none; }
     .nx-header { --nx-search: 240px; height: 100px; display: grid; grid-template: 100% / minmax(max-content, 1fr) max-content minmax(120px, var(--nx-search)) minmax(max-content, 1fr); align-items: center; gap: 10px; padding: 0 14px; }
     .nx-brand { justify-self: start; }
-    .nx-brand img { height: 58px; }
-    .nx-brand .nx-help-dot { right: 3%; bottom: 14%; width: 14px; height: 14px; }
+    .nx-brand img { height: 70px; }
+    .nx-brand .nx-help-dot { top: -2px; right: 0; } /* au-dessus de la fin du nom */
     .nx-brand[aria-pressed="true"] img { outline: 3px solid #f6f3ef; outline-offset: 2px; }
     .nx-fest-row { max-width: calc(100vw - 510px); display: flex; align-items: center; gap: 10px; }
     .nx-fest { flex: 0 1 auto; min-width: 0; height: 72px; gap: 10px; padding: 0 4px; font-size: 22px; line-height: 1.2; text-align: left; }
@@ -923,6 +925,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     .nx-main .is-open { outline: 3px solid var(--nx-ink); outline-offset: -1px; }
 }
 @media (min-width: 1000px) and (max-width: 1099.98px) {
+    .nx-brand img { height: 58px; }
     .nx-header { gap: 8px; padding: 0 10px; }
     .nx-fest-row { gap: 6px; }
     .nx-fest img { max-width: 84px; }
@@ -973,8 +976,8 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
 }
 @media (min-width: 1340px) {
     .nx-header { gap: 14px; padding: 0 18px; }
-    .nx-brand img { height: 68px; }
-    .nx-brand .nx-help-dot { width: 16px; height: 16px; }
+    .nx-brand img { height: 80px; }
+    .nx-brand .nx-help-dot { width: 14px; height: 14px; }
     .nx-fest-row { gap: 14px; }
     .nx-fest img { max-width: 112px; }
     .nx-fest-text small { display: block; }
@@ -992,7 +995,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
 }
 @media (min-width: 1500px) {
     .nx-header { --nx-search: 270px; gap: 18px; padding: 0 24px; }
-    .nx-brand img { height: 76px; }
+    .nx-brand img { height: 90px; }
     .nx-fest-row { gap: 18px; }
     .nx-fest { gap: 14px; padding: 0 8px; }
     .nx-fest img { max-width: 160px; }
