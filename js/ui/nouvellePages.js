@@ -1,4 +1,4 @@
-// Pages de la nouvelle interface : À décider (sur téléphone seulement), Infos festival, Mon compte, Aide et Imprimer.
+// Pages de la nouvelle interface : Clashs & amis (sur téléphone seulement), Infos festival, Mon compte, Aide et Imprimer.
 // Sans fenêtre : elles remplacent la vue, au milieu sur grand écran, en pleine page sur téléphone. Leurs formulaires sont
 // ceux des fenêtres communes, déplacés ici (initMoves) puis remis à leur place dans l'interface actuelle : même code, mêmes id.
 import { CHANGELOG, GUIDE } from "../config/changelog.js";
@@ -58,7 +58,7 @@ export function getPagesHtml() {
             <div class="nx-boxes">
                 ${box("Mes réglages", `<div id="nx-slot-settings" class="nx-slot"></div>`)}
                 ${box("Mot de passe", `<div id="nx-slot-password" class="nx-slot"></div>`)}
-                ${box("Les membres de la bande", `<p class="nx-soft">Visible par l'administrateur seulement</p><div id="nx-slot-admin"></div>`, "nx-box--wide nx-box--admin")}
+                ${box("Les amis", `<p class="nx-soft">Visible par l'administrateur seulement</p><div id="nx-slot-admin"></div>`, "nx-box--wide nx-box--admin")}
                 <section class="nx-box nx-box--wide nx-box--actions" aria-label="Autres actions">
                     <button type="button" id="nx-account-install" class="btn btn-secondary" data-nx="install">Installer l'appli</button>
                     <button type="button" class="btn btn-secondary" data-nx="classic">Revenir à l'interface actuelle</button>
@@ -109,7 +109,7 @@ function placeShared() {
     });
 }
 
-// Appelé quand la largeur ou l'interface change. Une page ouverte le reste, sauf « À décider », qui est une colonne sur grand écran ;
+// Appelé quand la largeur ou l'interface change. Une page ouverte le reste, sauf « Clashs & amis », qui est une colonne sur grand écran ;
 // une fenêtre laissée ouverte par l'interface actuelle devient la page équivalente.
 export function arrangePages() {
     placeShared();

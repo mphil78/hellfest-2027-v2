@@ -735,7 +735,7 @@ html[data-ui="nouvelle"] #nx-page .admin-action { flex: none; min-height: 40px; 
 html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top: 16px; padding: 14px; overflow: hidden; }
 #nx-page .print-page { zoom: var(--nx-zoom, 1); }
 
-/* À décider : la colonne de droite sur grand écran, une page sur petit écran. */
+/* Clashs & amis : la colonne de droite sur grand écran, une page sur petit écran. */
 :is(.nx-decide > h2, .nx-side-head h2) { margin: 0; font-family: 'Anton', 'Inter', sans-serif; font-size: 28px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
 :is(.nx-decide, .nx-side) p { margin: 2px 0 0; }
 .nx-decide section { margin-top: 20px; }
@@ -830,7 +830,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
 }
 
 /* ---------- Grand écran : colonnes fixes sous l'en-tête, qui défilent chacune de son côté.
-   Filtres à gauche (à partir de 1180 px), vues au milieu, à droite « À décider » ou la fiche, qui le couvre. ---------- */
+   Filtres à gauche (à partir de 1180 px), vues au milieu, à droite « Clashs & amis » ou la fiche, qui le couvre. ---------- */
 @media (min-width: 1000px) {
     html[data-ui="nouvelle"] .nx { flex: none; height: 100vh; height: 100dvh; display: grid; grid-template: 96px auto minmax(0, 1fr) / minmax(0, 1fr) 340px; overflow: hidden; }
     .nx-header { grid-column: 1 / -1; }
@@ -946,7 +946,7 @@ html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top
     .nx-filters-head { padding: 10px 8px 10px 18px; background: var(--red-600); color: #ffffff; }
     .nx-filters-body { padding-top: 14px; }
 
-    /* Fiche en volet, sans voile, à la place de « À décider ». */
+    /* Fiche en volet, sans voile, à la place de « Clashs & amis ». */
     .nx-sheet-backdrop.is-docked { position: static; z-index: auto; display: block; }
     .is-docked > .nx-sheet { height: 100%; max-height: none; }
     .is-docked :is(.nx-sheet-crew, .nx-sheet-clash) { display: none; } /* en toutes lettres dessous */

@@ -1,6 +1,16 @@
 // Messages "Nouveautés" affichés aux membres.
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
+import { DECIDE_TITLE } from "./uiConstants.js";
+
 export const CHANGELOG = [
+    {
+        id: 44,
+        date: "29 décembre 2026",
+        title: "« Clashs & amis »",
+        items: [
+            "Nouvelle interface : « À décider » s'appelle maintenant « Clashs & amis », et « la bande » devient « amis »."
+        ]
+    },
     {
         id: 43,
         date: "29 décembre 2026",
@@ -342,13 +352,13 @@ export const GUIDE = [
         "Dans sa fiche, clique de une à cinq étoiles. Cliquer la même étoile enlève la note.",
         "Dans sa fiche, touche de une à cinq étoiles. Toucher la même étoile enlève la note."],
     ["Régler un clash",
-        "Un éclair signale les groupes de ton programme qui jouent en même temps. « À décider », à droite, les met face à face : « Garder » retire l'autre de ton programme.",
-        "Un éclair signale les groupes de ton programme qui jouent en même temps. « À décider », en bas, les met face à face : « Garder » retire l'autre de ton programme."],
+        `Un éclair signale les groupes de ton programme qui jouent en même temps. « ${DECIDE_TITLE} », à droite, les met face à face : « Garder » retire l'autre de ton programme.`,
+        `Un éclair signale les groupes de ton programme qui jouent en même temps. « ${DECIDE_TITLE} », en bas, les met face à face : « Garder » retire l'autre de ton programme.`],
     ["À quoi servent les cœurs", "Dans un clash, le cœur de la fiche dit quel concert passe en premier : 1, 2 ou plan B."],
     ["Voir plusieurs jours",
         "Coche plusieurs jours dans les filtres. Si aucun n'est coché, tout le festival s'affiche.",
         "En haut, touche un jour pour ne voir que lui. Un appui long l'ajoute aux autres. Si aucun n'est choisi, tout le festival s'affiche."],
-    ["Voir le programme de la bande", "Ouvre « Running Order », puis choisis un prénom ou « Toute la bande »."],
+    ["Voir le programme des amis", "Ouvre « Running Order », puis choisis un prénom ou « Tous les amis »."],
     ["Voir toutes les scènes d'un coup",
         "Dans Timeline, le bouton en haut à gauche de la grille resserre les scènes pour qu'elles tiennent toutes à l'écran.",
         "Dans Timeline, « Compact » resserre les scènes pour qu'elles tiennent toutes à l'écran."],

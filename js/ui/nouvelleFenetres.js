@@ -21,7 +21,8 @@ const WINDOW_TEXTS = {
     "label[for='admin-festival-select']": "Festival du QR code",
     "#admin-backup-btn": "Sauvegarde",
     "label[for='comment-textarea']": "Mon souvenir",
-    "#comment-modal .section-micro-label": "La bande",
+    "#comment-modal .section-micro-label": "Avis des amis",
+    "#comment-form .char-counter-row > span:first-child": "Visible par tous tes amis",
     ".print-title": "Imprimer"
 };
 const originalTexts = new Map();
@@ -38,7 +39,7 @@ export function applyWindowTexts() {
 /* ---------- Impression : tous les réglages sous l'aperçu ---------- */
 
 const PRINT_SELECTS = {
-    scope: ["Groupes", () => [["active", "Filtres actifs"], ["my-ro", "Mon Running Order"], ["group-ro", "Choix de la bande"], ["all", "Line-up complet"]]],
+    scope: ["Groupes", () => [["active", "Filtres actifs"], ["my-ro", "Mon Running Order"], ["group-ro", "Choix des amis"], ["all", "Line-up complet"]]],
     dayOverride: ["Jour", () => getPrintDayOptions().map(({ value, label }) => [value, value === "active" ? "Selon filtres" : label])],
     layout: ["Disposition", () => [["grid-portrait", "Grille"], ["chrono", "Liste horaire"]]]
 };
@@ -46,7 +47,7 @@ const PRINT_SELECTS = {
 const PRINT_TOGGLES = [
     ["print-opt-hearts", "Tampons"],
     ["print-opt-ratings", "Notes"],
-    ["print-opt-crew", "Bande"],
+    ["print-opt-crew", "Amis"],
     ["print-opt-styles", "Styles"],
     ["print-opt-colors", "Couleurs"],
     ["print-opt-hide-empty", "Sans vides"]

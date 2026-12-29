@@ -307,7 +307,7 @@ function subscribeToCurrentEdition() {
             saveCurrentUserData();
         }
 
-        setSyncBadge("live", "Synchronisé en temps réel avec la bande");
+        setSyncBadge("live", `Synchronisé en temps réel avec ${state.uiMode === "nouvelle" ? "tes amis" : "la bande"}`);
         notifyUiUpdate();
         settleInitialSync();
     }, (error) => {

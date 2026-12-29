@@ -1,5 +1,8 @@
 // Constantes du moteur de l'application, communes à tous les festivals et toutes les éditions.
 
+// Titre de la liste des clashs, des groupes où vont les amis et des groupes sans note : colonne de droite, onglet du téléphone et aide.
+export const DECIDE_TITLE = "Clashs & amis";
+
 export const STORAGE_PREFIX = "festival-planner";
 
 export const STORAGE_KEYS = {

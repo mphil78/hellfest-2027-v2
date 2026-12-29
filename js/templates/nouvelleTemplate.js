@@ -1,4 +1,6 @@
 // Ossature de la nouvelle interface (en test). Le contenu est rempli par ui/nouvelle.js.
+import { DECIDE_TITLE } from "../config/uiConstants.js";
+
 const svg = (path, size = 22) => `<svg width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
 
 export const HELP = "M12 2.5a9.5 9.5 0 100 19 9.5 9.5 0 000-19zM9.2 9.3a2.9 2.9 0 115 2c-1.2 1-2.2 1.4-2.2 2.9M12 17.3v.1";
@@ -6,7 +8,7 @@ const FILTERS = "M4 7h16M7 12h10M10 17h4";
 // Barre du bas, sur téléphone : les groupes, puis les pages les plus utiles (le reste est dans le menu ☰).
 const TABS = [
     ["groupes", "Groupes", "M9 18V5l12-2v13M6 21a3 3 0 100-6 3 3 0 000 6M18 19a3 3 0 100-6 3 3 0 000 6"],
-    ["decide", "À décider", "M13 2.5L4.5 14H11l-1 7.5L18.5 10H12z"],
+    ["decide", DECIDE_TITLE, "M13 2.5L4.5 14H11l-1 7.5L18.5 10H12z"],
     ["infos", "Infos festival", "M12 21s7-6.5 7-11.5a7 7 0 10-14 0C5 14.5 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5"]
 ];
 

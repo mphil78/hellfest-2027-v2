@@ -3,7 +3,7 @@
 // l'interface actuelle, habillés par css/nouvelle.css ; seuls l'en-tête, les listes, les cartes, les grilles
 // et la fiche d'un groupe sont propres à celle-ci.
 import { BRAND_LOGOS } from "../config/brandLogos.js";
-import { HEART_COLORS, HEART_STAMPS, STORAGE_KEYS } from "../config/uiConstants.js";
+import { DECIDE_TITLE, HEART_COLORS, HEART_STAMPS, STORAGE_KEYS } from "../config/uiConstants.js";
 import { EDITIONS, getEditionLabel, importEditionConfig } from "../festivals/registry.js";
 import { getDays, getEditionConfig, getEditionId, getLineup, getStage, getStageOrder } from "../state/edition.js";
 import { state, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
@@ -45,7 +45,7 @@ import { renderProgramme } from "./programme.js";
 
 const GRID_PX_PER_MIN = 1.8;
 const byId = (id) => document.getElementById(id);
-// Grand écran : colonnes fixes (filtres, vues, fiche ou « À décider »), pages au milieu. En dessous : barre du bas, menu ☰,
+// Grand écran : colonnes fixes (filtres, vues, fiche ou « Clashs & amis »), pages au milieu. En dessous : barre du bas, menu ☰,
 // pages en pleine page (ui/nouvellePages.js ; règles « Grand écran » et « Petit écran » dans css/nouvelle.css).
 export const wideScreen = window.matchMedia("(min-width: 1000px)");
 // Ce qui défile vers le bas : la page ou, sur grand écran, la colonne du milieu.
@@ -82,7 +82,7 @@ const view = {
     compact: readStorage(STORAGE_KEYS.nextCompact) === "1", // option de la Timeline
     light: readStorage(STORAGE_KEYS.nextLight) === "1",
     sheetKey: null,
-    decideAll: new Set(), // listes de « À décider » dépliées
+    decideAll: new Set(), // listes de « Clashs & amis » dépliées
     defaultDayFor: null, // édition pour laquelle un jour a été présélectionné
     autoDay: null,
     scrolledToNow: false
@@ -253,13 +253,15 @@ function listenLinksHtml(item) {
 
 const tags = (b) => `${b.item.cancelled ? `<span class="nx-tag">Annulé</span>` : ""}${b.live ? `<span class="nx-tag nx-tag--live">En cours</span>` : ""}`;
 
+const friends = (n) => `${n} ami${n > 1 ? "s" : ""}`;
+
 function marks(b) {
     return [
         tags(b),
         b.rating ? `<span class="nx-mark-star">★ ${b.rating}</span>` : "",
         b.heart ? `<span class="nx-heart nx-heart--${b.heart}" title="${escapeHtml(HEART_STAMPS[b.heart].label)}">♥ ${HEART_COLORS.indexOf(b.heart) + 1}</span>` : "",
         b.seen ? `<span>Vu</span>` : "",
-        b.crew.length ? `<span class="nx-soft" title="${escapeHtml(b.crew.join(", "))}">${b.crew.length} de la bande</span>` : ""
+        b.crew.length ? `<span class="nx-soft" title="${escapeHtml(b.crew.join(", "))}">${friends(b.crew.length)}</span>` : ""
     ].join("");
 }
 
@@ -313,7 +315,7 @@ function cardHtml(b) {
         b.rating ? `noté ${b.rating} sur 5` : "pas noté",
         b.heart && HEART_STAMPS[b.heart].label,
         b.clash.length && `${b.clash.length} groupe${b.clash.length > 1 ? "s" : ""} en même temps`,
-        crew.length && `${crew.length} de la bande`
+        crew.length && `dans le programme de ${friends(crew.length)}`
     ].filter(Boolean).join(", ");
     return `
         <button type="button" class="nx-card ${rowClasses(b)}" data-nx="open" data-key="${key}" aria-label="${escapeHtml(label)}">
@@ -483,7 +485,7 @@ function gridDayHtml(bands, now, fit) {
     </div>${untimed.length ? hoursDayHtml(untimed) : ""}`;
 }
 
-/* ---------- Colonne de droite sans groupe choisi : « À décider », pour les jours filtrés ---------- */
+/* ---------- Colonne de droite sans groupe choisi : « Clashs & amis », pour les jours filtrés ---------- */
 
 const CLASH_MAX = 5;
 const CREW_MAX = 6;
@@ -493,10 +495,6 @@ function decideRowHtml(b, { several, extra = "", button = "" } = {}) {
     const day = several ? `${dayLabel(b.item.day)}, ` : "";
     return `<li class="${b.palette}"><button type="button" class="nx-decide-band" data-nx="open" data-key="${b.key}"><span class="nx-square"></span><span><strong>${escapeHtml(b.item.band)}</strong><span>${escapeHtml(day)}${b.time}, ${escapeHtml(b.item.stage)}</span>${extra ? `<span class="nx-decide-crew">${escapeHtml(extra)}</span>` : ""}</span></button>${button}</li>`;
 }
-
-const daysText = () => state.selectedDays.size
-    ? `Pour ${new Intl.ListFormat("fr").format(getDays().filter((day) => state.selectedDays.has(day)).map((day) => dayLabel(day).toLowerCase()))}`
-    : "Pour tous les jours";
 
 const decideDays = () => getDays().filter((day) => !state.selectedDays.size || state.selectedDays.has(day));
 
@@ -536,10 +534,9 @@ function decideHtml(ctx, { bands, mine, pairs }) {
     const section = (title, html) => `<section><h3 class="nx-section-title">${title}</h3>${html}</section>`;
     const empty = "Ton programme est encore vide ici.";
     return `
-        <h2 id="nx-decide-title">À décider</h2>
-        <p class="nx-soft">${escapeHtml(daysText())}</p>
+        <h2 id="nx-decide-title">${DECIDE_TITLE}</h2>
         ${section("Clashs à trancher", list("clashes", pairs, CLASH_MAX, pairHtml, mine.length ? "Aucun clash, tout est réglé." : empty, (html) => html))}
-        ${section("La bande y va, pas toi", list("crew", crew, CREW_MAX, (b) => decideRowHtml(b, { ...opts, extra: b.crew.join(", ") }), "Aucun autre groupe pour l'instant."))}
+        ${section("Tes amis y vont, pas toi", list("crew", crew, CREW_MAX, (b) => decideRowHtml(b, { ...opts, extra: b.crew.join(", ") }), "Aucun autre groupe pour l'instant."))}
         ${section("Dans ton programme, sans note", list("unrated", unrated, UNRATED_MAX, (b) => decideRowHtml(b, opts), mine.length ? "Tout est noté." : empty))}`;
 }
 
@@ -567,7 +564,7 @@ function sheetMoreHtml(b, ctx) {
     const section = (title, rows, html) => rows.length ? `<section class="nx-sheet-more"><h3 class="nx-section-title">${title}</h3>${html(rows.join(""))}</section>` : "";
     return section("En même temps dans ton programme", clashes, (html) => `<div>${html}</div>`)
         + section("Dans le programme de", crew, (html) => `<ul>${html}</ul>`)
-        + section("Avis de la bande", notes, (html) => `<ul>${html}</ul>`);
+        + section("Avis des amis", notes, (html) => `<ul>${html}</ul>`);
 }
 
 // Qui a ce groupe dans son programme : le pictogramme et le nombre des cartes, les prénoms dans une bulle (openCrew).
@@ -622,7 +619,7 @@ let openedFromDecide = false;
 const isDocked = () => byId("nx-sheet").classList.contains("is-docked");
 const openersOf = (key) => [...byId("nx-main").querySelectorAll(`[data-nx="open"][data-key="${key}"], [data-programme-band="${key}"]`)];
 
-// Volet : il couvre « À décider », les autres colonnes restent utilisables. Au-dessus de l'aperçu à imprimer, la fiche reste une fenêtre.
+// Volet : il couvre « Clashs & amis », les autres colonnes restent utilisables. Au-dessus de l'aperçu à imprimer, la fiche reste une fenêtre.
 function placeSheet() {
     const docked = wideScreen.matches && !isPrintModalOpen();
     byId("nx-sheet").classList.toggle("is-docked", docked);
@@ -1261,7 +1258,7 @@ export function renderNouvelle() {
 function changeDays(change) {
     change(state.selectedDays);
     view.autoDay = null;
-    if (currentPage() !== "decide") closePage(); // « À décider » suit les jours, les autres pages non
+    if (currentPage() !== "decide") closePage(); // « Clashs & amis » suit les jours, les autres pages non
     keepVisibleDay(notifyUiUpdate);
 }
 

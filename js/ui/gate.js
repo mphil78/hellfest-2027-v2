@@ -4,7 +4,7 @@ import { selectUserProfile, logoutUserProfile } from "../services/userActions.js
 
 const MESSAGES = {
     loading: () => "Vérification de ton accès…",
-    login: () => "Connecte-toi pour voir le line-up et les choix de la bande.",
+    login: () => `Connecte-toi pour voir le line-up et les choix ${state.uiMode === "nouvelle" ? "de tes amis" : "de la bande"}.`,
     reset: () => "Ton mot de passe a été réinitialisé : choisis-en un nouveau.",
     pending: (name) => `${name}, ta demande attend la validation de l'administrateur.`,
     blocked: (name) => `${name}, ton accès est suspendu.`,

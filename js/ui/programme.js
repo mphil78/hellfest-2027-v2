@@ -186,7 +186,7 @@ function whoHtml({ members, who, colors, myDocId }) {
     return `
         <div class="programme-who" role="group" aria-label="Choisir le programme affiché">
             ${chip("me", "Moi", colors.get(myDocId))}
-            ${chip("all", "Toute la bande")}
+            ${chip("all", state.uiMode === "nouvelle" ? "Tous les amis" : "Toute la bande")}
             ${members.map(m => chip(m.docId, m.nickname, colors.get(m.docId))).join("")}
         </div>
     `;

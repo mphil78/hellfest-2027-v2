@@ -24,16 +24,18 @@ export function isPrintModalOpen() {
 // Aperçu visible : dans sa fenêtre (interface actuelle) ou dans la page « Imprimer ».
 export const isPrintOpen = () => isPrintModalOpen() || currentPage() === "impression";
 
+const crewChoiceLabel = () => isNouvelle() ? "Choix des amis" : "Choix de la bande";
+
 function getPrintScopeLabel() {
     const userSuffix = state.currentUser ? ` (${state.currentUser})` : "";
     if (printState.scope === "my-ro") return `Running Order${userSuffix}`;
-    if (printState.scope === "group-ro") return "Choix de la bande";
+    if (printState.scope === "group-ro") return crewChoiceLabel();
     if (printState.scope === "all") return "Line-up complet";
 
     const parts = [];
     if (state.showHiddenOnly) return `Groupes masqués${userSuffix}`;
     if (state.roFilters.has("my-ro")) parts.push(`Running Order${userSuffix}`);
-    if (state.roFilters.has("group-ro")) parts.push("Choix de la bande");
+    if (state.roFilters.has("group-ro")) parts.push(crewChoiceLabel());
     if (state.roFilters.has("seen")) parts.push(`Concerts vus${userSuffix}`);
     if (state.roFilters.has("unrated")) parts.push("Pas encore notés");
 
