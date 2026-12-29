@@ -37,12 +37,14 @@ import {
 } from "./ui/lineupView.js";
 import {
     isPrintModalOpen,
+    isPrintOpen,
     closePrintModal,
     renderPrintOutput,
     initPrintEvents
 } from "./ui/print.js";
 import { applyUiMode, isNouvelle, renderNouvelle, initNouvelle, isSheetOpen, closeSheet } from "./ui/nouvelle.js";
 import { isFiltersOpen, closeFilters } from "./ui/nouvelleFiltres.js";
+import { closePage } from "./ui/nouvellePages.js";
 import { renderGate, initGateEvents } from "./ui/gate.js";
 import { isNewsModalOpen, showUnreadNews, hideNewsModal, dismissNewsModal, initNewsEvents } from "./ui/news.js";
 import { isAdminModalOpen, closeAdminModal, initAdminEvents } from "./ui/admin.js";
@@ -58,6 +60,7 @@ function closeAllModals() {
     closeTileZoomModal();
     closeSheet();
     closeFilters();
+    closePage();
 }
 
 function renderView() {
@@ -81,7 +84,7 @@ function updateUI() {
     renderWeatherBox();
     refreshWeather();
     renderView();
-    if (isPrintModalOpen()) {
+    if (isPrintOpen()) {
         renderPrintOutput();
     }
 }
@@ -113,7 +116,7 @@ async function bootstrapApp() {
             closeFestivalModal();
         } else if (isAdminModalOpen()) {
             closeAdminModal();
-        } else if (isAccountModalOpen() && !isCommentModalOpen() && !isFiltersOpen() && !isPrintModalOpen()) { // en colonne, il reste ouvert sous les fenêtres
+        } else if (isAccountModalOpen()) {
             closeAccountModal();
         } else if (isCommentModalOpen()) {
             closeCommentModal();
@@ -125,6 +128,8 @@ async function bootstrapApp() {
             closePrintModal();
         } else if (isTileZoomModalOpen()) {
             closeTileZoomModal();
+        } else {
+            closePage({ back: true, refocus: true });
         }
     });
 

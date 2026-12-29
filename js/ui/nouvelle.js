@@ -37,21 +37,22 @@ import { applyWindowTexts, initWindows, openAccountPanel } from "./nouvelleFenet
 import { openAdminModal } from "./admin.js";
 import { activateEdition, openFestivalModal } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
-import { closeAccountModal, isAccountModalOpen, openAccountModal, openCommentModal } from "./modals.js";
+import { openAccountModal, openCommentModal } from "./modals.js";
 import { openNewsModal } from "./news.js";
+import { PAGE_ACTIONS, arrangePages, closePage, currentPage, initPages, isPageMode, renderPage, togglePage } from "./nouvellePages.js";
 import { isPrintModalOpen, openPrintModal } from "./print.js";
 import { renderProgramme } from "./programme.js";
 
 const GRID_PX_PER_MIN = 1.8;
 const byId = (id) => document.getElementById(id);
-// Grand écran : colonnes fixes (filtres, vues, fiche ou « À décider »), recherche toujours visible, « Plus » dans l'en-tête
-// (règles du même nom dans css/nouvelle.css).
-const wideScreen = window.matchMedia("(min-width: 1000px)");
+// Grand écran : colonnes fixes (filtres, vues, fiche ou « À décider »), vues et recherche sur une même ligne, pages au milieu
+// à la place de « Plus » (ui/nouvellePages.js ; règles du même nom dans css/nouvelle.css).
+export const wideScreen = window.matchMedia("(min-width: 1000px)");
 // Ce qui défile vers le bas : la page ou, sur grand écran, la colonne du milieu.
 const page = () => wideScreen.matches ? byId("nx-main") : document.scrollingElement;
 
 // Présentations de l'onglet Groupes ; la première est celle par défaut.
-const LAYOUTS = [["liste", "Liste"], ["cartes", "Scènes"], ["timeline", "Timeline"], ["programme", "RO", "RO, Running Order"]];
+const LAYOUTS = [["liste", "Liste"], ["cartes", "Scènes"], ["timeline", "Timeline"], ["programme", "RO", "RO, Running Order", "Running Order"]];
 
 function savedChoice(key, allowed) {
     const saved = readStorage(key);
@@ -121,6 +122,7 @@ export function applyUiMode() {
 
 export function toggleUiMode() {
     closeSheet();
+    closePage();
     if (isNouvelle() && view.autoDay && state.selectedDays.size === 1 && state.selectedDays.has(view.autoDay)) {
         state.selectedDays.clear(); // l'interface actuelle montre tous les jours par défaut
     }
@@ -128,6 +130,7 @@ export function toggleUiMode() {
     state.uiMode = isNouvelle() ? "actuelle" : "nouvelle";
     writeStorage(STORAGE_KEYS.uiMode, state.uiMode);
     applyUiMode();
+    view.tab = arrangePages(view.tab);
     window.scrollTo(0, 0);
     byId("nx-main").scrollTop = 0;
     notifyUiUpdate();
@@ -483,6 +486,11 @@ function decideRowHtml(b, { several, extra = "", button = "" } = {}) {
     return `<li class="${b.palette}"><button type="button" class="nx-decide-band" data-nx="open" data-key="${b.key}"><span class="nx-square"></span><span><strong>${escapeHtml(b.item.band)}</strong><span>${escapeHtml(day)}${b.time}, ${escapeHtml(b.item.stage)}</span>${extra ? `<span class="nx-decide-crew">${escapeHtml(extra)}</span>` : ""}</span></button>${button}</li>`;
 }
 
+// Dit la même chose sous « Filtres » et sous « À décider ».
+const daysText = () => state.selectedDays.size
+    ? `Pour ${new Intl.ListFormat("fr").format(getDays().filter((day) => state.selectedDays.has(day)).map((day) => dayLabel(day).toLowerCase()))}`
+    : "Pour tous les jours";
+
 function decideHtml(ctx) {
     const days = getDays().filter((day) => !state.selectedDays.size || state.selectedDays.has(day));
     const opts = { several: days.length > 1 };
@@ -516,14 +524,16 @@ function decideHtml(ctx) {
     const empty = "Ton programme est encore vide ici.";
     return `
         <h2 id="nx-decide-title">À décider</h2>
-        <p class="nx-soft">${state.selectedDays.size ? `Pour ${escapeHtml(new Intl.ListFormat("fr").format(days.map((day) => dayLabel(day).toLowerCase())))}` : "Pour tous les jours"}</p>
+        <p class="nx-soft">${escapeHtml(daysText())}</p>
         ${section("Clashs à trancher", list("clashes", pairs, CLASH_MAX, pairHtml, mine.length ? "Aucun clash, tout est réglé." : empty, (html) => html))}
         ${section("La bande y va, pas toi", list("crew", crew, CREW_MAX, (b) => decideRowHtml(b, { ...opts, extra: b.crew.join(", ") }), "Aucun autre groupe pour l'instant."))}
         ${section("Dans ton programme, sans note", list("unrated", unrated, UNRATED_MAX, (b) => decideRowHtml(b, opts), mine.length ? "Tout est noté." : empty))}`;
 }
 
 function renderDecide(ctx) {
-    if (wideScreen.matches) byId("nx-decide").innerHTML = decideHtml(ctx);
+    if (!wideScreen.matches) return;
+    byId("nx-decide").innerHTML = decideHtml(ctx);
+    byId("nx-side-days").textContent = daysText();
 }
 
 /* ---------- Fiche d'un groupe ---------- */
@@ -622,7 +632,6 @@ export function openSheet(key, fromDecide = false) {
     }
     if (view.sheetKey && view.sheetKey !== key) byId("nx-sheet").innerHTML = ""; // repart du haut
     closeBubble();
-    if (isAccountDocked()) closeAccountModal();
     view.sheetKey = key;
     placeSheet();
     byId("nx-sheet").classList.remove("hidden");
@@ -632,18 +641,6 @@ export function openSheet(key, fromDecide = false) {
     byId("nx-sheet").querySelector('[data-nx="close-sheet"]').focus({ preventScroll: true });
 }
 
-// Grand écran : la fenêtre du profil occupe la colonne de droite (règle #account-modal de css/nouvelle.css), par-dessus
-// « À décider » ou la fiche, qui gardent leur place. Le CSS seul en décide : passer sous 1000 px rend la fenêtre habituelle.
-export const isAccountDocked = () => isNouvelle() && wideScreen.matches && isAccountModalOpen();
-
-export function onAccountToggled(open, hadFocus = false) {
-    const btn = byId("nx-profile-btn");
-    btn?.setAttribute("aria-expanded", String(open));
-    if (!isNouvelle() || !wideScreen.matches) return;
-    if (open) byId("close-account-modal-btn").focus({ preventScroll: true });
-    else if (hadFocus) btn.focus({ preventScroll: true });
-}
-
 export function closeSheet() {
     if (!view.sheetKey) return;
     closeBubble();
@@ -651,17 +648,17 @@ export function closeSheet() {
     byId("nx-sheet").classList.add("hidden");
     byId("nx-sheet").innerHTML = "";
     markOpenBand();
-    document.body.classList.toggle("body-lock", isPrintModalOpen()); // la fiche s'ouvre aussi depuis l'aperçu PDF
+    document.body.classList.toggle("body-lock", isPrintModalOpen()); // sur petit écran, la fiche s'ouvre aussi depuis l'aperçu PDF
     const decide = byId("nx-decide");
     const opener = openedFromDecide
         ? decide.querySelector(`[data-nx="open"][data-key="${sheetOpener}"]`) || decide
-        : openersOf(sheetOpener)[0];
+        : currentPage() ? byId("nx-page") : openersOf(sheetOpener)[0];
     opener?.focus({ preventScroll: true });
 }
 
 /* ---------- Affichage ---------- */
 
-const dayLabel = (day) => {
+export const dayLabel = (day) => {
     const [name, number] = day.split(" ");
     return `${name.slice(0, 3)} ${number || ""}`.trim();
 };
@@ -766,7 +763,7 @@ function openCrew(btn) {
 }
 
 // « Jeudi 17 juin » … « Dimanche 20 juin » : « 17 – 20 juin »
-function datesLabel(days = []) {
+export function datesLabel(days = []) {
     if (!days.length) return "";
     const [first, last] = [days[0], days.at(-1)].map((day) => day.split(" ").slice(1));
     if (days.length === 1) return first.join(" ");
@@ -789,7 +786,8 @@ async function openEditions(btn) {
     openBubble(btn, {
         className: "nx-bubble--editions",
         label: "Choisir le festival",
-        html: `<div>${rows}</div><button type="button" class="nx-editions-more" data-nx="festival">Itinéraire et météo</button>`
+        // Sur grand écran, l'itinéraire et la météo sont dans la page « Infos festival ».
+        html: `<div>${rows}</div>${wideScreen.matches ? "" : `<button type="button" class="nx-editions-more" data-nx="festival">Itinéraire et météo</button>`}`
     });
     byId("nx-bubble").querySelectorAll("img").forEach((img) => { img.onerror = () => img.remove(); });
 }
@@ -827,7 +825,7 @@ function markReadingDay() {
     let day = null;
     // RO sur grand écran : les jours sont côte à côte, aucun n'est « sous l'en-tête ».
     const sideBySide = wideScreen.matches && sections.length > 1 && sections[0].matches(".programme-day");
-    if (sections.length > (wideScreen.matches ? 0 : 1) && !sideBySide) {
+    if (sections.length > (wideScreen.matches ? 0 : 1) && !sideBySide && !currentPage()) {
         const top = document.querySelector(".nx-header").getBoundingClientRect().bottom + 1;
         const { scrollTop, clientHeight, scrollHeight } = page();
         const atEnd = scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 2;
@@ -886,7 +884,8 @@ function renderHeader() {
     byId("nx-search-btn").setAttribute("aria-expanded", String(searching));
 
     renderDays();
-    document.querySelectorAll(".nx-tab, .nx-more-btn").forEach((btn) => {
+    renderViews();
+    document.querySelectorAll(".nx-tab").forEach((btn) => {
         const on = btn.dataset.value === view.tab;
         btn.classList.toggle("is-on", on);
         if (on) btn.setAttribute("aria-current", "page");
@@ -904,8 +903,23 @@ function emptyHtml() {
         </div>`;
 }
 
-function switchHtml(current = view.layout) {
-    return `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label, title]) => `<button type="button" data-nx="layout" data-value="${id}"${title ? ` aria-label="${title}" title="${title}"` : ""} aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
+// Grand écran : la ligne des vues ne défile pas avec elles, et la recherche y garde le focus.
+function renderViews() {
+    if (!wideScreen.matches) return;
+    const box = byId("nx-views");
+    if (!box.children.length) box.innerHTML = LAYOUTS.map(([id, label, , wide]) => `<button type="button" data-nx="layout" data-value="${id}">${wide || label}</button>`).join("");
+    [...box.children].forEach((btn) => btn.setAttribute("aria-pressed", String(!currentPage() && btn.dataset.value === view.layout)));
+}
+
+// Quand une page s'ouvre ou se ferme au milieu.
+export function syncPage() {
+    renderViews();
+    markReadingDay();
+}
+
+function switchHtml() {
+    const current = view.layout;
+    return `${wideScreen.matches ? "" : `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label, title]) => `<button type="button" data-nx="layout" data-value="${id}"${title ? ` aria-label="${title}" title="${title}"` : ""} aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>`}${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
 }
 
 function listHtml(filtered, ctx) {
@@ -1181,9 +1195,10 @@ export function renderNouvelle() {
             const filtered = filterLineupBands();
             updateFilterCounters(filtered.length);
             renderFilters(filtered.length ? `Voir ${filtered.length > 1 ? `les ${filtered.length} groupes` : "le groupe"}` : "Aucun groupe");
-            main.innerHTML = view.tab === "plus" ? `${wideScreen.matches ? switchHtml("") : ""}${moreHtml()}` : listHtml(filtered, ctx);
+            main.innerHTML = view.tab === "plus" ? moreHtml() : listHtml(filtered, ctx);
         }
         renderDecide(ctx);
+        renderPage();
         renderSheet(ctx);
     });
     fitCardNames();
@@ -1201,12 +1216,11 @@ function changeDays(change) {
     keepVisibleDay(notifyUiUpdate);
 }
 
-// Colonne des filtres : l'effet est immédiat, la liste repart du haut. RO ne suit que les jours et « Plus » aucun filtre :
+// Colonne des filtres : l'effet est immédiat, la liste repart du haut. RO ne suit que les jours :
 // un autre choix montre les groupes, comme la recherche.
 function filterFromColumn({ nx, value }, run) {
     const reset = nx === "reset" || nx === "f-reset";
     const days = nx === "f-day" || (reset && value === "jours");
-    view.tab = "groupes";
     if (!days && !reset && view.layout === "programme") view.layout = view.lastList;
     if (days) {
         view.autoDay = null;
@@ -1219,6 +1233,7 @@ function filterFromColumn({ nx, value }, run) {
 
 const ACTIONS = {
     ...FILTER_ACTIONS,
+    ...PAGE_ACTIONS,
     festival: () => {
         closeBubble(true);
         openFestivalModal();
@@ -1230,10 +1245,13 @@ const ACTIONS = {
         page().scrollTop = 0;
         activateEdition(value);
     },
-    top: () => { page().scrollTop = 0; },
+    top: () => {
+        closePage();
+        page().scrollTop = 0;
+    },
     profile: () => {
-        if (isAccountModalOpen()) { // seulement en colonne : la fenêtre couvre ce bouton
-            closeAccountModal();
+        if (isPageMode()) {
+            togglePage("compte");
             return;
         }
         openAccountPanel(null);
@@ -1311,7 +1329,6 @@ const ACTIONS = {
         notifyUiUpdate();
     },
     layout: ({ value }) => {
-        view.tab = "groupes"; // sur grand écran, la ligne des vues reste affichée dans « Plus »
         view.layout = value;
         if (value !== "programme") view.lastList = value;
         view.scrolledToNow = false;
@@ -1420,6 +1437,7 @@ function initCardPress() {
 
 export function initNouvelle() {
     initWindows();
+    initPages();
     initDayPress();
     initCardPress();
     initReadingDay();
@@ -1438,16 +1456,19 @@ export function initNouvelle() {
         }
         const target = e.target.closest("[data-nx]");
         if (!target) return;
-        const run = () => ACTIONS[target.dataset.nx]?.(target.dataset, target);
-        if (target.closest("#nx-side") && target.dataset.nx !== "f-fold") filterFromColumn(target.dataset, run);
+        const { nx } = target.dataset;
+        const run = () => ACTIONS[nx]?.(target.dataset, target);
+        // Choisir une vue ou un filtre quitte la page ouverte au milieu.
+        if (nx === "layout" || nx === "reset" || (nx.startsWith("f-") && nx !== "f-fold")) closePage();
+        if (target.closest("#nx-side") && nx !== "f-fold") filterFromColumn(target.dataset, run);
         else run();
     });
     byId("nx-search-input")?.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
         view.searching = !wideScreen.matches;
-        // Champ toujours visible : une recherche lancée depuis « Plus » ou RO montre les groupes.
+        // Champ toujours visible : une recherche lancée depuis une page ou RO montre les groupes.
         if (wideScreen.matches && state.searchQuery) {
-            view.tab = "groupes";
+            closePage();
             if (view.layout === "programme") view.layout = view.lastList;
         }
         renderNouvelle();
@@ -1455,10 +1476,12 @@ export function initNouvelle() {
     // Grand écran : la page ne défile plus, les touches de défilement vont à la colonne du milieu.
     document.addEventListener("keydown", (e) => {
         const scrolls = ["PageDown", "PageUp", "Home", "End", "ArrowDown", "ArrowUp", " "].includes(e.key);
-        if (scrolls && isNouvelle() && wideScreen.matches && e.target === document.body) byId("nx-main").focus({ preventScroll: true });
+        if (scrolls && isNouvelle() && wideScreen.matches && e.target === document.body) byId(currentPage() ? "nx-page" : "nx-main").focus({ preventScroll: true });
     });
+    view.tab = arrangePages(view.tab);
     wideScreen.addEventListener("change", () => {
         closeBubble();
+        view.tab = arrangePages(view.tab);
         if (view.sheetKey) placeSheet();
         if (isNouvelle()) renderNouvelle();
     });
@@ -1466,6 +1489,7 @@ export function initNouvelle() {
     setInterval(() => {
         if (!isNouvelle() || state.access !== "active") return;
         if (byId("nx-countdown")) byId("nx-countdown").textContent = countdownText();
+        renderPage();
         const start = getEditionStartTime();
         if (start !== null && currentTime() >= start - 6 * 3600000 && currentTime() < (getEditionEndTime() ?? 0)) renderNouvelle();
     }, 30000);

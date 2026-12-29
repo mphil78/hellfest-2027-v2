@@ -2,10 +2,20 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 38,
+        date: "29 décembre 2026",
+        title: "Sur ordinateur : infos, compte et aide au milieu",
+        items: [
+            "Nouvelle interface sur ordinateur : « Infos festival », à droite de la ligne des vues, réunit le trajet, la météo, les jours, le site officiel et l'impression.",
+            "Ton initiale ouvre « Mon compte » au milieu. Le « ? » ouvre l'aide : mode d'emploi et nouveautés. Les points « ⋯ » disparaissent.",
+            "La recherche est à côté des vues. Les filtres ont la même largeur et le même style que la colonne de droite, et la ligne du haut est plus grande."
+        ]
+    },
+    {
         id: 37,
         date: "29 décembre 2026",
-        title: "Ton profil dans la colonne de droite",
-        items: ["Nouvelle interface sur ordinateur : ton initiale ouvre « Mon profil » à droite, sans cacher les groupes. Un clic sur un groupe le remplace par sa fiche."]
+        title: "Ton profil sans fenêtre",
+        items: ["Nouvelle interface sur ordinateur : ton initiale ouvre ton profil dans la page, sans fenêtre par-dessus."]
     },
     {
         id: 36,
@@ -13,7 +23,7 @@ export const CHANGELOG = [
         title: "Le logo Festiv'All, et le festival à côté de ses jours",
         items: [
             "Nouvelle interface : le logo Festiv'All est en haut à gauche. Il ramène en haut de la page.",
-            "Le festival se choisit à côté des jours : touche son logo pour voir la liste, avec les dates, puis « Itinéraire et météo ».",
+            "Le festival se choisit à côté des jours : touche son logo pour voir la liste, avec les dates.",
             "Sur ordinateur, la première ligne suit les trois colonnes : logo, festival et jours, recherche et boutons."
         ]
     },
@@ -282,6 +292,17 @@ export const CHANGELOG = [
 ];
 
 export const LATEST_NEWS_ID = CHANGELOG[0].id;
+
+// Mode d'emploi de la page « Aide » (nouvelle interface, grand écran).
+export const GUIDE = [
+    ["Ajouter un groupe à mon programme", "Clique un groupe : sa fiche s'ouvre à droite. « Ajouter » le met dans ton Running Order et il prend la couleur de sa scène. Un nouveau clic l'enlève."],
+    ["Noter un groupe", "Dans sa fiche, clique de une à cinq étoiles. Cliquer la même étoile enlève la note."],
+    ["Régler un clash", "Un éclair signale les groupes de ton programme qui jouent en même temps. « À décider », à droite, les met face à face : « Garder » retire l'autre de ton programme."],
+    ["À quoi servent les cœurs", "Dans un clash, le cœur de la fiche dit quel concert passe en premier : 1, 2 ou plan B."],
+    ["Voir plusieurs jours", "Coche plusieurs jours dans les filtres. Si aucun n'est coché, tout le festival s'affiche."],
+    ["Voir le programme de la bande", "Ouvre « Running Order », puis choisis un prénom ou « Toute la bande »."],
+    ["Sans réseau", "L'appli s'ouvre avec les dernières données reçues. Tes choix sont gardés et partent quand le réseau revient."]
+];
 
 export const HOW_TO = [
     "Note les groupes avec les étoiles et ajoute-les à ton running order avec « + RO ».",

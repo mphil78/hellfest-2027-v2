@@ -10,7 +10,7 @@ import {
 import { activateEdition, fillEditionSelects, bindEditionSelects } from "./editionSwitcher.js";
 import { openAdminModal } from "./admin.js";
 import { openNewsModal } from "./news.js";
-import { isAccountDocked, isNouvelle, onAccountToggled, toggleUiMode } from "./nouvelle.js";
+import { isNouvelle, toggleUiMode } from "./nouvelle.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 
 let activeCommentBandKey = null;
@@ -37,8 +37,8 @@ function setAuthFeedback(el, message, isError) {
     el.classList.add(isError ? "is-error" : "is-success");
 }
 
-export function openAccountModal() {
-    const accountModalEl = document.getElementById("account-modal");
+// Remet à jour les champs, où qu'ils soient affichés (fenêtre du profil ou page « Mon compte »).
+export function fillAccount() {
     const subtitleEl = document.getElementById("account-modal-subtitle");
     const addressSectionEl = document.getElementById("account-address-section");
     const addressInputEl = document.getElementById("account-address-input");
@@ -47,7 +47,6 @@ export function openAccountModal() {
     const currentPwdInputEl = document.getElementById("current-password-input");
     const newPwdInputEl = document.getElementById("new-password-input");
     const pwdMsgEl = document.getElementById("password-change-msg");
-    if (!accountModalEl) return;
 
     const isLoggedIn = Boolean(state.currentUser);
     const homeAddress = state.homeLocation?.address || "";
@@ -69,17 +68,15 @@ export function openAccountModal() {
     if (currentPwdInputEl) currentPwdInputEl.value = "";
     if (newPwdInputEl) newPwdInputEl.value = "";
     setAuthFeedback(pwdMsgEl, "", false);
+}
 
-    accountModalEl.classList.remove("hidden");
-    onAccountToggled(true);
+export function openAccountModal() {
+    fillAccount();
+    document.getElementById("account-modal")?.classList.remove("hidden");
 }
 
 export function closeAccountModal() {
-    if (!isAccountModalOpen()) return;
-    const accountModalEl = document.getElementById("account-modal");
-    const hadFocus = accountModalEl.contains(document.activeElement);
-    accountModalEl.classList.add("hidden");
-    onAccountToggled(false, hadFocus);
+    document.getElementById("account-modal")?.classList.add("hidden");
 }
 
 function renderCommentCrewList(bandKey) {
@@ -187,11 +184,11 @@ export function initModalsEvents() {
 
     if (profileBtn) profileBtn.addEventListener("click", openAccountModal);
     document.getElementById("account-news-btn")?.addEventListener("click", () => {
-        if (!isAccountDocked()) closeAccountModal();
+        closeAccountModal();
         openNewsModal();
     });
     document.getElementById("account-admin-btn")?.addEventListener("click", () => {
-        if (!isAccountDocked()) closeAccountModal();
+        closeAccountModal();
         openAdminModal();
     });
     document.getElementById("account-ui-btn")?.addEventListener("click", () => {

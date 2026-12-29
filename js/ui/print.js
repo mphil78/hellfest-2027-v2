@@ -12,6 +12,7 @@ import { filterLineupBands } from "./filters.js";
 import { openTileZoomModal } from "./lineupView.js";
 import { isNouvelle, openSheet } from "./nouvelle.js";
 import { syncPrintPanel } from "./nouvelleFenetres.js";
+import { currentPage, isPageMode, openPage } from "./nouvellePages.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 import { parseFestivalTimeToMinutes, formatMinutesLabel, getDayConflicts } from "../utils/time.js";
 
@@ -19,6 +20,9 @@ export function isPrintModalOpen() {
     const printModalEl = document.getElementById("print-modal");
     return Boolean(printModalEl && !printModalEl.classList.contains("hidden"));
 }
+
+// Aperçu visible : dans sa fenêtre ou, sur grand écran, dans la page « Imprimer ».
+export const isPrintOpen = () => isPrintModalOpen() || currentPage() === "impression";
 
 function getPrintScopeLabel() {
     const userSuffix = state.currentUser ? ` (${state.currentUser})` : "";
@@ -450,6 +454,8 @@ export function renderPrintOutput() {
 
     updatePrintOptionsCount();
 
+    const printCountEl = document.getElementById("nx-print-count");
+    if (printCountEl) printCountEl.textContent = `${filtered.length} groupe${filtered.length > 1 ? "s" : ""}`;
     if (printSummaryBadgeEl) {
         printSummaryBadgeEl.textContent = isNouvelle()
             ? `${filtered.length} groupe${filtered.length > 1 ? "s" : ""}`
@@ -542,16 +548,26 @@ function closePrintSelectModal() {
     document.getElementById("print-select-modal")?.classList.add("hidden");
 }
 
-export function openPrintModal() {
-    const printModalEl = document.getElementById("print-modal");
-    if (!printModalEl) return;
+export function resetPrint() {
     printState.scope = "active";
     printState.dayOverride = "active";
+    renderPrintOutput();
+}
+
+export function showPrintWindow() {
+    document.getElementById("print-modal")?.classList.remove("hidden");
+    document.body.classList.add("body-lock");
+}
+
+export function openPrintModal() {
+    if (isPageMode()) {
+        openPage("impression");
+        return;
+    }
     closePrintOptionsModal();
     closePrintSelectModal();
-    printModalEl.classList.remove("hidden");
-    document.body.classList.add("body-lock");
-    renderPrintOutput();
+    showPrintWindow();
+    resetPrint();
 }
 
 export function closePrintModal() {
@@ -672,10 +688,6 @@ export function initPrintEvents() {
     if (printOptColorsEl) printOptColorsEl.addEventListener("change", (e) => { printState.useColors = e.target.checked; renderPrintOutput(); });
 
     window.addEventListener("beforeprint", () => {
-        if (!isPrintModalOpen()) {
-            printState.scope = "active";
-            printState.dayOverride = "active";
-            renderPrintOutput();
-        }
+        if (!isPrintOpen()) resetPrint();
     });
 }

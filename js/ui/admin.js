@@ -104,6 +104,11 @@ async function attempt(task, success = "", label = "Action") {
 
 export function openAdminModal() {
     byId("admin-modal")?.classList.remove("hidden");
+    fillAdmin();
+}
+
+// Aussi pour la page « Mon compte » (ui/nouvellePages.js).
+export function fillAdmin() {
     fillEditionSelects(byId("admin-festival-select"), byId("admin-year-select"), getEditionId());
     byId("admin-member-list").innerHTML = "Chargement…";
     loadAdminData();

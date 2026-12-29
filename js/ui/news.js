@@ -38,7 +38,7 @@ export function openNewsModal() {
 
 // Ouvre la fenêtre si des nouveautés n'ont pas été lues depuis la dernière visite.
 export function showUnreadNews() {
-    if (state.access !== "active" || state.newsSeen === null || state.newsSeen >= LATEST_NEWS_ID) return;
+    if (state.access !== "active" || !hasUnreadNews()) return;
     if (!isNewsModalOpen()) showNews(CHANGELOG.filter((entry) => entry.id > state.newsSeen));
 }
 
@@ -46,10 +46,16 @@ export function hideNewsModal() {
     byId("news-modal")?.classList.add("hidden");
 }
 
+export const hasUnreadNews = () => state.newsSeen !== null && state.newsSeen < LATEST_NEWS_ID;
+
 // Fermeture par la personne : on retient que c'est lu.
 export function dismissNewsModal() {
     hideNewsModal();
-    if (state.newsSeen !== null && state.newsSeen < LATEST_NEWS_ID) {
+    markNewsRead();
+}
+
+export function markNewsRead() {
+    if (hasUnreadNews()) {
         state.newsSeen = LATEST_NEWS_ID;
         saveNewsSeen(LATEST_NEWS_ID);
     }
