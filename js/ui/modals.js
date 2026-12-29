@@ -10,7 +10,7 @@ import {
 import { activateEdition, fillEditionSelects, bindEditionSelects } from "./editionSwitcher.js";
 import { openAdminModal } from "./admin.js";
 import { openNewsModal } from "./news.js";
-import { isNouvelle, toggleUiMode } from "./nouvelle.js";
+import { isAccountDocked, isNouvelle, onAccountToggled, toggleUiMode } from "./nouvelle.js";
 import { escapeHtml, getBandKey, getUserDocId } from "../utils/helpers.js";
 
 let activeCommentBandKey = null;
@@ -71,10 +71,15 @@ export function openAccountModal() {
     setAuthFeedback(pwdMsgEl, "", false);
 
     accountModalEl.classList.remove("hidden");
+    onAccountToggled(true);
 }
 
 export function closeAccountModal() {
-    document.getElementById("account-modal")?.classList.add("hidden");
+    if (!isAccountModalOpen()) return;
+    const accountModalEl = document.getElementById("account-modal");
+    const hadFocus = accountModalEl.contains(document.activeElement);
+    accountModalEl.classList.add("hidden");
+    onAccountToggled(false, hadFocus);
 }
 
 function renderCommentCrewList(bandKey) {
@@ -182,11 +187,11 @@ export function initModalsEvents() {
 
     if (profileBtn) profileBtn.addEventListener("click", openAccountModal);
     document.getElementById("account-news-btn")?.addEventListener("click", () => {
-        closeAccountModal();
+        if (!isAccountDocked()) closeAccountModal();
         openNewsModal();
     });
     document.getElementById("account-admin-btn")?.addEventListener("click", () => {
-        closeAccountModal();
+        if (!isAccountDocked()) closeAccountModal();
         openAdminModal();
     });
     document.getElementById("account-ui-btn")?.addEventListener("click", () => {

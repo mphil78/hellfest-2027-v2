@@ -113,7 +113,7 @@ async function bootstrapApp() {
             closeFestivalModal();
         } else if (isAdminModalOpen()) {
             closeAdminModal();
-        } else if (isAccountModalOpen()) {
+        } else if (isAccountModalOpen() && !isCommentModalOpen() && !isFiltersOpen() && !isPrintModalOpen()) { // en colonne, il reste ouvert sous les fenêtres
             closeAccountModal();
         } else if (isCommentModalOpen()) {
             closeCommentModal();

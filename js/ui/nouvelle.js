@@ -37,7 +37,7 @@ import { applyWindowTexts, initWindows, openAccountPanel } from "./nouvelleFenet
 import { openAdminModal } from "./admin.js";
 import { activateEdition, openFestivalModal } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
-import { openAccountModal, openCommentModal } from "./modals.js";
+import { closeAccountModal, isAccountModalOpen, openAccountModal, openCommentModal } from "./modals.js";
 import { openNewsModal } from "./news.js";
 import { isPrintModalOpen, openPrintModal } from "./print.js";
 import { renderProgramme } from "./programme.js";
@@ -622,6 +622,7 @@ export function openSheet(key, fromDecide = false) {
     }
     if (view.sheetKey && view.sheetKey !== key) byId("nx-sheet").innerHTML = ""; // repart du haut
     closeBubble();
+    if (isAccountDocked()) closeAccountModal();
     view.sheetKey = key;
     placeSheet();
     byId("nx-sheet").classList.remove("hidden");
@@ -629,6 +630,18 @@ export function openSheet(key, fromDecide = false) {
     fitCardNames();
     markOpenBand();
     byId("nx-sheet").querySelector('[data-nx="close-sheet"]').focus({ preventScroll: true });
+}
+
+// Grand écran : la fenêtre du profil occupe la colonne de droite (règle #account-modal de css/nouvelle.css), par-dessus
+// « À décider » ou la fiche, qui gardent leur place. Le CSS seul en décide : passer sous 1000 px rend la fenêtre habituelle.
+export const isAccountDocked = () => isNouvelle() && wideScreen.matches && isAccountModalOpen();
+
+export function onAccountToggled(open, hadFocus = false) {
+    const btn = byId("nx-profile-btn");
+    btn?.setAttribute("aria-expanded", String(open));
+    if (!isNouvelle() || !wideScreen.matches) return;
+    if (open) byId("close-account-modal-btn").focus({ preventScroll: true });
+    else if (hadFocus) btn.focus({ preventScroll: true });
 }
 
 export function closeSheet() {
@@ -1219,6 +1232,10 @@ const ACTIONS = {
     },
     top: () => { page().scrollTop = 0; },
     profile: () => {
+        if (isAccountModalOpen()) { // seulement en colonne : la fenêtre couvre ce bouton
+            closeAccountModal();
+            return;
+        }
         openAccountPanel(null);
         openAccountModal();
     },

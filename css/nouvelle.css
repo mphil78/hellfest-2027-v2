@@ -704,6 +704,12 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
 
     .nx-decide { display: block; padding: 16px 10px 30px 18px; }
     .nx:has(> .is-docked:not(.hidden)) > .nx-decide { visibility: hidden; } /* garde sa position */
+    /* Mon profil : la même fenêtre, posée sur la colonne de droite. */
+    html[data-ui="nouvelle"]:has(#account-modal:not(.hidden)) :is(.nx-decide, .nx-sheet-backdrop.is-docked) { visibility: hidden; }
+    html[data-ui="nouvelle"] #account-modal { inset: 72px 0 0 auto; z-index: 20; width: 380px; align-items: stretch; background: none; }
+    html[data-ui="nouvelle"] #account-modal .modal-dialog { max-width: none; max-height: none; border-left: 1px solid var(--nx-rule); box-shadow: none; scrollbar-gutter: stable; }
+    html[data-ui="nouvelle"] #account-modal .modal-dialog::-webkit-scrollbar-thumb { background: var(--nx-star-off); }
+    .nx-icon-btn[data-nx="profile"][aria-expanded="true"] { background: #353035; }
     .nx-decide > h2 { margin: 0; font-family: 'Anton', 'Inter', sans-serif; font-size: 28px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
     .nx-decide p { margin: 2px 0 0; }
     .nx-decide section { margin-top: 20px; }

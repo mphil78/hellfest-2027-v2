@@ -2,6 +2,12 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 37,
+        date: "29 décembre 2026",
+        title: "Ton profil dans la colonne de droite",
+        items: ["Nouvelle interface sur ordinateur : ton initiale ouvre « Mon profil » à droite, sans cacher les groupes. Un clic sur un groupe le remplace par sa fiche."]
+    },
+    {
         id: 36,
         date: "29 décembre 2026",
         title: "Le logo Festiv'All, et le festival à côté de ses jours",
