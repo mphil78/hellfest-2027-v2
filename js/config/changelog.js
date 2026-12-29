@@ -2,12 +2,13 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
-        id: 26,
+        id: 27,
         date: "29 décembre 2026",
         title: "Cartes et fiche plus simples",
         items: [
             "Nouvelle interface : dans la vue Scènes, les cartes n'ont plus les liens vers le site du festival, Deezer, YouTube et Wikipédia. Touche un groupe pour les retrouver dans sa fiche.",
-            "Fiche d'un groupe : un seul cœur, à toucher pour choisir 1, 2 ou plan B, et un bouton jaune avec le nombre de concerts en même temps. « Masquer » est à côté d'« Ajouter », et les liens sont les logos des sites."
+            "Fiche d'un groupe : un seul cœur et un bouton jaune avec le nombre de concerts en même temps. « Masquer » est à côté d'« Ajouter », et les liens sont les logos des sites.",
+            "Le cœur (1, 2 ou plan B) n'apparaît que sur les groupes de ton programme en clash, ou s'il est déjà mis."
         ]
     },
     {

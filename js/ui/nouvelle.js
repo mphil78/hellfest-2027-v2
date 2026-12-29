@@ -210,10 +210,13 @@ const seenAndCommentHtml = (b, commentCount, mine = false) => paveHtml(b, "seen"
 const addOrStatusHtml = (b) => programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${b.item.cancelled ? "Annulé" : "Masqué"}</p>`;
 
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
-const stampsHtml = (b) => `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
+// Le cœur dit quel concert choisir dans un clash : sans clash il n'apparaît pas, sauf s'il est déjà mis (pour pouvoir l'enlever).
+const needsStamp = (b) => Boolean(b.clash.length || b.heart);
+const stampsHtml = (b) => !needsStamp(b) ? "<div></div>" : `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
 
 // Fiche et carte étroite : un seul cœur au bout des étoiles, qui ouvre la bulle de choix (openStamps).
 const oneStampHtml = (b) => {
+    if (!needsStamp(b)) return `<span class="nx-stamp nx-stamp-one"></span>`; // sa place reste, les étoiles ne bougent pas
     const label = b.heart ? HEART_STAMPS[b.heart].label : "Tampon : aucun";
     return `<button type="button" class="nx-stamp nx-stamp-one ${b.heart ? `nx-heart--${b.heart}` : ""}" data-nx="stamps" data-key="${b.key}" data-value="${b.heart}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${icon("heart", 26, Boolean(b.heart))}</button>`;
 };
@@ -908,6 +911,11 @@ function initJumpFollow() {
     }));
 }
 
+// Le cœur retiré disparaît s'il n'y a pas de clash : le focus passe à l'étoile d'à côté.
+function focusStar(key, inSheet) {
+    [...byId(inSheet ? "nx-sheet" : "nx-main").querySelectorAll('[data-nx="rate"][data-value="5"]')].find((el) => el.dataset.key === key)?.focus({ preventScroll: true });
+}
+
 // Après un rendu, remet le focus et le défilement horizontal où ils étaient.
 function keepPlace(render) {
     const main = byId("nx-main");
@@ -931,9 +939,10 @@ function keepPlace(render) {
         } else placeJump(track);
     });
     if (!active || active.isConnected) return;
-    [...(inSheet ? byId("nx-sheet") : byId("app-next")).querySelectorAll(`[data-nx="${nx}"]`)]
-        .find((el) => el.dataset.key === key && el.dataset.value === value)
-        ?.focus({ preventScroll: true });
+    const same = [...(inSheet ? byId("nx-sheet") : byId("app-next")).querySelectorAll(`[data-nx="${nx}"]`)]
+        .find((el) => el.dataset.key === key && el.dataset.value === value);
+    if (same) same.focus({ preventScroll: true });
+    else if (nx === "heart") focusStar(key, inSheet);
 }
 
 // Ajouter ou enlever un jour ne déplace pas celui qu'on est en train de lire.
@@ -1016,8 +1025,10 @@ const ACTIONS = {
     heart: ({ key, value }) => handleToggleHeart(key, value),
     stamps: (_, btn) => openStamps(btn),
     "stamp-pick": ({ key, value }) => {
+        const { inSheet } = bubbleOpener;
         handleToggleHeart(key, value); // la couleur déjà choisie s'enlève
         closeBubble(true);
+        if (!findOpener()) focusStar(key, inSheet);
     },
     clashes: (_, btn) => openClashes(btn),
     crew: (_, btn) => openCrew(btn),
