@@ -2,6 +2,12 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 35,
+        date: "29 décembre 2026",
+        title: "« À décider » plus court",
+        items: ["Nouvelle interface sur ordinateur : les cinq premiers clashs à trancher sont affichés, « Voir tout » déplie les autres."]
+    },
+    {
         id: 34,
         date: "29 décembre 2026",
         title: "Des filtres qui se replient",

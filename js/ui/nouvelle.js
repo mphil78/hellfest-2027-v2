@@ -473,6 +473,7 @@ function moreHtml() {
 
 /* ---------- Colonne de droite sans groupe choisi : « À décider », pour les jours filtrés ---------- */
 
+const CLASH_MAX = 5;
 const CREW_MAX = 6;
 const UNRATED_MAX = 4;
 
@@ -488,7 +489,7 @@ function decideHtml(ctx) {
         .sort((a, b) => (a.span.s ?? Infinity) - (b.span.s ?? Infinity)));
     const mine = bands.filter((b) => b.inRo && !b.item.cancelled);
 
-    // Chaque paire une seule fois, tant que les deux concerts ne sont pas finis.
+    // Chaque paire une seule fois, par jour puis par heure, tant que les deux concerts ne sont pas finis.
     const pairs = mine.flatMap((a, i) => mine.slice(i + 1)
         .filter((b) => a.clash.includes(b.item) && Math.min(a.span.endAt, b.span.endAt) > ctx.now)
         .map((b) => [a, b]));
@@ -496,25 +497,26 @@ function decideHtml(ctx) {
         const label = escapeHtml(`Garder ${b.item.band} et retirer ${other.item.band}`);
         return `<button type="button" class="nx-keep" data-nx="keep" data-key="${b.key}" data-value="${other.key}" aria-label="${label}" title="${label}">Garder</button>`;
     };
-    const clashes = pairs.map(([a, b]) => `<ul class="nx-decide-pair">${decideRowHtml(a, { ...opts, button: keep(a, b) })}${decideRowHtml(b, { ...opts, button: keep(b, a) })}</ul>`).join("");
+    const pairHtml = ([a, b]) => `<ul class="nx-decide-pair">${decideRowHtml(a, { ...opts, button: keep(a, b) })}${decideRowHtml(b, { ...opts, button: keep(b, a) })}</ul>`;
 
     const crew = bands
         .filter((b) => !b.inRo && !b.hidden && !b.item.cancelled && b.crew.length && !(b.span.endAt <= ctx.now))
         .sort((a, b) => b.crew.length - a.crew.length);
     const unrated = mine.filter((b) => !b.rating);
 
-    const list = (id, all, max, row, none) => {
+    const rows = (html) => `<ul>${html}</ul>`;
+    const list = (id, all, max, row, none, wrap = rows) => {
         if (!all.length) return `<p class="nx-soft">${none}</p>`;
         const open = view.decideAll.has(id);
         const more = all.length > max ? `<button type="button" class="nx-text-btn" data-nx="decide-all" data-value="${id}" aria-expanded="${open}">${open ? "Voir moins" : `Voir tout (${all.length})`}</button>` : "";
-        return `<ul>${(open ? all : all.slice(0, max)).map(row).join("")}</ul>${more}`;
+        return wrap((open ? all : all.slice(0, max)).map(row).join("")) + more;
     };
     const section = (title, html) => `<section><h3 class="nx-section-title">${title}</h3>${html}</section>`;
     const empty = "Ton programme est encore vide ici.";
     return `
         <h2 id="nx-decide-title">À décider</h2>
         <p class="nx-soft">${state.selectedDays.size ? `Pour ${escapeHtml(new Intl.ListFormat("fr").format(days.map((day) => dayLabel(day).toLowerCase())))}` : "Pour tous les jours"}</p>
-        ${section("Clashs à trancher", clashes || `<p class="nx-soft">${mine.length ? "Aucun clash, tout est réglé." : empty}</p>`)}
+        ${section("Clashs à trancher", list("clashes", pairs, CLASH_MAX, pairHtml, mine.length ? "Aucun clash, tout est réglé." : empty, (html) => html))}
         ${section("La bande y va, pas toi", list("crew", crew, CREW_MAX, (b) => decideRowHtml(b, { ...opts, extra: b.crew.join(", ") }), "Aucun autre groupe pour l'instant."))}
         ${section("Dans ton programme, sans note", list("unrated", unrated, UNRATED_MAX, (b) => decideRowHtml(b, opts), mine.length ? "Tout est noté." : empty))}`;
 }
@@ -1181,9 +1183,14 @@ const ACTIONS = {
         handleKeepOnly(key, [value]); // même question et même effet que dans RO
         if (!btn.isConnected && document.activeElement === document.body) byId("nx-decide").focus({ preventScroll: true });
     },
-    "decide-all": ({ value }) => {
+    "decide-all": ({ value }, btn) => {
+        const before = btn.getBoundingClientRect().top;
         toggleInSet(view.decideAll, value);
         renderNouvelle();
+        if (view.decideAll.has(value)) return;
+        // Repliée, la liste remonte : le bouton reste sous la souris.
+        const box = byId("nx-decide");
+        box.scrollTop += box.querySelector(`[data-nx="decide-all"][data-value="${value}"]`).getBoundingClientRect().top - before;
     },
     ro: ({ key }) => handleToggleRunningOrder(key),
     rate: ({ key, value }) => handleRateBand(key, Number(value)),
