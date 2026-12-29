@@ -4,6 +4,14 @@ import { DECIDE_TITLE } from "./uiConstants.js";
 
 export const CHANGELOG = [
     {
+        id: 51,
+        date: "29 décembre 2026",
+        title: "Le logo s'allume",
+        items: [
+            "L'étoile du logo Festiv'All brille, et le nom passe doucement du blanc au rouge pâle."
+        ]
+    },
+    {
         id: 50,
         date: "29 décembre 2026",
         title: "Une nouvelle icône",
