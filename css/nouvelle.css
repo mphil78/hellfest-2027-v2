@@ -73,7 +73,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-brand i { font-style: normal; color: #ff5a52; }
 .nx-fest-row { display: flex; gap: 4px; padding: 0 18px; }
 .nx-fest { flex: none; width: 70px; height: 46px; display: grid; grid-template: 30px 16px / auto auto; place-content: center; align-items: center; justify-items: center; column-gap: 2px; font-size: 13px; line-height: 1; }
-.nx-fest > :is(img, #nx-fest-name) { grid-column: 1 / -1; max-width: 66px; }
+.nx-fest > :where(img, #nx-fest-name) { grid-column: 1 / -1; max-width: 66px; }
 .nx-fest img { width: 66px; height: 28px; object-fit: contain; }
 .nx-fest > svg { width: 12px; height: 12px; justify-self: start; }
 #nx-fest-name { display: none; overflow: hidden; font-size: 12px; text-align: center; }
