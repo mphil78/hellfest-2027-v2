@@ -282,7 +282,7 @@ const shownHoles = (day) => {
     const people = shownPeople();
     return people.length === 1 && !state.showHiddenOnly ? holesOf(people[0], day) : [];
 };
-const holeText = ({ s, e }) => `Trou de ${formatDelay((e - s) * 60000)}`;
+const holeText = ({ s, e }) => `Pause de ${formatDelay((e - s) * 60000)}`;
 
 function listDayHtml(bands, { now }) {
     const holes = new Map(shownHoles(bands[0].item.day).map((hole) => [hole.e, hole]));
@@ -532,7 +532,7 @@ function decideHtml(ctx, { bands, mine, pairs }) {
     return `
         <h2 id="nx-decide-title">${DECIDE_TITLE}</h2>
         ${section("Clashs à trancher", list("clashes", pairs, CLASH_MAX, pairHtml, mine.length ? "Aucun clash, tout est réglé." : empty, (html) => html))}
-        ${holes.length ? section("Tes trous", holesHtml) : ""}
+        ${holes.length ? section("Tes pauses", holesHtml) : ""}
         ${section("Tes amis y vont, pas toi", list("crew", crew, CREW_MAX, (b) => decideRowHtml(b, { ...opts, extra: b.crew.join(", ") }), "Aucun autre groupe pour l'instant."))}
         ${section("Dans ton programme, sans note", list("unrated", unrated, UNRATED_MAX, (b) => decideRowHtml(b, opts), mine.length ? "Tout est noté." : empty))}`;
 }

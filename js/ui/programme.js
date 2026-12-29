@@ -140,7 +140,7 @@ function dayHtml(dayName, concerts, ctx) {
         let gap = "";
         if (onePerson && playable) {
             if (busyUntil !== null && concert.s - busyUntil >= GAP_MIN) {
-                gap = `<li class="programme-gap">Trou de ${formatDelay((concert.s - busyUntil) * 60000)}</li>`;
+                gap = `<li class="programme-gap">Pause de ${formatDelay((concert.s - busyUntil) * 60000)}</li>`;
             }
             if (concert.e !== null) busyUntil = Math.max(busyUntil ?? 0, concert.e);
         }
