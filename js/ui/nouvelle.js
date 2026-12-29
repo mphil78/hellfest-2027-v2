@@ -104,6 +104,7 @@ const ICONS = {
     address: "M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12zM12 7a2.5 2.5 0 100 5 2.5 2.5 0 000-5z",
     password: "M8 11V8a4 4 0 018 0v3M5 11h14v10H5z",
     layout: "M4 4h7v16H4zM15 4h5v7h-5zM15 15h5v5h-5z",
+    print: "M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7z",
     logout: "M10 4H4v16h6M9 12h12M17 8l4 4-4 4",
     heart: "M12 20S3.5 14.5 3.5 8.8A4.5 4.5 0 0112 6.8a4.5 4.5 0 018.5 2C20.5 14.5 12 20 12 20z"
 };
@@ -959,6 +960,13 @@ export function syncPage() {
     markReadingDay();
 }
 
+// Grand écran : une seule icône, en haut à droite, à la même place dans les quatre vues.
+const printButtonHtml = () => wideScreen.matches
+    ? `<button type="button" id="nx-print-btn" class="nx-icon-btn" data-nx="print" aria-label="Imprimer ou enregistrer en PDF" title="Imprimer ou enregistrer en PDF">${paveIcon("print")}</button>`
+    : "";
+
+export const isProgrammeShown = () => view.layout === "programme";
+
 function switchHtml() {
     const current = view.layout;
     return `${wideScreen.matches ? "" : `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label, title]) => `<button type="button" data-nx="layout" data-value="${id}"${title ? ` aria-label="${title}" title="${title}"` : ""} aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>`}${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
@@ -976,7 +984,7 @@ function listHtml(filtered, ctx) {
         timeline: (bands) => gridDayHtml(bands, ctx.now, view.compact)
     }[current];
     const days = getDays().filter((day) => filtered.some((b) => b.day === day));
-    return banner + switchHtml() + (days.map((day) => {
+    return printButtonHtml() + banner + switchHtml() + (days.map((day) => {
         const bands = filtered.filter((b) => b.day === day).map((b) => describe(b, ctx));
         const info = `${bands.length} groupe${bands.length > 1 ? "s" : ""}${getEditionConfig()?.scheduleEstimated ? ", horaires simulés" : ""}`;
         return `
@@ -1223,7 +1231,7 @@ export function renderNouvelle() {
         main.classList.toggle("nx-main--wide", view.tab === "groupes" && ["cartes", "timeline"].includes(view.layout));
         if (view.tab === "groupes" && view.layout === "programme") {
             const count = keepWhoRow(() => {
-                main.innerHTML = `${switchHtml()}<div class="nx-programme"></div>`;
+                main.innerHTML = `${printButtonHtml()}${switchHtml()}<div class="nx-programme"></div>`;
                 const box = main.querySelector(".nx-programme");
                 const shown = renderProgramme(box, { onOpenBand: openSheet });
                 const days = box.querySelectorAll(".programme-day").length;

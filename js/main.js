@@ -129,7 +129,7 @@ async function bootstrapApp() {
         } else if (isTileZoomModalOpen()) {
             closeTileZoomModal();
         } else {
-            closePage({ back: true, refocus: true });
+            closePage({ refocus: true });
         }
     });
 

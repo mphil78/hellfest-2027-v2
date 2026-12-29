@@ -2,6 +2,12 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 40,
+        date: "29 décembre 2026",
+        title: "Sur ordinateur : imprimer depuis les groupes",
+        items: ["Nouvelle interface sur ordinateur : une icône d'imprimante, en haut à droite des groupes, ouvre l'impression dans toutes les vues. Elle n'est plus dans « Infos festival »."]
+    },
+    {
         id: 39,
         date: "29 décembre 2026",
         title: "Timeline : les mêmes titres que dans Scènes",
@@ -12,7 +18,7 @@ export const CHANGELOG = [
         date: "29 décembre 2026",
         title: "Sur ordinateur : infos, compte et aide au milieu",
         items: [
-            "Nouvelle interface sur ordinateur : « Infos festival », à droite de la ligne des vues, réunit le trajet, la météo, les jours, le site officiel et l'impression.",
+            "Nouvelle interface sur ordinateur : « Infos festival », à droite de la ligne des vues, réunit le trajet, la météo, les jours et le site officiel.",
             "Ton initiale ouvre « Mon compte » au milieu. Le « ? » ouvre l'aide : mode d'emploi et nouveautés. Les points « ⋯ » disparaissent.",
             "La recherche est à côté des vues. Les filtres ont la même largeur et le même style que la colonne de droite, et la ligne du haut est plus grande."
         ]

@@ -548,8 +548,8 @@ function closePrintSelectModal() {
     document.getElementById("print-select-modal")?.classList.add("hidden");
 }
 
-export function resetPrint() {
-    printState.scope = "active";
+export function resetPrint(scope = "active") {
+    printState.scope = scope;
     printState.dayOverride = "active";
     renderPrintOutput();
 }

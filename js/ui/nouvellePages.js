@@ -11,7 +11,7 @@ import { closeFestivalModal, isFestivalModalOpen } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
 import { closeAccountModal, fillAccount, isAccountModalOpen } from "./modals.js";
 import { hasUnreadNews, markNewsRead } from "./news.js";
-import { datesLabel, dayLabel, isNouvelle, syncPage, wideScreen } from "./nouvelle.js";
+import { datesLabel, dayLabel, isNouvelle, isProgrammeShown, syncPage, wideScreen } from "./nouvelle.js";
 import { openAccountPanel } from "./nouvelleFenetres.js";
 import { CHEVRON } from "./nouvelleFiltres.js";
 import { closePrintModal, isPrintModalOpen, resetPrint, showPrintWindow } from "./print.js";
@@ -19,7 +19,6 @@ import { closePrintModal, isPrintModalOpen, resetPrint, showPrintWindow } from "
 const byId = (id) => document.getElementById(id);
 const DAY_MS = 86400000;
 const NEWS_MAX = 5;
-const PARENTS = { impression: "infos" }; // page où ramènent Échap et « Retour »
 
 let current = null;
 let opener = null;
@@ -47,14 +46,12 @@ export function getPagesHtml() {
                 </div>
                 <div>
                     ${box("Météo sur place", `<div id="nx-slot-weather" class="nx-slot"></div><p id="nx-infos-no-weather"></p>`)}
-                    ${box("Liens et impression", `
-                        <a id="nx-infos-site" class="nx-more-row" target="_blank" rel="noopener noreferrer"><span><strong>Site officiel</strong><span id="nx-infos-site-label" class="nx-soft"></span></span>${CHEVRON}</a>
-                        <button type="button" id="nx-infos-print" class="nx-more-row" data-nx="print"><span><strong>Imprimer ou enregistrer en PDF</strong><span class="nx-soft">Grille ou liste, avec tes choix</span></span>${CHEVRON}</button>`)}
+                    ${box("Site officiel", `<a id="nx-infos-site" class="nx-more-row" target="_blank" rel="noopener noreferrer"><strong id="nx-infos-site-label"></strong>${CHEVRON}</a>`)}
                 </div>
             </div>
         </div>
         <div data-page="impression" hidden>
-            ${head("Imprimer", `<span id="nx-print-count"></span>`, `<button type="button" class="nx-text-btn" data-nx="page-back">Retour aux infos</button>`)}
+            ${head("Imprimer", `<span id="nx-print-count"></span>`, `<button type="button" class="nx-text-btn" data-nx="page-back">Retour aux groupes</button>`)}
             <div id="nx-slot-print" class="nx-box nx-print-page"></div>
         </div>
         <div data-page="compte" hidden>
@@ -158,7 +155,7 @@ export function arrangePages(tab) {
 function showCurrent() {
     byId("app-next").classList.toggle("has-page", Boolean(current));
     byId("nx-page").querySelectorAll("[data-page]").forEach((el) => { el.hidden = el.dataset.page !== current; });
-    const pressed = { "nx-infos-btn": ["infos", "impression"], "nx-profile-btn": ["compte"], "nx-help-btn": ["aide"] };
+    const pressed = { "nx-infos-btn": ["infos"], "nx-profile-btn": ["compte"], "nx-help-btn": ["aide"] };
     Object.entries(pressed).forEach(([id, pages]) => {
         if (isPageMode()) byId(id).setAttribute("aria-pressed", String(pages.includes(current)));
         else byId(id).removeAttribute("aria-pressed");
@@ -174,7 +171,7 @@ export function openPage(page, focus = true) {
         adminFilled = false;
         fillAccount();
     }
-    if (page === "impression") resetPrint();
+    if (page === "impression") resetPrint(isProgrammeShown() ? "my-ro" : "active");
     if (page === "aide") markNewsRead();
     showCurrent();
     renderPage();
@@ -182,19 +179,15 @@ export function openPage(page, focus = true) {
     if (focus) byId("nx-page").focus({ preventScroll: true });
 }
 
-// Revient à la vue (ou à la page d'où l'on vient). Faux si aucune page n'est ouverte.
-export function closePage({ back = false, refocus = false } = {}) {
+// Revient à la vue. Faux si aucune page n'est ouverte.
+export function closePage({ refocus = false } = {}) {
     if (!current) return false;
-    const parent = back && PARENTS[current];
-    if (parent) {
-        openPage(parent, false);
-        byId("nx-infos-print").focus({ preventScroll: true });
-        return true;
-    }
+    const was = current;
     if (current === "compte") closeAdminModal();
     current = null;
     showCurrent();
-    if (refocus) (opener?.isConnected && opener !== document.body ? opener : byId("nx-main")).focus({ preventScroll: true });
+    // L'icône d'imprimante est recréée à chaque rendu de la vue : on la retrouve par son id.
+    if (refocus) (was === "impression" && byId("nx-print-btn") || (opener?.isConnected && opener !== document.body ? opener : byId("nx-main"))).focus({ preventScroll: true });
     opener = null;
     return true;
 }
@@ -243,7 +236,7 @@ function renderInfos() {
     byId("nx-infos-days").innerHTML = daysHtml();
     byId("nx-infos-no-weather").textContent = byId("festival-weather-box").classList.contains("hidden") ? noWeatherText() : "";
     const site = cfg?.links?.official || cfg?.links?.lineup || "";
-    byId("nx-infos-site").classList.toggle("hidden", !site);
+    byId("nx-infos-site").closest(".nx-box").classList.toggle("hidden", !site);
     byId("nx-infos-site").href = site;
     byId("nx-infos-site-label").textContent = cfg?.links?.officialLabel || site;
 }
@@ -267,7 +260,7 @@ export function renderPage() {
 export const PAGE_ACTIONS = {
     page: ({ value }) => openPage(value),
     help: () => togglePage("aide"),
-    "page-back": () => closePage({ back: true }),
+    "page-back": () => closePage({ refocus: true }),
     address: () => {
         openPage("compte", false);
         byId("account-address-input").focus();

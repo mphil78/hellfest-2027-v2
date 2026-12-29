@@ -738,7 +738,7 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     html[data-ui="nouvelle"] #nx-page :is(.btn, .btn-primary, .form-buttons-row .btn-secondary) { width: auto; min-height: 46px; padding: 4px 16px; justify-content: center; font-size: 16px; text-align: center; }
     #nx-page .nx-more-row:last-child, #nx-page .nx-details:last-of-type { border-bottom: 0; }
     #nx-page .nx-more-row { min-height: 56px; }
-    #nx-page .nx-more-row strong { font-size: 16px; }
+    #nx-page .nx-more-row strong { flex: 1; min-width: 0; font-size: 16px; }
     /* Y aller, météo : le titre du bloc remplace celui de la fenêtre. */
     #nx-page :is(.festival-route-meta, .festival-weather-box) > .section-micro-label { display: none; }
     #nx-page .festival-route-meta { flex: 1 0 100%; }
@@ -779,8 +779,11 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     html[data-ui="nouvelle"] #nx-page .print-preview-area { height: auto; margin-top: 16px; padding: 14px; overflow: hidden; }
     #nx-page .print-page { zoom: var(--nx-zoom, 1); }
 
-    .nx-main { --nx-header: 0px; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0 12px 40px 20px; }
-    .nx-main > .nx-line[data-nx="compact"] { float: right; width: max-content; min-height: 38px; margin: 4px 0 0 16px; border: 0; }
+    .nx-main { --nx-header: 0px; position: relative; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0 12px 40px 20px; }
+    /* L'imprimante : hors du flux, à la même place dans les quatre vues ; ce qui est sur sa ligne lui laisse 46 px. */
+    #nx-print-btn { position: absolute; top: 4px; right: 8px; z-index: 1; width: 38px; height: 38px; }
+    #nx-print-btn ~ .nx-banner, #nx-print-btn ~ .nx-day-section:first-of-type > .nx-day-head, #nx-print-btn ~ .nx-programme .programme > .programme-who:first-child { margin-right: 46px; }
+    .nx-main > .nx-line[data-nx="compact"] { float: right; width: max-content; min-height: 38px; margin: 4px 46px 0 16px; border: 0; }
     .nx-main > .nx-line[data-nx="compact"] + .nx-day-section > .nx-grid-day { clear: both; }
     .nx-main > .nx-line[data-nx="compact"] .nx-soft { display: none; }
 
