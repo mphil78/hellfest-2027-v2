@@ -4,6 +4,7 @@
 // et la fiche d'un groupe sont propres à celle-ci.
 import { BRAND_LOGOS } from "../config/brandLogos.js";
 import { HEART_COLORS, HEART_STAMPS, STORAGE_KEYS } from "../config/uiConstants.js";
+import { EDITIONS, getEditionLabel, importEditionConfig } from "../festivals/registry.js";
 import { getDays, getEditionConfig, getEditionId, getLineup, getStage, getStageOrder } from "../state/edition.js";
 import { state, notifyUiUpdate, readStorage, writeStorage } from "../state/store.js";
 import {
@@ -34,7 +35,7 @@ import { countActiveFilters, filterLineupBands, toggleInSet, updateFilterCounter
 import { CHEVRON, FILTER_ACTIONS, TICK, renderFilters } from "./nouvelleFiltres.js";
 import { applyWindowTexts, initWindows, openAccountPanel } from "./nouvelleFenetres.js";
 import { openAdminModal } from "./admin.js";
-import { openFestivalModal } from "./editionSwitcher.js";
+import { activateEdition, openFestivalModal } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
 import { openAccountModal, openCommentModal } from "./modals.js";
 import { openNewsModal } from "./news.js";
@@ -681,7 +682,7 @@ function renderDays() {
 
 let bubbleOpener = null; // retrouvé par ses données : le bouton est recréé à chaque rendu
 
-const findOpener = () => [...byId(bubbleOpener.inSheet ? "nx-sheet" : "nx-main").querySelectorAll(`[data-nx="${bubbleOpener.nx}"]`)].find((btn) => btn.dataset.key === bubbleOpener.key);
+const findOpener = () => bubbleOpener.fixed || [...byId(bubbleOpener.inSheet ? "nx-sheet" : "nx-main").querySelectorAll(`[data-nx="${bubbleOpener.nx}"]`)].find((btn) => btn.dataset.key === bubbleOpener.key);
 
 function openBubble(btn, { className, label, html }) {
     const box = document.createElement("div");
@@ -693,7 +694,7 @@ function openBubble(btn, { className, label, html }) {
     box.innerHTML = html;
     byId("app-next").append(box);
     const inSheet = Boolean(btn.closest("#nx-sheet"));
-    bubbleOpener = { nx: btn.dataset.nx, key: btn.dataset.key, inSheet };
+    bubbleOpener = { nx: btn.dataset.nx, key: btn.dataset.key, inSheet, fixed: btn.closest(".nx-header") && btn };
     // Ni sur l'en-tête, ni sur la ligne des scènes.
     const top = inSheet ? 0 : (btn.closest(".nx-day-section")?.querySelector(".nx-heads") || document.querySelector(".nx-header")).getBoundingClientRect().bottom;
 
@@ -749,6 +750,35 @@ function openCrew(btn) {
         label: "Dans le programme de",
         html: `<ul>${crew.map((name) => `<li>${escapeHtml(name)}</li>`).join("")}</ul>`
     });
+}
+
+// « Jeudi 17 juin » … « Dimanche 20 juin » : « 17 – 20 juin »
+function datesLabel(days = []) {
+    if (!days.length) return "";
+    const [first, last] = [days[0], days.at(-1)].map((day) => day.split(" ").slice(1));
+    if (days.length === 1) return first.join(" ");
+    return `${first[1] === last[1] ? first[0] : first.join(" ")} – ${last.join(" ")}`;
+}
+
+async function openEditions(btn) {
+    const configs = await Promise.allSettled(EDITIONS.map(importEditionConfig));
+    if (byId("nx-bubble")) return; // deux clics de suite
+    const rows = EDITIONS.map((entry, i) => {
+        const cfg = configs[i].value;
+        const logo = cfg?.assets?.logo;
+        return `
+            <button type="button" data-nx="edition" data-value="${escapeHtml(entry.id)}" aria-pressed="${entry.id === getEditionId()}">
+                <span class="nx-edition-logo">${logo ? `<img src="${escapeHtml(logo)}" alt="">` : ""}</span>
+                <span><strong>${escapeHtml(getEditionLabel(entry))}</strong><small>${escapeHtml(datesLabel(cfg?.days))}</small></span>
+                ${TICK}
+            </button>`;
+    }).join("");
+    openBubble(btn, {
+        className: "nx-bubble--editions",
+        label: "Choisir le festival",
+        html: `<div>${rows}</div><button type="button" class="nx-editions-more" data-nx="festival">Itinéraire et météo</button>`
+    });
+    byId("nx-bubble").querySelectorAll("img").forEach((img) => { img.onerror = () => img.remove(); });
 }
 
 function initBubble() {
@@ -811,10 +841,19 @@ function initReadingDay() {
 
 function renderHeader() {
     const cfg = getEditionConfig();
-    const logo = byId("nx-logo-img");
-    if (cfg?.assets?.logo && logo.getAttribute("src") !== cfg.assets.logo) logo.src = cfg.assets.logo;
-    logo.alt = cfg?.name || "Festival";
+    const fest = byId("nx-fest-btn");
+    const logo = byId("nx-fest-logo");
+    const src = cfg?.assets?.logo || "";
+    if (logo.getAttribute("src") !== src) {
+        fest.classList.toggle("no-logo", !src);
+        logo.onerror = () => fest.classList.add("no-logo"); // le nom remplace l'image
+        logo.src = src;
+    }
+    const dates = datesLabel(getDays());
+    byId("nx-fest-name").textContent = cfg?.name || "Festival";
     byId("nx-year").textContent = cfg?.year || "";
+    byId("nx-fest-dates").textContent = dates;
+    fest.setAttribute("aria-label", `${cfg?.name || "Festival"} ${cfg?.year || ""}, ${dates}. Changer de festival`);
     byId("nx-avatar").textContent = (state.currentUser || "?").charAt(0).toUpperCase();
 
     const lightBtn = byId("nx-light-btn");
@@ -827,6 +866,7 @@ function renderHeader() {
     byId("nx-filter-count").classList.toggle("hidden", filters === 0);
 
     const input = byId("nx-search-input");
+    input.placeholder = wideScreen.matches ? "Rechercher…" : "Un groupe, un style, un titre…";
     if (input.value !== state.searchQuery) input.value = state.searchQuery;
     const searching = view.searching || Boolean(state.searchQuery);
     byId("nx-search-row").classList.toggle("hidden", !searching && !wideScreen.matches);
@@ -1166,7 +1206,18 @@ function filterFromColumn({ nx, value }, run) {
 
 const ACTIONS = {
     ...FILTER_ACTIONS,
-    festival: openFestivalModal,
+    festival: () => {
+        closeBubble(true);
+        openFestivalModal();
+    },
+    editions: (_, btn) => openEditions(btn),
+    edition: ({ value }) => {
+        closeBubble(true);
+        if (value === getEditionId()) return;
+        page().scrollTop = 0;
+        activateEdition(value);
+    },
+    top: () => { page().scrollTop = 0; },
     profile: () => {
         openAccountPanel(null);
         openAccountModal();

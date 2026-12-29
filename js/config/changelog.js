@@ -2,6 +2,16 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 36,
+        date: "29 décembre 2026",
+        title: "Le logo Festiv'All, et le festival à côté de ses jours",
+        items: [
+            "Nouvelle interface : le logo Festiv'All est en haut à gauche. Il ramène en haut de la page.",
+            "Le festival se choisit à côté des jours : touche son logo pour voir la liste, avec les dates, puis « Itinéraire et météo ».",
+            "Sur ordinateur, la première ligne suit les trois colonnes : logo, festival et jours, recherche et boutons."
+        ]
+    },
+    {
         id: 35,
         date: "29 décembre 2026",
         title: "« À décider » plus court",

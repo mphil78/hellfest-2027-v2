@@ -45,6 +45,11 @@ export function getEditionsForFestival(festivalId) {
         .sort((a, b) => b.year - a.year);
 }
 
+// Identité seule (logo, jours), pour la liste des festivals.
+export async function importEditionConfig(entry) {
+    return (await import(`./${entry.folder}/config.js`)).FESTIVAL_CONFIG;
+}
+
 export async function importEditionData(entry) {
     const [configModule, lineupModule] = await Promise.all([
         import(`./${entry.folder}/config.js`),

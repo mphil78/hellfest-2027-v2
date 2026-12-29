@@ -10,9 +10,9 @@ export function getNouvelleHtml() {
     return `
         <header class="nx-header">
             <div class="nx-topbar">
-                <button type="button" class="nx-logo" data-nx="festival" title="Changer de festival, itinéraire et météo">
-                    <img id="nx-logo-img" src="" alt="">
-                    <span id="nx-year"></span>
+                <button type="button" class="nx-brand" data-nx="top" title="Revenir en haut">
+                    <img src="./icons/logo.svg" alt="" width="42" height="42">
+                    <span>Festiv<i>'</i>All</span>
                 </button>
                 <div class="nx-topbar-actions">
                     <button type="button" class="nx-icon-btn" id="nx-search-btn" data-nx="search" aria-label="Rechercher" aria-expanded="false">${svg("M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4")}</button>
@@ -22,9 +22,17 @@ export function getNouvelleHtml() {
                     <button type="button" class="nx-icon-btn" data-nx="profile" aria-label="Mon profil"><span id="nx-avatar" class="nx-avatar"></span><span class="sync-dot nx-sync-dot"></span></button>
                 </div>
             </div>
-            <nav id="nx-days" class="nx-days" aria-label="Jours"></nav>
+            <div class="nx-fest-row">
+                <button type="button" id="nx-fest-btn" class="nx-fest" data-nx="editions" aria-haspopup="dialog" aria-expanded="false">
+                    <img id="nx-fest-logo" src="" alt="">
+                    <strong id="nx-fest-name"></strong>
+                    <span class="nx-fest-text"><strong id="nx-year"></strong><small id="nx-fest-dates"></small></span>
+                    ${svg("M5 9l7 7 7-7", 16)}
+                </button>
+                <nav id="nx-days" class="nx-days" aria-label="Jours"></nav>
+            </div>
             <div id="nx-search-row" class="nx-search-row hidden">
-                <input type="search" id="nx-search-input" class="nx-search-input" aria-label="Rechercher un groupe, un style ou un titre" placeholder="Un groupe, un style, un titre…">
+                <input type="search" id="nx-search-input" class="nx-search-input" aria-label="Rechercher un groupe, un style ou un titre">
             </div>
         </header>
         <aside id="nx-side" class="nx-side" aria-labelledby="nx-side-title">
