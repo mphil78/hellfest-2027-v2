@@ -380,6 +380,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-marks > div { display: flex; }
 .nx-star, .nx-stamp { width: min(40px, 10.2vw); height: 44px; display: grid; place-items: center; }
 .nx-star { color: var(--nx-star-off); }
+.nx-star.is-on { color: #f0a91b; }
 /* Fiche : la bande au bout du style, le clash au bout des étoiles et du cœur. */
 .nx-sheet .nx-marks { justify-content: flex-start; align-items: center; margin: 0 0 0 -5px; }
 .nx-sheet .nx-star { width: min(36px, 10vw); }
@@ -392,9 +393,11 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-sheet-crew { margin: -8px 0; }
 .nx-sheet-clash { margin-left: 6px; }
 .nx-sheet-clash svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
-/* Une seule ligne d'actions, un quart chacune comme les liens du dessous. */
+/* Actions et liens : deux lignes de quatre cases identiques. */
 .nx-sheet .nx-paves { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.nx-sheet .nx-pave { min-height: 56px; padding: 2px 0; gap: 2px; font-size: 14px; white-space: nowrap; }
+.nx-sheet .nx-links { margin-top: -6px; } /* même écart entre les lignes qu'entre les cases */
+.nx-sheet :is(.nx-pave, .nx-links > *) { height: 52px; min-height: 0; }
+.nx-sheet .nx-pave { padding: 2px 0; gap: 2px; font-size: 14px; white-space: nowrap; }
 .nx-sheet .nx-pave--add:not(.is-on) { background: var(--red-600); color: #ffffff; }
 .nx-sheet .nx-pave--off { background: none; color: var(--nx-soft); }
 /* Pavés pleins : actions et liens de la fiche, des cartes et des fenêtres */
