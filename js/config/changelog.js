@@ -2,6 +2,16 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 33,
+        date: "29 décembre 2026",
+        title: "Grand écran : trois colonnes qui ne bougent plus",
+        items: [
+            "Nouvelle interface sur ordinateur : les filtres sont toujours visibles à gauche, avec un effet immédiat. Les jours s'y choisissent ; en haut, ils indiquent seulement ceux qui sont affichés et celui que tu regardes.",
+            "La fiche d'un groupe s'ouvre dans la colonne de droite, sans déplacer le reste.",
+            "Sans fiche ouverte, cette colonne montre « À décider » : tes clashs à trancher, les groupes où la bande va sans toi, et ceux de ton programme que tu n'as pas notés."
+        ]
+    },
+    {
         id: 32,
         date: "29 décembre 2026",
         title: "Scènes : des cartes deux fois plus courtes",

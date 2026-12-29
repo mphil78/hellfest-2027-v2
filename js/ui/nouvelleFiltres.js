@@ -1,4 +1,5 @@
-// Volet « Filtres » de la nouvelle interface : une liste de lignes simples.
+// Filtres de la nouvelle interface : une liste de lignes simples, dans une fenêtre
+// ou, si l'écran est assez large, dans une colonne toujours visible.
 // Les règles de filtrage sont celles de l'interface actuelle (ui/filters.js).
 import { HEART_COLORS, HEART_STAMPS, RO_FILTERS_LIST } from "../config/uiConstants.js";
 import { getDays, getLineup, getStage, getStageOrder } from "../state/edition.js";
@@ -20,6 +21,8 @@ import {
 const byId = (id) => document.getElementById(id);
 const opened = { scenes: false, styles: false };
 let opener = null;
+// Largeur à partir de laquelle la colonne remplace la fenêtre (règle du même nom dans css/nouvelle.css).
+const sideColumn = window.matchMedia("(min-width: 1180px)");
 
 const svg = (path, attrs) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${attrs}><path d="${path}"></path></svg>`;
 export const TICK = svg("M4 12l6 6L20 6", `class="nx-tick" fill="none" stroke="currentColor" stroke-width="3.4"`);
@@ -58,7 +61,7 @@ function foldHtml(id, title, chosen, none, body) {
         </section>`;
 }
 
-function bodyHtml() {
+function bodyHtml(inColumn = false) {
     const me = state.currentUser ? state.allUsersData[getUserDocId(state.currentUser)] : null;
     const count = (field) => getLineup().filter((b) => me?.[field]?.[getBandKey(b)]).length;
     const hiddenTotal = count("hiddenBands");
@@ -100,6 +103,11 @@ function bodyHtml() {
     const families = listStyleFamilies(getLineup()).sort((a, b) => (a.id === "other") - (b.id === "other") || b.count - a.count);
     const styles = families.map((f) => lineHtml({ action: "f-style", value: f.id, label: f.label, count: f.count, on: state.selectedStyles.has(f.id) })).join("");
 
+    // Dans la colonne, scènes et styles sont toujours dépliés.
+    const group = (id, title, chosen, none, body) => inColumn
+        ? `<section><div class="nx-section-head"><h3 class="nx-section-title">${title}</h3>${resetHtml(id, title, chosen.length > 0)}</div>${body}</section>`
+        : foldHtml(id, title, chosen, none, body);
+
     return `
         <section>
             <div class="nx-section-head"><h3 class="nx-section-title">Jours</h3>${resetHtml("jours", "Jours", state.selectedDays.size > 0)}</div>
@@ -113,8 +121,8 @@ function bodyHtml() {
             <button type="button" class="nx-line" role="switch" aria-checked="${state.showTrashInline}" data-nx="f-trash" ${!hiddenTotal || state.showHiddenOnly ? "disabled" : ""}><span class="nx-line-label">Inclure les masqués</span><span class="nx-toggle"></span></button>
         </section>
         <div>
-            ${foldHtml("scenes", "Scènes", getStageOrder().filter((s) => state.selectedStages.has(s)), "Toutes", `<div class="nx-lines-2">${stages}</div>`)}
-            ${foldHtml("styles", "Styles", families.filter((f) => state.selectedStyles.has(f.id)).map((f) => f.label), "Tous", styles)}
+            ${group("scenes", "Scènes", getStageOrder().filter((s) => state.selectedStages.has(s)), "Toutes", `<div class="nx-lines-2">${stages}</div>`)}
+            ${group("styles", "Styles", families.filter((f) => state.selectedStyles.has(f.id)).map((f) => f.label), "Tous", styles)}
         </div>`;
 }
 
@@ -122,12 +130,17 @@ export const isFiltersOpen = () => Boolean(opener);
 
 export function renderFilters(applyLabel) {
     if (applyLabel) byId("nx-filters-apply").textContent = applyLabel;
+    const nothing = countActiveFilters() === 0 && !state.searchQuery.trim();
+    if (sideColumn.matches) {
+        byId("nx-side-body").innerHTML = bodyHtml(true);
+        byId("nx-side-reset").disabled = nothing;
+    }
     if (!isFiltersOpen()) return;
     const body = byId("nx-filters-body");
     const { scrollTop } = body;
     body.innerHTML = bodyHtml();
     body.scrollTop = scrollTop;
-    byId("nx-filters-reset").disabled = countActiveFilters() === 0 && !state.searchQuery.trim();
+    byId("nx-filters-reset").disabled = nothing;
 }
 
 export function openFilters() {
@@ -146,6 +159,11 @@ export function closeFilters() {
     opener.focus?.({ preventScroll: true });
     opener = null;
 }
+
+sideColumn.addEventListener("change", () => {
+    if (sideColumn.matches) closeFilters();
+    renderFilters();
+});
 
 const SECTION_RESETS = {
     jours: () => state.selectedDays.clear(),

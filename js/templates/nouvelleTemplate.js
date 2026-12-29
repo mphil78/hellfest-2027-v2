@@ -16,7 +16,7 @@ export function getNouvelleHtml() {
                 </button>
                 <div class="nx-topbar-actions">
                     <button type="button" class="nx-icon-btn" id="nx-search-btn" data-nx="search" aria-label="Rechercher" aria-expanded="false">${svg("M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4")}</button>
-                    <button type="button" class="nx-icon-btn" data-nx="filters" aria-label="Filtres">${svg("M4 7h16M7 12h10M10 17h4")}<span id="nx-filter-count" class="nx-badge hidden"></span></button>
+                    <button type="button" class="nx-icon-btn nx-filters-btn" data-nx="filters" aria-label="Filtres">${svg("M4 7h16M7 12h10M10 17h4")}<span id="nx-filter-count" class="nx-badge hidden"></span></button>
                     <button type="button" class="nx-icon-btn" id="nx-light-btn" data-nx="light"></button>
                     <button type="button" class="nx-icon-btn nx-more-btn" data-nx="tab" data-value="plus" aria-label="Plus" title="Plus">${svg(TABS[1][2])}</button>
                     <button type="button" class="nx-icon-btn" data-nx="profile" aria-label="Mon profil"><span id="nx-avatar" class="nx-avatar"></span><span class="sync-dot nx-sync-dot"></span></button>
@@ -27,7 +27,12 @@ export function getNouvelleHtml() {
                 <input type="search" id="nx-search-input" class="nx-search-input" aria-label="Rechercher un groupe, un style ou un titre" placeholder="Un groupe, un style, un titre…">
             </div>
         </header>
-        <main id="nx-main" class="nx-main"></main>
+        <aside id="nx-side" class="nx-side" aria-labelledby="nx-side-title">
+            <div class="nx-side-head"><h2 id="nx-side-title" class="nx-section-title">Filtres</h2><button type="button" id="nx-side-reset" class="nx-text-btn" data-nx="reset">Réinitialiser</button></div>
+            <div id="nx-side-body"></div>
+        </aside>
+        <main id="nx-main" class="nx-main" tabindex="-1"></main>
+        <aside id="nx-decide" class="nx-decide" aria-labelledby="nx-decide-title" tabindex="-1"></aside>
         <nav class="nx-tabs" aria-label="Écrans">
             ${TABS.map(([id, label, path]) => `<button type="button" data-nx="tab" data-value="${id}" class="nx-tab">${svg(path, 23)}<span>${label}</span></button>`).join("")}
         </nav>

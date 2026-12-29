@@ -84,6 +84,8 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-search-input { width: 100%; height: 46px; padding: 0; border-bottom: 2px solid #f6f3ef; background: none; color: #f6f3ef; font-size: 17px; font-weight: 600; }
 .nx-search-input::placeholder { color: #b9b4b2; }
 
+.nx-side, .nx-decide { display: none; }
+.nx-main:focus, .nx-decide:focus { outline: 0; }
 .nx-main { max-width: 1100px; min-height: 60vh; margin: 0 auto; padding: 0 18px calc(96px + env(safe-area-inset-bottom)); }
 .nx-day-section { padding-bottom: 20px; }
 .nx-day-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 12px 0 8px; font-size: 14px; }
@@ -641,26 +643,55 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     .nx-fold-body .nx-lines-2 { grid-template-columns: 1fr; }
 }
 
-/* ---------- Grand écran : même largeur et mêmes bords pour l'en-tête et toutes les vues, fiche en volet à droite ---------- */
+/* ---------- Grand écran : colonnes fixes sous l'en-tête, qui défilent chacune de son côté.
+   Filtres à gauche (à partir de 1180 px), vues au milieu, à droite « À décider » ou la fiche, qui le couvre. ---------- */
 @media (min-width: 1000px) {
-    .nx { --nx-margin: max(32px, calc((100% - 1800px) / 2)); }
-    .nx-header { height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 var(--nx-margin); }
+    html[data-ui="nouvelle"] .nx { flex: none; height: 100vh; height: 100dvh; display: grid; grid-template: 72px minmax(0, 1fr) / minmax(0, 1fr) 380px; overflow: hidden; }
+    .nx-header { grid-column: 1 / -1; }
+    :is(.nx-side, .nx-main, .nx-decide, .nx-sheet-backdrop.is-docked) { grid-row: 2; min-width: 0; }
+    :is(.nx-side, .nx-main, .nx-decide, .is-docked > .nx-sheet) { overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+    html[data-ui="nouvelle"] :is(.nx-side, .nx-main, .nx-decide, .nx-sheet)::-webkit-scrollbar-thumb { background: var(--nx-star-off); }
+    .nx-main { grid-column: -3 / -2; }
+    .nx-decide, .nx-sheet-backdrop.is-docked { grid-column: -2 / -1; border-left: 1px solid var(--nx-rule); background: var(--nx-card); }
+    .nx-header { height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 24px; }
     .nx-topbar { display: contents; }
     .nx-topbar-actions { order: 3; margin-right: -7px; }
     #nx-search-btn, .nx-tabs { display: none; }
     .nx-more-btn { display: grid; }
     .nx-more-btn.is-on { background: #353035; }
-    .nx-days { flex: 0 1 auto; min-width: 0; max-width: none; margin: 0; padding: 0; }
-    .nx-day { flex: 0 1 auto; width: 125px; }
+    /* Jours : une indication. En clair ceux qui sont affichés, un trait sous celui qu'on lit. */
+    .nx-days { flex: 0 0 auto; gap: 20px; max-width: none; margin: 0; padding: 0 0 0 10px; }
+    .nx-day { flex: none; height: 40px; border-bottom: 4px solid transparent; line-height: 40px; }
+    .nx-day, .nx-day.is-on { background: none; color: #8f8886; }
+    .nx-day.is-on, .nx-day[aria-current] { color: #f6f3ef; box-shadow: none; }
+    .nx-day[aria-current] { border-color: var(--red-400); }
     .nx-search-row { order: 2; flex: 1 1 200px; min-width: 180px; max-width: 420px; margin: 0 0 0 auto; padding: 0; }
     .nx-search-input { display: block; padding: 0 14px; border: 0; background: #242023; font-size: 16px; }
-    .nx-main { max-width: none; padding: 0 var(--nx-margin) 40px; }
-    .nx:has(> .nx-sheet-backdrop.is-docked:not(.hidden)) .nx-main { padding-right: calc(var(--nx-margin) + 432px); }
+    .nx-main { --nx-header: 0px; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0 12px 40px 20px; }
     .nx-main > .nx-line[data-nx="compact"] { width: max-content; min-height: 44px; margin: -48px 0 4px auto; border: 0; }
+    .nx-main > .nx-line[data-nx="compact"] .nx-soft { display: none; }
+
+    .nx-decide { display: block; padding: 16px 10px 30px 18px; }
+    .nx:has(> .is-docked:not(.hidden)) > .nx-decide { visibility: hidden; } /* garde sa position */
+    .nx-decide > h2 { margin: 0; font-family: 'Anton', 'Inter', sans-serif; font-size: 28px; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
+    .nx-decide p { margin: 2px 0 0; }
+    .nx-decide section { margin-top: 20px; }
+    .nx-decide h3 { margin: 0; }
+    .nx-decide ul { margin: 0; padding: 0; list-style: none; }
+    .nx-decide li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--nx-rule); }
+    .nx-decide-band { flex: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 5px 0; text-align: left; }
+    .nx-decide-band > span:last-child { min-width: 0; font-size: 14px; color: var(--nx-soft); }
+    .nx-decide-band :is(strong, .nx-decide-crew) { display: block; overflow-wrap: anywhere; }
+    .nx-decide-band strong { font-size: 16px; line-height: 1.2; color: var(--nx-ink); }
+    .nx-decide-crew { font-weight: 600; color: var(--nx-ink); }
+    .nx-decide-pair { background: var(--nx-bg); }
+    .nx-decide .nx-decide-pair { margin-top: 8px; padding: 0 10px; }
+    .nx-decide-pair li:last-child { border: 0; }
+    .nx-keep { flex: none; height: 36px; padding: 0 12px; background: var(--nx-ink); color: var(--nx-bg); font-size: 14px; font-weight: 700; }
 
     .nx-hero-name { font-size: min(84px, calc(100cqw / var(--nx-len) * 2.1)); }
     .nx-hero-style { justify-content: flex-start; }
-    .nx-rows { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+    .nx-rows { grid-template-columns: repeat(auto-fill, minmax(min(420px, calc(50% - 16px)), 1fr)); }
     .nx-row-name { font-size: 24px; }
     .nx-row-name.is-headliner { font-size: 30px; }
     .nx-row > .nx-clash { bottom: 0; height: auto; padding: 0; }
@@ -669,20 +700,30 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
 
     .nx-jump { display: none; }
     :is(.nx-heads, .nx-columns) { gap: 8px; margin: 0; padding-inline: 0; scroll-padding: 0; }
-    :is(.nx-column, .nx-column-title) { flex: 1 0 172px; max-width: none; }
+    :is(.nx-column, .nx-column-title) { flex: 1 0 146px; max-width: none; }
 
+    /* Toutes les scènes si elles tiennent, sinon la grille défile de côté. */
+    .nx-grid-day:not(.nx-grid-day--fit) .nx-grid-inner { width: max(100%, calc(44px + var(--nx-stages) * 68px)); }
+    .nx-grid-col { container-type: inline-size; }
     .nx-grid-name { font-size: 16px; }
+    @container (max-width: 110px) {
+        .nx-grid-name { font-size: 13px; }
+        .nx-grid-tile { padding: 3px 4px; }
+    }
+    @container (max-width: 80px) {
+        .nx-grid-name { font-size: 12px; }
+    }
     .nx-grid--fit .nx-grid-name { font-size: 14px; }
     .nx-grid-day--fit { margin: 0; }
     .nx-grid--fit .nx-grid-body { height: max(600px, calc(100vh - 210px)); }
 
     /* RO : un jour par colonne ; un jour seul garde une largeur lisible. */
     .nx .programme { max-width: 720px; margin: 0; }
-    .nx-programme.has-days .programme { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(290px, calc((100% - (var(--nx-day-count) - 1) * 18px) / var(--nx-day-count))), 1fr)); align-items: start; }
+    .nx-programme.has-days .programme { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(225px, calc((100% - (var(--nx-day-count) - 1) * 18px) / var(--nx-day-count))), 1fr)); align-items: start; }
     .nx-programme.has-days .programme > :not(.programme-day) { grid-column: 1 / -1; min-width: 0; }
-    .nx-programme.has-days .programme-live .programme-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+    .nx-programme.has-days .programme-live .programme-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); }
 
-    .nx-more { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 32px; }
+    .nx-more { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); column-gap: 32px; }
 
     /* Filtres : une fenêtre centrée, comme les autres. */
     .nx-filters-backdrop { display: grid; place-items: center; }
@@ -690,10 +731,9 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     .nx-filters-head { padding: 10px 8px 10px 18px; background: var(--red-600); color: #ffffff; }
     .nx-filters-body { padding-top: 14px; }
 
-    /* Fiche en volet : sous l'en-tête, sans voile, la vue se resserre à côté. */
-    .nx-sheet-backdrop.is-docked { inset: var(--nx-header, 72px) var(--nx-margin) 0 auto; z-index: 25; width: 408px; display: block; background: none; }
+    /* Fiche en volet, sans voile, à la place de « À décider ». */
+    .nx-sheet-backdrop.is-docked { position: static; z-index: auto; display: block; }
     .is-docked > .nx-sheet { height: 100%; max-height: none; }
-    .nx:has(> .is-docked:not(.hidden)) .nx-grid-name { font-size: 14px; }
     .is-docked :is(.nx-sheet-crew, .nx-sheet-clash) { display: none; } /* en toutes lettres dessous */
     .nx-sheet-more { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
     .nx-sheet-more :is(ul, li) { margin: 0; padding: 0; list-style: none; }
@@ -706,9 +746,28 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     .nx-main .is-open { outline: 3px solid var(--nx-ink); outline-offset: -1px; }
     .nx-main :is(.nx-row, .nx-hero).is-open { outline: 0; box-shadow: -8px 0 var(--nx-bg), -12px 0 var(--nx-ink); }
 }
+@media (min-width: 1180px) {
+    html[data-ui="nouvelle"] .nx { grid-template-columns: 250px minmax(0, 1fr) 380px; }
+    .nx-filters-btn { display: none; }
+    .nx-side { grid-column: 1; display: block; padding: 10px 8px 30px 24px; border-right: 1px solid var(--nx-rule); }
+    .nx-side-head { display: flex; align-items: center; justify-content: space-between; }
+    .nx-side-head h2 { margin: 0; font-size: 24px; }
+    .nx-side-head .nx-text-btn { font-size: 14px; }
+    .nx-side section { margin-bottom: 14px; }
+    .nx-side h3 { margin: 0; font-size: 18px; }
+    .nx-side .nx-lines-2 { column-gap: 14px; }
+    .nx-side .nx-line { min-height: 36px; gap: 8px; font-size: 15px; }
+    #nx-side-body > div .nx-lines-2 { grid-template-columns: minmax(0, 1fr); } /* scènes : le nom entier */
+    .nx-side .nx-tick { width: 18px; height: 18px; }
+    /* Notes et tampons : le titre, puis le choix dessous. */
+    .nx-side .nx-line--picks { flex-wrap: wrap; gap: 0; padding-bottom: 2px; }
+    .nx-side .nx-line--picks .nx-line-label { flex: 1 0 60%; }
+    .nx-side .nx-line--picks .nx-text-btn { order: 1; min-height: 34px; font-size: 14px; }
+    .nx-side .nx-line--picks :is(.nx-star, .nx-stamp) { order: 2; width: 36px; height: 36px; }
+}
 /* Survol : un voile léger sur les boutons, le nom souligné quand le clic ouvre la fiche. */
 @media (min-width: 1000px) and (hover: hover) {
-    html[data-ui="nouvelle"] :is(.nx-icon-btn, .nx-day, .nx-pave, .nx-main-btn, .nx-links > a, .nx-add, .nx-tile-add, .nx-grid-tile, .nx-card, .nx-line:not(:disabled), .nx-more-row, .nx-fold-btn, .nx-sheet-more button, .nx-bubble button, .programme-item:not(.is-cancelled), #app-modals .btn, .modal-close-btn):hover { background-image: linear-gradient(rgb(128 128 128 / 22%) 0 0); }
+    html[data-ui="nouvelle"] :is(.nx-icon-btn, .nx-pave, .nx-main-btn, .nx-links > a, .nx-add, .nx-tile-add, .nx-grid-tile, .nx-card, .nx-line:not(:disabled), .nx-more-row, .nx-fold-btn, .nx-sheet-more button, .nx-decide-band, .nx-keep, .nx-bubble button, .programme-item:not(.is-cancelled), #app-modals .btn, .modal-close-btn):hover { background-image: linear-gradient(rgb(128 128 128 / 22%) 0 0); }
     .nx .nx-pave--off:hover { background-image: none; }
     :is(.nx-switch button, .nx .programme-who-btn):hover { color: var(--nx-ink); }
     :is(.nx-star, .nx-stamp, .nx-logo, .nx-clash):hover { filter: brightness(1.2); }
