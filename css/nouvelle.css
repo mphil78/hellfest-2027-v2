@@ -154,6 +154,11 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-add { flex: none; width: 46px; height: 46px; display: grid; place-items: center; }
 .nx-add.is-on { color: var(--nx-accent); }
 .nx .is-hidden-band { opacity: 0.6; }
+/* En sombre, un groupe masqué garde le fond des autres : seuls ses textes passent au gris, et sa couleur de scène s'éteint un peu. */
+html[data-ui="nouvelle"]:not(.nx-light) .nx .is-hidden-band { opacity: 1; }
+html[data-ui="nouvelle"]:not(.nx-light) .is-hidden-band:not(.is-mine:is(.nx-card, .nx-tile, .nx-grid-tile)) { --nx-ink: #b5afad; --nx-soft: #b5afad; --nx-gold: #b5afad; color: var(--nx-ink); }
+html[data-ui="nouvelle"]:not(.nx-light) .is-hidden-band.is-mine:is(.nx-card, .nx-tile, .nx-grid-tile) { background: color-mix(in srgb, var(--nx-stage) 74%, var(--nx-card)); }
+html[data-ui="nouvelle"]:not(.nx-light) .is-hidden-band :is(.nx-card-stars, .nx-square, .band-flag-img, .band-flag-globe) { opacity: 0.75; }
 .nx .is-cancelled :is(.nx-row-name, .nx-card-name, .nx-tile-name, .nx-grid-name, .nx-hero-name) { text-decoration: line-through; }
 
 /* Cartes par scène */
@@ -434,6 +439,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-line { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--nx-rule); font-size: 17px; text-align: left; }
 .nx-line.is-on { font-weight: 700; }
 .nx-line:disabled { opacity: 0.45; }
+html[data-ui="nouvelle"]:not(.nx-light) .nx-line:disabled { opacity: 0.65; }
 .nx-line-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .nx-line-count { font-weight: 500; color: var(--nx-soft); font-variant-numeric: tabular-nums; }
 .nx-tick { flex: none; width: 22px; height: 22px; color: var(--nx-accent); visibility: hidden; }
