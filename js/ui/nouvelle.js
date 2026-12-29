@@ -21,6 +21,7 @@ import {
     buildDeezerSearchUrl,
     buildWikipediaSearchUrl,
     buildYoutubeSearchUrl,
+    BOLT,
     clashButtonHtml,
     escapeHtml,
     getBandFlagHtml,
@@ -195,17 +196,17 @@ function toggleButton(b, className) {
     return `<button type="button" class="${className} ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${b.inRo ? "Retirer" : "Ajouter"} ${name}">${icon(b.inRo ? "check" : "plus", 20)}</button>`;
 }
 
-// Les cartes étroites (deux scènes côte à côte sur téléphone) montrent « nx-short » à la place de « nx-long ».
+// À 320 px, « nx-short » remplace « nx-long ».
 function programmeButton(b) {
     if (!b.canToggle) return "";
     const label = b.inRo ? "Dans mon programme" : "Ajouter à mon programme";
     return `<button type="button" class="nx-main-btn ${b.inRo ? "is-on" : ""}" data-nx="ro" data-key="${b.key}" aria-pressed="${b.inRo}" aria-label="${label}"><span class="nx-long">${label}</span><span class="nx-short">${b.inRo ? "Ajouté" : "Ajouter"}</span>${b.inRo ? TICK : ""}</button>`;
 }
 
-// Vu, avis, masquer : trois pavés sur les cartes larges. Sur les cartes étroites, « Masquer » est une icône à côté d'« Ajouter ».
+// Pavés de la fiche.
 const hideLabel = (b) => b.hidden ? "Restaurer" : "Masquer";
 const paveHtml = (b, action, iconName, label, on, text = label) => `<button type="button" class="nx-pave ${on ? "is-on" : ""}" data-nx="${action}" data-key="${b.key}"${action === "seen" ? ` aria-pressed="${on}"` : ""} aria-label="${label}" title="${label}">${paveIcon(iconName)}${text ? `<span>${text}</span>` : ""}</button>`;
-const hideHtml = (b, text) => paveHtml(b, "hide", b.hidden ? "eye" : "eyeOff", hideLabel(b), b.hidden, text);
+const hideHtml = (b) => paveHtml(b, "hide", b.hidden ? "eye" : "eyeOff", hideLabel(b), b.hidden);
 const commentLabel = (count) => `Avis${count ? ` (${count})` : ""}`;
 const statusLabel = (b) => b.item.cancelled ? "Annulé" : "Masqué"; // à la place d'« Ajouter »
 
@@ -221,9 +222,8 @@ function sheetActionsHtml(b, commentCount, mine) {
 const starsHtml = (b) => `<div role="group" aria-label="Ma note">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="nx-star ${n <= b.rating ? "is-on" : ""}" data-nx="rate" data-key="${b.key}" data-value="${n}" aria-pressed="${n === b.rating}" aria-label="${n === b.rating ? "Retirer ma note" : `Noter ${n} sur 5`}">${icon("star", 26, true)}</button>`).join("")}</div>`;
 // Le cœur dit quel concert choisir dans un clash : sans clash il n'apparaît pas, sauf s'il est déjà mis (pour pouvoir l'enlever).
 const needsStamp = (b) => Boolean(b.clash.length || b.heart);
-const stampsHtml = (b) => !needsStamp(b) ? "<div></div>" : `<div role="group" aria-label="Mon tampon">${HEART_COLORS.map((color) => `<button type="button" class="nx-stamp nx-heart--${color}" data-nx="heart" data-key="${b.key}" data-value="${color}" aria-pressed="${b.heart === color}" aria-label="${escapeHtml(HEART_STAMPS[color].label)}" title="${escapeHtml(HEART_STAMPS[color].label)}">${icon("heart", 26, b.heart === color)}</button>`).join("")}</div>`;
 
-// Fiche et carte étroite : un seul cœur au bout des étoiles, qui ouvre la bulle de choix (openStamps).
+// Fiche : un seul cœur au bout des étoiles, qui ouvre la bulle de choix (openStamps).
 const oneStampHtml = (b) => {
     if (!needsStamp(b)) return `<span class="nx-stamp nx-stamp-one"></span>`; // sa place reste, les étoiles ne bougent pas
     const label = b.heart ? HEART_STAMPS[b.heart].label : "Tampon : aucun";
@@ -294,23 +294,28 @@ function groupsDayHtml(bands, withHero) {
     return `${hero ? heroHtml(hero) : ""}<div class="nx-rows">${sorted.map(groupRowHtml).join("")}</div>`;
 }
 
-// Une colonne par scène, avec toutes les actions sur chaque groupe. Toutes les cartes ont la même hauteur :
-// ni le nom, ni le style, ni ce qu'un bouton change (clash, bande, vu, avis) n'ajoute de ligne.
+// Une colonne par scène. La carte se lit et s'ouvre, rien de plus : noter, ajouter ou masquer se fait sur la fiche.
+// Toutes ont la même hauteur : ni le nom, ni le style, ni les marques n'ajoutent de ligne.
 function cardHtml(b) {
-    const { item, key } = b;
-    const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
+    const { item, key, crew } = b;
+    const label = [
+        item.band, item.stage, b.time,
+        item.cancelled && "annulé",
+        b.live && "en cours",
+        b.hidden && "masqué",
+        b.inRo ? "dans mon programme" : "pas dans mon programme",
+        b.rating ? `noté ${b.rating} sur 5` : "pas noté",
+        b.heart && HEART_STAMPS[b.heart].label,
+        b.clash.length && `${b.clash.length} groupe${b.clash.length > 1 ? "s" : ""} en même temps`,
+        crew.length && `${crew.length} de la bande`
+    ].filter(Boolean).join(", ");
     return `
-        <article class="nx-card ${rowClasses(b)}">
-            <button type="button" class="nx-card-main" data-nx="open" data-key="${key}">
-                <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${getBandFlagHtml(item.country, true)}</span>
-                <span class="nx-card-name">${escapeHtml(item.band)}</span>
-                <span class="nx-card-style">${tags(b)}<span class="nx-card-genre" title="${escapeHtml(item.style)}">${escapeHtml(item.style)}</span>${b.crew.length ? `<span class="nx-crew nx-soft" title="Dans le programme de : ${escapeHtml(b.crew.join(", "))}">${paveIcon("members")}${b.crew.length}<span class="nx-sr"> de la bande</span></span>` : ""}</span>
-            </button>
-            ${clashHtml(b)}
-            <div class="nx-marks">${starsHtml(b)}${stampsHtml(b)}${oneStampHtml(b)}</div>
-            <div class="nx-card-actions">${programmeButton(b) || `<p class="nx-main-btn nx-main-btn--off">${statusLabel(b)}</p>`}${hideHtml(b, "")}</div>
-            <div class="nx-paves">${paveHtml(b, "seen", "eye", b.seen ? "Vu ✓" : "Vu en live", b.seen)}${paveHtml(b, "comment", "comment", commentLabel(comments))}${hideHtml(b)}</div>
-        </article>`;
+        <button type="button" class="nx-card ${rowClasses(b)}" data-nx="open" data-key="${key}" aria-label="${escapeHtml(label)}">
+            <span class="nx-tile-top"><span class="nx-tile-time">${b.time}</span>${b.clash.length ? `<span class="nx-card-clash">${BOLT}<span>${b.clash.length}</span></span>` : ""}${getBandFlagHtml(item.country, true)}</span>
+            <span class="nx-card-name">${escapeHtml(item.band)}</span>
+            <span class="nx-card-style">${tags(b)}<span class="nx-card-genre">${escapeHtml(item.style)}</span></span>
+            <span class="nx-card-marks"><span class="nx-card-stars">${[1, 2, 3, 4, 5].map((n) => `<span class="${n <= b.rating ? "is-on" : ""}">${icon("star", 14, true)}</span>`).join("")}</span>${b.heart ? `<span class="nx-heart nx-heart--${b.heart}">${icon("heart", 14, true)}${HEART_COLORS.indexOf(b.heart) + 1}</span>` : ""}${crew.length ? `<span class="nx-crew">${paveIcon("members")}${crew.length}</span>` : ""}</span>
+        </button>`;
 }
 
 // Le nom a une place fixe sur la carte et sur la fiche : un peu trop long, il rapetisse ; beaucoup trop, il passe sur deux lignes.
@@ -614,7 +619,7 @@ function renderDays() {
     });
 }
 
-/* Bulle ouverte par un bouton (tampons d'une carte étroite, clashs, bande d'une fiche) : au-dessus de lui, ou dessous s'il y a plus de place. */
+/* Bulle ouverte par un bouton (clashs ; tampons et bande d'une fiche) : au-dessus de lui, ou dessous s'il y a plus de place. */
 
 let bubbleOpener = null; // retrouvé par ses données : le bouton est recréé à chaque rendu
 
@@ -982,8 +987,8 @@ function initJumpFollow() {
 }
 
 // Le cœur retiré disparaît s'il n'y a pas de clash : le focus passe à l'étoile d'à côté.
-function focusStar(key, inSheet) {
-    [...byId(inSheet ? "nx-sheet" : "nx-main").querySelectorAll('[data-nx="rate"][data-value="5"]')].find((el) => el.dataset.key === key)?.focus({ preventScroll: true });
+function focusStar() {
+    byId("nx-sheet").querySelector('[data-nx="rate"][data-value="5"]')?.focus({ preventScroll: true });
 }
 
 // Après un rendu, remet le focus et le défilement horizontal où ils étaient.
@@ -1011,8 +1016,7 @@ function keepPlace(render) {
     if (!active || active.isConnected) return;
     const same = [...(inSheet ? byId("nx-sheet") : byId("app-next")).querySelectorAll(`[data-nx="${nx}"]`)]
         .find((el) => el.dataset.key === key && el.dataset.value === value);
-    if (same) same.focus({ preventScroll: true });
-    else if (nx === "heart") focusStar(key, inSheet);
+    same?.focus({ preventScroll: true });
 }
 
 // Ajouter ou enlever un jour ne déplace pas celui qu'on est en train de lire.
@@ -1098,13 +1102,11 @@ const ACTIONS = {
     open: ({ key }) => openSheet(key),
     ro: ({ key }) => handleToggleRunningOrder(key),
     rate: ({ key, value }) => handleRateBand(key, Number(value)),
-    heart: ({ key, value }) => handleToggleHeart(key, value),
     stamps: (_, btn) => openStamps(btn),
     "stamp-pick": ({ key, value }) => {
-        const { inSheet } = bubbleOpener;
         handleToggleHeart(key, value); // la couleur déjà choisie s'enlève
         closeBubble(true);
-        if (!findOpener()) focusStar(key, inSheet);
+        if (!findOpener()) focusStar();
     },
     clashes: (_, btn) => openClashes(btn),
     crew: (_, btn) => openCrew(btn),
@@ -1240,9 +1242,26 @@ function initDayPress() {
     });
 }
 
+// Un doigt resté longtemps ou qui a glissé sur une carte ne l'ouvre pas.
+function initCardPress() {
+    let press = null;
+    const main = byId("nx-main");
+    main?.addEventListener("pointerdown", (e) => {
+        press = e.pointerType === "mouse" ? null : { at: e.timeStamp, x: e.clientX, y: e.clientY };
+    }, { passive: true });
+    main?.addEventListener("click", (e) => {
+        const start = press;
+        press = null;
+        if (!start || e.detail === 0 || !e.target.closest(".nx-card")) return;
+        const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y) > LONG_PRESS_MOVE;
+        if (moved || e.timeStamp - start.at > LONG_PRESS_MS) e.stopPropagation();
+    });
+}
+
 export function initNouvelle() {
     initWindows();
     initDayPress();
+    initCardPress();
     initReadingDay();
     initCardNames();
     initBubble();

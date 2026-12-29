@@ -1,4 +1,4 @@
-const CACHE_NAME = "festivall-pwa-v114"; // lu aussi par la page (index.html) : garder cette forme
+const CACHE_NAME = "festivall-pwa-v115"; // lu aussi par la page (index.html) : garder cette forme
 
 const PRECACHE_PATHS = [
     "./",

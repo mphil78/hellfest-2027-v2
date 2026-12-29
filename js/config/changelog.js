@@ -2,6 +2,15 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 32,
+        date: "29 décembre 2026",
+        title: "Scènes : des cartes deux fois plus courtes",
+        items: [
+            "Nouvelle interface : dans la vue Scènes, toucher une carte ouvre la fiche du groupe, rien d'autre. Ajouter, masquer, noter ou mettre un cœur se fait sur la fiche.",
+            "Un groupe de ton programme prend la couleur de sa scène, comme dans Timeline et RO."
+        ]
+    },
+    {
         id: 31,
         date: "29 décembre 2026",
         title: "La nouvelle interface sur grand écran",
