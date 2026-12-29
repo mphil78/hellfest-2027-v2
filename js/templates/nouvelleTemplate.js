@@ -18,6 +18,7 @@ export function getNouvelleHtml() {
                     <button type="button" class="nx-icon-btn" id="nx-search-btn" data-nx="search" aria-label="Rechercher" aria-expanded="false">${svg("M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4")}</button>
                     <button type="button" class="nx-icon-btn" data-nx="filters" aria-label="Filtres">${svg("M4 7h16M7 12h10M10 17h4")}<span id="nx-filter-count" class="nx-badge hidden"></span></button>
                     <button type="button" class="nx-icon-btn" id="nx-light-btn" data-nx="light"></button>
+                    <button type="button" class="nx-icon-btn nx-more-btn" data-nx="tab" data-value="plus" aria-label="Plus" title="Plus">${svg(TABS[1][2])}</button>
                     <button type="button" class="nx-icon-btn" data-nx="profile" aria-label="Mon profil"><span id="nx-avatar" class="nx-avatar"></span><span class="sync-dot nx-sync-dot"></span></button>
                 </div>
             </div>

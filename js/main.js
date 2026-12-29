@@ -117,10 +117,10 @@ async function bootstrapApp() {
             closeAccountModal();
         } else if (isCommentModalOpen()) {
             closeCommentModal();
-        } else if (isSheetOpen()) {
-            closeSheet();
         } else if (isFiltersOpen()) {
             closeFilters();
+        } else if (isSheetOpen()) {
+            closeSheet();
         } else if (isPrintModalOpen()) {
             closePrintModal();
         } else if (isTileZoomModalOpen()) {

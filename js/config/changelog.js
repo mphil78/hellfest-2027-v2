@@ -2,6 +2,16 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 31,
+        date: "29 décembre 2026",
+        title: "La nouvelle interface sur grand écran",
+        items: [
+            "Sur ordinateur, toutes les vues ont la même largeur ; jours, recherche et réglages tiennent sur une ligne en haut.",
+            "La fiche d'un groupe s'ouvre à droite, à côté de la vue, avec les concerts en même temps, la bande et ses avis.",
+            "Scènes : les mêmes cartes que sur téléphone. RO : un jour par colonne."
+        ]
+    },
+    {
         id: 30,
         date: "29 décembre 2026",
         title: "Cartes et fiche plus simples",

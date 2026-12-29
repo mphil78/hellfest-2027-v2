@@ -41,6 +41,8 @@ import { renderProgramme } from "./programme.js";
 
 const GRID_PX_PER_MIN = 1.8;
 const byId = (id) => document.getElementById(id);
+// Grand écran : recherche toujours visible, « Plus » dans l'en-tête, fiche en volet (règles du même nom dans css/nouvelle.css).
+const wideScreen = window.matchMedia("(min-width: 1000px)");
 
 // Présentations de l'onglet Groupes ; la première est celle par défaut.
 const LAYOUTS = [["liste", "Liste"], ["cartes", "Scènes"], ["timeline", "Timeline"], ["programme", "RO", "RO, Running Order"]];
@@ -460,19 +462,36 @@ function moreHtml() {
 
 /* ---------- Fiche d'un groupe ---------- */
 
+const clashRowHtml = (c) => `<button type="button" class="${c.palette}" data-nx="open" data-key="${c.key}"><span class="nx-square"></span><span><strong>${escapeHtml(c.item.band)}</strong><span>${c.time}, ${escapeHtml(c.item.stage)}</span></span></button>`;
+
+// Volet du grand écran : ce que les bulles et la fenêtre des avis montrent ailleurs, en toutes lettres.
+function sheetMoreHtml(b, ctx) {
+    const { me, users } = ctx;
+    const stars = (n) => n ? `<span class="nx-crew-stars" role="img" aria-label="${n} sur 5">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>` : "";
+    // Aussi pour un groupe que je n'ai pas ajouté : ce que je manquerais en y allant.
+    const same = getDayConflictBands(getLineup().filter((o) => o.day === b.item.day && (o === b.item || me?.runningOrder?.[getBandKey(o)]))).get(b.key) || [];
+    const clashes = same.map((o) => describe(o, ctx)).sort((x, y) => x.span.s - y.span.s).map(clashRowHtml);
+    const crew = users.filter((u) => u.runningOrder?.[b.key]).map((u) => `<li><span>${escapeHtml(u.nickname)}</span>${stars(u.ratings?.[b.key])}</li>`);
+    const notes = users.filter((u) => (u.comments?.[b.key] || "").trim()).map((u) => `<li><span>${escapeHtml(u.nickname)}</span>${stars(u.ratings?.[b.key])}<p>${escapeHtml(u.comments[b.key].trim())}</p></li>`);
+    const section = (title, rows, html) => rows.length ? `<section class="nx-sheet-more"><h3 class="nx-section-title">${title}</h3>${html(rows.join(""))}</section>` : "";
+    return section("En même temps dans ton programme", clashes, (html) => `<div>${html}</div>`)
+        + section("Dans le programme de", crew, (html) => `<ul>${html}</ul>`)
+        + section("Avis de la bande", notes, (html) => `<ul>${html}</ul>`);
+}
+
 // Qui a ce groupe dans son programme : le pictogramme et le nombre des cartes, les prénoms dans une bulle (openCrew).
 const crewButtonHtml = (b) => b.crew.length
     ? `<button type="button" class="nx-sheet-crew" data-nx="crew" data-key="${b.key}" aria-haspopup="dialog" aria-expanded="false" aria-label="Dans le programme de ${escapeHtml(new Intl.ListFormat("fr").format(b.crew))}">${paveIcon("members")}<span>${b.crew.length}</span></button>`
     : "";
 
 // La fiche a la même taille pour tous les groupes : chaque élément garde sa place, sur une ligne qui défile s'il est long.
-function sheetHtml(b) {
+function sheetHtml(b, docked, ctx) {
     const { item, key } = b;
     const comments = Object.values(state.allUsersData).filter((u) => (u.comments?.[key] || "").trim()).length;
     const mine = Boolean((myRecord()?.comments?.[key] || "").trim());
     const digits = String(Math.max(b.crew.length, b.clash.length)).length; // bande et clash alignés l'un sous l'autre
     return `
-        <section class="nx-sheet ${b.palette}" role="dialog" aria-modal="true" aria-labelledby="nx-sheet-title">
+        <section class="nx-sheet ${b.palette}" role="dialog"${docked ? "" : ` aria-modal="true"`} aria-labelledby="nx-sheet-title">
             <header class="nx-sheet-head">
                 <h2 id="nx-sheet-title">${escapeHtml(item.band)}</h2>
                 <button type="button" class="nx-icon-btn" data-nx="close-sheet" aria-label="Fermer">${icon("close", 24)}</button>
@@ -486,6 +505,7 @@ function sheetHtml(b) {
                 <div class="nx-marks">${starsHtml(b)}${oneStampHtml(b)}${clashHtml(b, "nx-sheet-clash")}</div>
                 ${sheetActionsHtml(b, comments, mine)}
                 <div class="nx-links">${listenLinksHtml(item)}</div>
+                ${docked ? sheetMoreHtml(b, ctx) : ""}
             </div>
         </section>`;
 }
@@ -499,7 +519,7 @@ function renderSheet(ctx) {
         return;
     }
     const scrollTop = el.querySelector(".nx-sheet")?.scrollTop || 0;
-    el.innerHTML = sheetHtml(describe(item, ctx));
+    el.innerHTML = sheetHtml(describe(item, ctx), isDocked(), ctx);
     el.querySelector(".nx-sheet").scrollTop = scrollTop;
 }
 
@@ -507,17 +527,58 @@ export const isSheetOpen = () => Boolean(view.sheetKey);
 
 let sheetOpener = null;
 
+const isDocked = () => byId("nx-sheet").classList.contains("is-docked");
+const openersOf = (key) => [...byId("nx-main").querySelectorAll(`[data-nx="open"][data-key="${key}"], [data-programme-band="${key}"]`)];
+
+// Volet : la page reste utilisable à côté. Au-dessus de l'aperçu à imprimer, la fiche reste une fenêtre.
+function placeSheet() {
+    const docked = wideScreen.matches && !isPrintModalOpen();
+    byId("nx-sheet").classList.toggle("is-docked", docked);
+    document.body.classList.toggle("body-lock", !docked || isPrintModalOpen());
+}
+
+// Repère dans la page le groupe dont le volet est ouvert.
+function markOpenBand() {
+    byId("nx-main").querySelectorAll(".is-open").forEach((el) => el.classList.remove("is-open"));
+    if (!view.sheetKey || !isDocked()) return;
+    openersOf(view.sheetKey).forEach((el) => (el.closest("article, .programme-item") || el).classList.add("is-open"));
+}
+
+// Le volet change la largeur de la vue : le groupe cliqué reste sous le regard.
+function keepBandInView(key, change) {
+    const before = openersOf(key)[0]?.getBoundingClientRect().top;
+    change();
+    fitCardNames();
+    if (!wideScreen.matches) return;
+    const el = openersOf(key)[0];
+    if (el) {
+        window.scrollBy(0, el.getBoundingClientRect().top - before);
+        const track = el.closest(TRACKS);
+        if (track) {
+            const box = (el.closest("article") || el).getBoundingClientRect();
+            const { left, right } = track.getBoundingClientRect();
+            if (box.right > right) track.scrollLeft += box.right - right;
+            else if (box.left < left) track.scrollLeft += box.left - left;
+        }
+    }
+    byId("nx-main").querySelectorAll(TRACKS).forEach((track) => { headsOf(track).scrollLeft = track.scrollLeft; });
+}
+
 export function openSheet(key) {
     // D'une fiche à l'autre, Fermer ramène au groupe ouvert en premier dans la page.
     // Depuis la liste des clashs, il ramène au groupe dont on a touché l'éclair.
-    if (!view.sheetKey) sheetOpener = byId("nx-bubble") ? bubbleOpener.key : key;
-    else if (view.sheetKey !== key) byId("nx-sheet").innerHTML = ""; // repart du haut
+    // Avec le volet, la page reste cliquable : il ramène au dernier groupe ouvert depuis elle.
+    const fromSheet = view.sheetKey && (byId("nx-bubble") ? bubbleOpener.inSheet : !isDocked() || byId("nx-sheet").contains(document.activeElement));
+    if (!fromSheet) sheetOpener = byId("nx-bubble") ? bubbleOpener.key : key;
+    if (view.sheetKey && view.sheetKey !== key) byId("nx-sheet").innerHTML = ""; // repart du haut
     closeBubble();
     view.sheetKey = key;
-    byId("nx-sheet").classList.remove("hidden");
-    renderSheet(buildContext());
-    fitCardNames();
-    document.body.classList.add("body-lock");
+    keepBandInView(sheetOpener, () => {
+        placeSheet();
+        byId("nx-sheet").classList.remove("hidden");
+        renderSheet(buildContext());
+    });
+    markOpenBand();
     byId("nx-sheet").querySelector('[data-nx="close-sheet"]').focus({ preventScroll: true });
 }
 
@@ -525,10 +586,13 @@ export function closeSheet() {
     if (!view.sheetKey) return;
     closeBubble();
     view.sheetKey = null;
-    byId("nx-sheet").classList.add("hidden");
-    byId("nx-sheet").innerHTML = "";
+    keepBandInView(sheetOpener, () => {
+        byId("nx-sheet").classList.add("hidden");
+        byId("nx-sheet").innerHTML = "";
+    });
+    markOpenBand();
     document.body.classList.toggle("body-lock", isPrintModalOpen()); // la fiche s'ouvre aussi depuis l'aperçu PDF
-    byId("nx-main").querySelector(`[data-nx="open"][data-key="${sheetOpener}"], [data-programme-band="${sheetOpener}"]`)?.focus({ preventScroll: true });
+    openersOf(sheetOpener)[0]?.focus({ preventScroll: true });
 }
 
 /* ---------- Affichage ---------- */
@@ -610,7 +674,7 @@ function openClashes(btn) {
     openBubble(btn, {
         className: "nx-bubble--clashes",
         label: "En même temps",
-        html: `<strong>En même temps</strong><div>${list.map((c) => `<button type="button" class="${c.palette}" data-nx="open" data-key="${c.key}"><span class="nx-square"></span><span><strong>${escapeHtml(c.item.band)}</strong><span>${c.time}, ${escapeHtml(c.item.stage)}</span></span></button>`).join("")}</div>`
+        html: `<strong>En même temps</strong><div>${list.map(clashRowHtml).join("")}</div>`
     });
 }
 
@@ -699,11 +763,11 @@ function renderHeader() {
     const input = byId("nx-search-input");
     if (input.value !== state.searchQuery) input.value = state.searchQuery;
     const searching = view.searching || Boolean(state.searchQuery);
-    byId("nx-search-row").classList.toggle("hidden", !searching);
+    byId("nx-search-row").classList.toggle("hidden", !searching && !wideScreen.matches);
     byId("nx-search-btn").setAttribute("aria-expanded", String(searching));
 
     renderDays();
-    document.querySelectorAll(".nx-tab").forEach((btn) => {
+    document.querySelectorAll(".nx-tab, .nx-more-btn").forEach((btn) => {
         const on = btn.dataset.value === view.tab;
         btn.classList.toggle("is-on", on);
         if (on) btn.setAttribute("aria-current", "page");
@@ -721,8 +785,7 @@ function emptyHtml() {
         </div>`;
 }
 
-function switchHtml() {
-    const current = view.layout;
+function switchHtml(current = view.layout) {
     return `<div class="nx-switch" role="group" aria-label="Affichage">${LAYOUTS.map(([id, label, title]) => `<button type="button" data-nx="layout" data-value="${id}"${title ? ` aria-label="${title}" title="${title}"` : ""} aria-pressed="${id === current}" class="${id === current ? "is-on" : ""}">${label}</button>`).join("")}</div>${current === "timeline" ? `<button type="button" class="nx-line" role="switch" aria-checked="${view.compact}" data-nx="compact"><span class="nx-line-label">Compact <span class="nx-soft">(toutes les scènes à l'écran)</span></span><span class="nx-toggle"></span></button>` : ""}`;
 }
 
@@ -986,7 +1049,12 @@ export function renderNouvelle() {
         if (view.tab === "groupes" && view.layout === "programme") {
             const count = keepWhoRow(() => {
                 main.innerHTML = `${switchHtml()}<div class="nx-programme"></div>`;
-                return renderProgramme(main.querySelector(".nx-programme"), { onOpenBand: openSheet });
+                const box = main.querySelector(".nx-programme");
+                const shown = renderProgramme(box, { onOpenBand: openSheet });
+                const days = box.querySelectorAll(".programme-day").length;
+                box.classList.toggle("has-days", days > 1);
+                box.style.setProperty("--nx-day-count", days);
+                return shown;
             });
             updateFilterCounters(count, "Voir mon programme");
             renderFilters("Voir mon programme");
@@ -994,11 +1062,12 @@ export function renderNouvelle() {
             const filtered = filterLineupBands();
             updateFilterCounters(filtered.length);
             renderFilters(filtered.length ? `Voir ${filtered.length > 1 ? `les ${filtered.length} groupes` : "le groupe"}` : "Aucun groupe");
-            main.innerHTML = view.tab === "plus" ? moreHtml() : listHtml(filtered, ctx);
+            main.innerHTML = view.tab === "plus" ? `${wideScreen.matches ? switchHtml("") : ""}${moreHtml()}` : listHtml(filtered, ctx);
         }
         renderSheet(ctx);
     });
     fitCardNames();
+    markOpenBand();
     scrollToNowOnce();
     markReadingDay();
 }
@@ -1041,7 +1110,7 @@ const ACTIONS = {
     crew: (_, btn) => openCrew(btn),
     seen: ({ key }) => handleToggleSeen(key),
     hide: ({ key }) => {
-        closeSheet();
+        if (view.sheetKey === key) closeSheet();
         handleToggleTrash(key);
     },
     comment: ({ key }) => {
@@ -1080,6 +1149,7 @@ const ACTIONS = {
         notifyUiUpdate();
     },
     layout: ({ value }) => {
+        view.tab = "groupes"; // sur grand écran, la ligne des vues reste affichée dans « Plus »
         view.layout = value;
         if (value !== "programme") view.lastList = value;
         view.scrolledToNow = false;
@@ -1096,6 +1166,7 @@ const ACTIONS = {
         renderNouvelle();
     },
     tab: ({ value }) => {
+        if (value === "plus") closeSheet();
         view.tab = value;
         window.scrollTo(0, 0);
         renderNouvelle();
@@ -1191,8 +1262,18 @@ export function initNouvelle() {
     });
     byId("nx-search-input")?.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
-        view.searching = true;
+        view.searching = !wideScreen.matches;
+        // Champ toujours visible : une recherche lancée depuis « Plus » ou RO montre les groupes.
+        if (wideScreen.matches && state.searchQuery) {
+            view.tab = "groupes";
+            if (view.layout === "programme") view.layout = view.lastList;
+        }
         renderNouvelle();
+    });
+    wideScreen.addEventListener("change", () => {
+        closeBubble();
+        if (view.sheetKey) placeSheet();
+        if (isNouvelle()) renderNouvelle();
     });
     // Le direct (« En cours », ligne de l'heure, Mon programme) et le décompte avancent seuls.
     setInterval(() => {
