@@ -19,7 +19,7 @@ import {
 } from "./filters.js";
 
 const byId = (id) => document.getElementById(id);
-const opened = { scenes: false, styles: false };
+const opened = { jours: true, groupes: true, scenes: false, styles: false }; // à chaque chargement
 let opener = null;
 // Largeur à partir de laquelle la colonne remplace la fenêtre (règle du même nom dans css/nouvelle.css).
 const sideColumn = window.matchMedia("(min-width: 1180px)");
@@ -40,19 +40,20 @@ const resetHtml = (section, label, active) => active
     ? `<button type="button" class="nx-section-reset" data-nx="f-reset" data-value="${section}" aria-label="Réinitialiser : ${label}" title="Réinitialiser : ${label}">${RESET}</button>`
     : "";
 
-function summary(labels, none) {
-    if (!labels.length) return none;
-    return labels.length <= 2 ? labels.join(", ") : `${labels.length} choisis`;
+// Ce que filtre une partie, dit à côté de son titre : le nom s'il n'y en a qu'un, sinon le nombre.
+function summary(id, labels, none) {
+    if (labels.length < 2) return labels[0] || none;
+    return `${labels.length} ${{ jours: "jours", scenes: "choisies" }[id] || "choisis"}`;
 }
 
 function foldHtml(id, title, chosen, none, body) {
     const open = opened[id];
     return `
-        <section class="nx-fold">
+        <section class="nx-fold ${open ? "is-expanded" : ""} ${chosen.length ? "has-choice" : ""}">
             <div class="nx-fold-head">
                 <button type="button" class="nx-fold-btn" data-nx="f-fold" data-value="${id}" aria-expanded="${open}">
                     <span class="nx-section-title">${title}</span>
-                    <span class="nx-fold-summary">${escapeHtml(summary(chosen, none))}</span>
+                    <span class="nx-fold-summary">${escapeHtml(summary(id, chosen, none))}</span>
                     ${CHEVRON}
                 </button>
                 ${resetHtml(id, title, chosen.length > 0)}
@@ -61,21 +62,22 @@ function foldHtml(id, title, chosen, none, body) {
         </section>`;
 }
 
-function bodyHtml(inColumn = false) {
+function bodyHtml() {
     const me = state.currentUser ? state.allUsersData[getUserDocId(state.currentUser)] : null;
     const count = (field) => getLineup().filter((b) => me?.[field]?.[getBandKey(b)]).length;
     const hiddenTotal = count("hiddenBands");
-    const groupsActive = state.roFilters.size + state.ratingFilters.size + state.heartFilters.size > 0 || state.showHiddenOnly || state.showTrashInline;
 
-    const days = getDays().map((day) => {
+    const shortDay = (day) => {
         const [name, number] = day.split(" ");
-        return lineHtml({ action: "f-day", value: day, label: `${name.slice(0, 3)} ${number || ""}`.trim(), ariaLabel: day, on: state.selectedDays.has(day) });
-    }).join("");
+        return `${name.slice(0, 3)} ${number || ""}`.trim();
+    };
+    const days = getDays().map((day) => lineHtml({ action: "f-day", value: day, label: shortDay(day), ariaLabel: day, on: state.selectedDays.has(day) })).join("");
 
+    const roLabel = (label) => label.replace(/^[^\p{L}]+/u, ""); // sans l'emoji de l'interface actuelle
     const groups = RO_FILTERS_LIST.map(({ id, label }) => lineHtml({
         action: "f-ro",
         value: id,
-        label: label.replace(/^[^\p{L}]+/u, ""), // sans l'emoji de l'interface actuelle
+        label: roLabel(label),
         count: id === "my-ro" ? count("runningOrder") : "",
         on: state.roFilters.has(id)
     })).join("") + lineHtml({ action: "f-hidden", label: "Masqués", count: hiddenTotal, on: state.showHiddenOnly });
@@ -103,27 +105,23 @@ function bodyHtml(inColumn = false) {
     const families = listStyleFamilies(getLineup()).sort((a, b) => (a.id === "other") - (b.id === "other") || b.count - a.count);
     const styles = families.map((f) => lineHtml({ action: "f-style", value: f.id, label: f.label, count: f.count, on: state.selectedStyles.has(f.id) })).join("");
 
-    // Dans la colonne, scènes et styles sont toujours dépliés.
-    const group = (id, title, chosen, none, body) => inColumn
-        ? `<section><div class="nx-section-head"><h3 class="nx-section-title">${title}</h3>${resetHtml(id, title, chosen.length > 0)}</div>${body}</section>`
-        : foldHtml(id, title, chosen, none, body);
+    const chosenGroups = [
+        ...RO_FILTERS_LIST.filter(({ id }) => state.roFilters.has(id)).map(({ label }) => roLabel(label)),
+        ...(state.showHiddenOnly ? ["Masqués"] : []),
+        ...[1, 2, 3, 4, 5].filter((n) => state.ratingFilters.has(n)).map((n) => `${n} étoile${n > 1 ? "s" : ""}`),
+        ...HEART_COLORS.filter((color) => state.heartFilters.has(color)).map((color) => HEART_STAMPS[color].label),
+        ...(state.showTrashInline ? ["Avec les masqués"] : [])
+    ];
 
     return `
-        <section>
-            <div class="nx-section-head"><h3 class="nx-section-title">Jours</h3>${resetHtml("jours", "Jours", state.selectedDays.size > 0)}</div>
-            <div class="nx-lines-2">${days}</div>
-        </section>
-        <section>
-            <div class="nx-section-head"><h3 class="nx-section-title">Mes groupes</h3>${resetHtml("groupes", "Mes groupes", groupsActive)}</div>
+        ${foldHtml("jours", "Jours", getDays().filter((day) => state.selectedDays.has(day)).map(shortDay), "Tous", `<div class="nx-lines-2">${days}</div>`)}
+        ${foldHtml("groupes", "Mes groupes", chosenGroups, "Tous", `
             ${groups}
             ${picks("Notes", stars, "f-stars", state.ratingFilters.size ? "Aucune" : "Toutes")}
             ${picks("Tampons", hearts, "f-hearts", state.heartFilters.size ? "Aucun" : "Tous")}
-            <button type="button" class="nx-line" role="switch" aria-checked="${state.showTrashInline}" data-nx="f-trash" ${!hiddenTotal || state.showHiddenOnly ? "disabled" : ""}><span class="nx-line-label">Inclure les masqués</span><span class="nx-toggle"></span></button>
-        </section>
-        <div>
-            ${group("scenes", "Scènes", getStageOrder().filter((s) => state.selectedStages.has(s)), "Toutes", `<div class="nx-lines-2">${stages}</div>`)}
-            ${group("styles", "Styles", families.filter((f) => state.selectedStyles.has(f.id)).map((f) => f.label), "Tous", styles)}
-        </div>`;
+            <button type="button" class="nx-line" role="switch" aria-checked="${state.showTrashInline}" data-nx="f-trash" ${!hiddenTotal || state.showHiddenOnly ? "disabled" : ""}><span class="nx-line-label">Inclure les masqués</span><span class="nx-toggle"></span></button>`)}
+        ${foldHtml("scenes", "Scènes", getStageOrder().filter((s) => state.selectedStages.has(s)), "Toutes", `<div class="nx-lines-2 nx-lines-stages">${stages}</div>`)}
+        ${foldHtml("styles", "Styles", families.filter((f) => state.selectedStyles.has(f.id)).map((f) => f.label), "Tous", styles)}`;
 }
 
 export const isFiltersOpen = () => Boolean(opener);
@@ -132,7 +130,7 @@ export function renderFilters(applyLabel) {
     if (applyLabel) byId("nx-filters-apply").textContent = applyLabel;
     const nothing = countActiveFilters() === 0 && !state.searchQuery.trim();
     if (sideColumn.matches) {
-        byId("nx-side-body").innerHTML = bodyHtml(true);
+        byId("nx-side-body").innerHTML = bodyHtml();
         byId("nx-side-reset").disabled = nothing;
     }
     if (!isFiltersOpen()) return;
@@ -182,10 +180,11 @@ export const FILTER_ACTIONS = {
     filters: openFilters,
     "close-filters": closeFilters,
     reset: resetAllFilters,
-    "f-fold": ({ value }) => {
+    "f-fold": ({ value }, btn) => {
+        const body = btn.closest("#nx-side-body, #nx-filters-body");
         opened[value] = !opened[value];
         renderFilters();
-        byId("nx-filters-body").querySelector(`.nx-fold-btn[data-value="${value}"]`).focus({ preventScroll: true });
+        body.querySelector(`.nx-fold-btn[data-value="${value}"]`).focus({ preventScroll: true });
     },
     "f-reset": update((section) => SECTION_RESETS[section]()),
     "f-day": update((day) => toggleInSet(state.selectedDays, day)),

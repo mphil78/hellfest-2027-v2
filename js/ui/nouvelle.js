@@ -1364,7 +1364,7 @@ export function initNouvelle() {
         const target = e.target.closest("[data-nx]");
         if (!target) return;
         const run = () => ACTIONS[target.dataset.nx]?.(target.dataset, target);
-        if (target.closest("#nx-side")) filterFromColumn(target.dataset, run);
+        if (target.closest("#nx-side") && target.dataset.nx !== "f-fold") filterFromColumn(target.dataset, run);
         else run();
     });
     byId("nx-search-input")?.addEventListener("input", (e) => {

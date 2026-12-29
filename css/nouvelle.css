@@ -419,18 +419,16 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 .nx-filters-head { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 8px 6px 18px; }
 .nx-filters-head h2 { flex: 1; font-family: 'Anton', 'Inter', sans-serif; font-size: 30px; line-height: 1.2; text-transform: uppercase; }
 .nx-filters-body { flex: 1; min-height: 0; padding: 0 18px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--nx-rule) transparent; }
-.nx-filters-body > section + section { margin-top: 18px; }
-.nx-filters-body > section + div { margin-top: 10px; }
 .nx-filters-foot { flex: none; padding: 10px 18px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--nx-rule); }
-.nx-section-head { display: flex; align-items: center; min-height: 30px; }
 .nx-section-reset { flex: none; width: 44px; height: 44px; margin: -7px 0; display: grid; place-items: center; color: var(--nx-soft); }
 .nx-fold { border-bottom: 1px solid var(--nx-rule); }
 .nx-fold-head { display: flex; align-items: center; }
-.nx-fold-btn { flex: 1; min-width: 0; min-height: 58px; display: flex; align-items: center; gap: 10px; text-align: left; }
+.nx-fold-btn { flex: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; gap: 10px; text-align: left; }
 .nx-fold-summary { flex: 1; min-width: 0; font-size: 16px; color: var(--nx-soft); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nx-chevron { flex: none; width: 20px; height: 20px; }
 [aria-expanded="true"] > .nx-chevron { transform: rotate(180deg); }
-.nx-fold-body { padding-bottom: 12px; }
+.nx-fold.is-expanded { border-bottom: 0; } /* la dernière ligne a déjà son filet */
+.nx-fold-body { padding-bottom: 6px; }
 
 /* ---------- Écrans communs aux deux interfaces : fenêtres, impression, accès, attente ---------- */
 
@@ -640,7 +638,7 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
 }
 @media (max-width: 359px) {
     .nx-logo img { max-width: 84px; }
-    .nx-fold-body .nx-lines-2 { grid-template-columns: 1fr; }
+    .nx-lines-stages { grid-template-columns: 1fr; }
 }
 
 /* ---------- Grand écran : colonnes fixes sous l'en-tête, qui défilent chacune de son côté.
@@ -753,12 +751,17 @@ html[data-ui="nouvelle"] .splash-status-text { font-size: 14px; color: var(--nx-
     .nx-side-head { display: flex; align-items: center; justify-content: space-between; }
     .nx-side-head h2 { margin: 0; font-size: 24px; }
     .nx-side-head .nx-text-btn { font-size: 14px; }
-    .nx-side section { margin-bottom: 14px; }
-    .nx-side h3 { margin: 0; font-size: 18px; }
     .nx-side .nx-lines-2 { column-gap: 14px; }
     .nx-side .nx-line { min-height: 36px; gap: 8px; font-size: 15px; }
-    #nx-side-body > div .nx-lines-2 { grid-template-columns: minmax(0, 1fr); } /* scènes : le nom entier */
+    .nx-side .nx-lines-stages { grid-template-columns: minmax(0, 1fr); } /* scènes : le nom entier */
     .nx-side .nx-tick { width: 18px; height: 18px; }
+    .nx-side .nx-fold-btn { min-height: 44px; }
+    .nx-side .nx-fold-btn .nx-section-title { font-size: 18px; }
+    .nx-side .nx-fold-summary { font-size: 14px; }
+    /* Ouverte, la partie montre ses coches ; repliée, son choix passe sous le titre, en entier. */
+    .nx-side .is-expanded .nx-fold-summary { visibility: hidden; }
+    .nx-side .has-choice:not(.is-expanded) .nx-fold-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 0 6px; }
+    .nx-side .has-choice:not(.is-expanded) .nx-fold-summary { grid-area: 2 / 1 / auto / -1; font-weight: 700; color: var(--nx-ink); text-align: left; white-space: normal; }
     /* Notes et tampons : le titre, puis le choix dessous. */
     .nx-side .nx-line--picks { flex-wrap: wrap; gap: 0; padding-bottom: 2px; }
     .nx-side .nx-line--picks .nx-line-label { flex: 1 0 60%; }

@@ -2,6 +2,12 @@
 // À chaque évolution visible : ajouter une entrée EN TÊTE avec un id supérieur au précédent.
 export const CHANGELOG = [
     {
+        id: 34,
+        date: "29 décembre 2026",
+        title: "Des filtres qui se replient",
+        items: ["Nouvelle interface : chaque partie des filtres s'ouvre et se replie avec son titre. Scènes et Styles sont repliés au départ. Le titre indique toujours ce qui est choisi."]
+    },
+    {
         id: 33,
         date: "29 décembre 2026",
         title: "Grand écran : trois colonnes qui ne bougent plus",
