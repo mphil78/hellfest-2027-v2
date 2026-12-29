@@ -7,7 +7,8 @@ html[data-ui="nouvelle"] .nx { display: block; }
 html[data-ui="nouvelle"] :is(#app-header, #app-footer, #app-workspace) { display: none; }
 
 html[data-ui="nouvelle"] {
-    color-scheme: dark;
+    /* « only » : sinon Chrome sur Android peut assombrir la page de lui-même, en clair comme en sombre. */
+    color-scheme: only dark;
     --nx-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E") center / 22px no-repeat;
     --nx-bg: var(--zinc-950);
     --nx-ink: #f6f3ef;
@@ -22,7 +23,7 @@ html[data-ui="nouvelle"] {
     --nx-accent: var(--red-400);
 }
 html[data-ui="nouvelle"].nx-light {
-    color-scheme: light;
+    color-scheme: only light;
     --nx-bg: #f1eff2;
     --nx-ink: #17120f;
     --nx-soft: #5f5858;
@@ -101,7 +102,7 @@ html[data-ui="nouvelle"] .stage-palette-neutral { --nx-stage: #c9c5c8; }
 /* La recherche : après le festival et les jours, ou à leur place sur petit écran. Sur fond noir dans les deux modes. */
 .nx-search-row { position: relative; min-width: 0; align-items: center; }
 .nx-search-row > svg { position: absolute; left: 13px; color: #b9b4b2; pointer-events: none; }
-.nx-search-input { flex: 1; min-width: 0; width: 100%; padding: 0 12px 0 44px; background: #242023; color: #f6f3ef; color-scheme: dark; font-size: 17px; font-weight: 600; }
+.nx-search-input { flex: 1; min-width: 0; width: 100%; padding: 0 12px 0 44px; background: #242023; color: #f6f3ef; color-scheme: only dark; font-size: 17px; font-weight: 600; }
 .nx-search-input::placeholder { color: #b9b4b2; }
 
 .nx-side, .nx-decide, .nx-page { display: none; }

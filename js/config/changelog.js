@@ -9,7 +9,8 @@ export const CHANGELOG = [
         title: "Une nouvelle icône",
         items: [
             "L'icône de l'appli et de l'onglet change : une étoile blanche et trois projecteurs rouges sur fond noir. Sur ton écran d'accueil, elle peut mettre quelques jours à arriver.",
-            "L'écran de chargement montre le nouveau logo, et la page de connexion aussi dans la nouvelle interface."
+            "L'écran de chargement montre le nouveau logo, et la page de connexion aussi dans la nouvelle interface.",
+            "Nouvelle interface sur Android : les couleurs ne sont plus abîmées quand le téléphone assombrit les pages de lui-même."
         ]
     },
     {
