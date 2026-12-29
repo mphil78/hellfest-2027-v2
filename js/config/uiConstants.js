@@ -15,7 +15,8 @@ export const STORAGE_KEYS = {
     nextTab: `${STORAGE_PREFIX}:next-tab`,
     nextGroupes: `${STORAGE_PREFIX}:next-groupes`, // vue affichée : liste (« Par jour »), cartes ou timeline
     nextScene: `${STORAGE_PREFIX}:next-scene`, // cartes ou timeline : ce que montre « Par scène »
-    nextRo: `${STORAGE_PREFIX}:next-ro`,
+    nextFilters: (editionId) => `${STORAGE_PREFIX}:next-filters:${editionId}`, // ui/nouvelleMemoire.js
+    nextRo: `${STORAGE_PREFIX}:next-ro`, // avant la version 131, comme le suivant
     nextPeople: `${STORAGE_PREFIX}:next-people`,
     nextHoraires: `${STORAGE_PREFIX}:next-horaires`,
     nextCompact: `${STORAGE_PREFIX}:next-compact`,

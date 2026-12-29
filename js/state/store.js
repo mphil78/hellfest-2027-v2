@@ -50,14 +50,6 @@ function loadSavedViewMode() {
     return "condensed";
 }
 
-function loadPeople() {
-    try {
-        return new Set(JSON.parse(readStorage(STORAGE_KEYS.nextPeople)));
-    } catch {
-        return new Set();
-    }
-}
-
 export const state = {
     selectedDays: new Set(),
     selectedStages: new Set(),
@@ -68,8 +60,8 @@ export const state = {
     heartFilters: new Set(),
     showTrashInline: false,
     searchQuery: "",
-    roOn: readStorage(STORAGE_KEYS.nextRo) === "1", // nouvelle interface : le filtre Running Order
-    roPeople: loadPeople(), // et les personnes cochées (ui/nouvellePersonnes.js)
+    roOn: false, // nouvelle interface : le filtre Running Order
+    roPeople: new Set(), // et les personnes cochées (ui/nouvellePersonnes.js)
     programmeWho: "me", // interface actuelle, programme affiché : "me", "all" ou l'identifiant d'un membre
     viewMode: loadSavedViewMode(),
     uiMode: readStorage(STORAGE_KEYS.uiMode) === "nouvelle" ? "nouvelle" : "actuelle",
@@ -127,6 +119,11 @@ export function clearMember() {
     state.programmeWho = "me";
     state.roOn = false;
     state.roPeople = new Set();
+    if (state.uiMode === "nouvelle") {
+        [state.selectedDays, state.selectedStages, state.selectedStyles, state.roFilters, state.ratingFilters, state.heartFilters].forEach(set => set.clear());
+        state.showHiddenOnly = false;
+        state.showTrashInline = false;
+    }
     removeStorage(STORAGE_KEYS.nextRo);
     removeStorage(STORAGE_KEYS.nextPeople);
     removeStorage(STORAGE_KEYS.member);
@@ -134,7 +131,7 @@ export function clearMember() {
     clearAllPending();
     try {
         Object.keys(localStorage)
-            .filter(key => key.endsWith("users-cache"))
+            .filter(key => key.endsWith("users-cache") || key.startsWith(STORAGE_KEYS.nextFilters("")))
             .forEach(removeStorage);
     } catch { /* stockage indisponible */ }
 }

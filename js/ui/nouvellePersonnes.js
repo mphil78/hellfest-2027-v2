@@ -1,9 +1,8 @@
 // Running Order de la nouvelle interface : un filtre sur les groupes où va au moins une des personnes cochées.
 // Il se combine à tous les autres et vaut pour toutes les vues, la recherche et l'impression (ui/filters.js).
-// Le choix est retenu sur l'appareil ; l'interface actuelle a le sien (state.programmeWho).
-import { STORAGE_KEYS } from "../config/uiConstants.js";
+// Le choix est retenu avec les autres filtres (ui/nouvelleMemoire.js) ; l'interface actuelle a le sien (state.programmeWho).
 import { getLineup } from "../state/edition.js";
-import { state, writeStorage } from "../state/store.js";
+import { state } from "../state/store.js";
 import { getBandKey, getUserDocId } from "../utils/helpers.js";
 import { getConcertSpan } from "../utils/time.js";
 import { GAP_MIN } from "./programme.js";
@@ -34,14 +33,12 @@ export const shownPeople = () => isRoOn() ? getChosen().map(({ id }) => id) : []
 
 export function setRo(on) {
     state.roOn = on;
-    writeStorage(STORAGE_KEYS.nextRo, on ? "1" : "0");
 }
 
-// Les amis absents de cette édition restent retenus pour les autres.
+// Les personnes cochées qu'on ne voit pas (données pas encore reçues) le restent.
 function choose(ids) {
     const known = new Set([ME, ...getFriends().map(({ id }) => id)]);
     state.roPeople = new Set([...[...state.roPeople].filter((id) => !known.has(id)), ...ids]);
-    writeStorage(STORAGE_KEYS.nextPeople, JSON.stringify([...state.roPeople]));
 }
 
 export function togglePerson(id) {

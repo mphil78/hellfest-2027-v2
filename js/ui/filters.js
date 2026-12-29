@@ -237,7 +237,10 @@ export function resetAllFilters() {
     state.selectedStages.clear();
     state.selectedStyles.clear();
     clearGroupFilters();
-    if (state.uiMode === "nouvelle") setRo(false);
+    if (state.uiMode === "nouvelle") {
+        setRo(false);
+        state.roPeople.clear();
+    }
     state.searchQuery = "";
     const searchInputEl = document.getElementById("search-input");
     if (searchInputEl) searchInputEl.value = "";

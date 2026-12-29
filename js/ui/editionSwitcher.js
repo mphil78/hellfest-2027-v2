@@ -135,12 +135,12 @@ export async function activateEdition(nextEditionId) {
     if (festivalSelectEl) festivalSelectEl.disabled = true;
 
     try {
+        await loadEdition(nextEditionId);
+        // Après le chargement : d'ici là, l'ancienne édition peut encore être affichée, et ses filtres retenus.
         state.selectedDays.clear();
         state.selectedStages.clear();
         state.selectedStyles.clear();
         printState.dayOverride = "active";
-
-        await loadEdition(nextEditionId);
         applyEditionBranding();
         renderEditionSelector();
         switchFirebaseEdition();

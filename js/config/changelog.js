@@ -4,6 +4,15 @@ import { DECIDE_TITLE } from "./uiConstants.js";
 
 export const CHANGELOG = [
     {
+        id: 46,
+        date: "29 décembre 2026",
+        title: "Tes filtres t'attendent",
+        items: [
+            "Nouvelle interface : à l'ouverture, tous les jours du festival s'affichent.",
+            "Tes filtres, « Running Order » et les personnes choisies sont retenus sur cet appareil, festival par festival. La flèche en haut des filtres les efface."
+        ]
+    },
+    {
         id: 45,
         date: "29 décembre 2026",
         title: "Par jour, par scène, et Running Order partout",
@@ -371,6 +380,8 @@ export const GUIDE = [
     ["Voir plusieurs jours",
         "Coche plusieurs jours dans les filtres. Si aucun n'est coché, tout le festival s'affiche.",
         "En haut, touche un jour pour ne voir que lui. Un appui long l'ajoute aux autres. Si aucun n'est choisi, tout le festival s'affiche."],
+    ["Retrouver ses filtres",
+        "Tes filtres et « Running Order » sont retenus sur cet appareil, festival par festival. La flèche en haut des filtres efface tout."],
     ["Voir le programme des amis", 
         "Allume « Running Order », en haut, puis coche une ou plusieurs personnes dans le menu à côté. Tu vois les groupes où va au moins l'une d'elles.",
         "Touche « Running Order », en bas, puis « Moi », en haut, pour cocher une ou plusieurs personnes. Tu vois les groupes où va au moins l'une d'elles."],

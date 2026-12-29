@@ -38,6 +38,7 @@ import { activateEdition } from "./editionSwitcher.js";
 import { getEditionEndTime, getEditionStartTime } from "./header.js";
 import { openCommentModal } from "./modals.js";
 import { ME, getChosen, getFriends, holesOf, isRoOn, picksOf, setRo, shownPeople, toggleAllFriends, togglePerson } from "./nouvellePersonnes.js";
+import { keepFiltersInUse, restoreFilters, saveFilters } from "./nouvelleMemoire.js";
 import { PAGE_ACTIONS, arrangePages, closePage, currentPage, forgetPlace, initPages, openPage, renderPage, togglePage } from "./nouvellePages.js";
 import { isPrintModalOpen, openPrintModal } from "./print.js";
 import { formatDelay } from "./programme.js";
@@ -78,7 +79,7 @@ if (readStorage(STORAGE_KEYS.nextGroupes) === "heures") writeStorage(STORAGE_KEY
 // La vue « Running Order » est devenue un filtre de « Par jour ».
 if (readStorage(STORAGE_KEYS.nextGroupes) === "programme") {
     writeStorage(STORAGE_KEYS.nextGroupes, "liste");
-    setRo(true);
+    writeStorage(STORAGE_KEYS.nextRo, "1"); // repris par restoreFilters
 }
 
 const view = {
@@ -89,8 +90,6 @@ const view = {
     light: readStorage(STORAGE_KEYS.nextLight) === "1",
     sheetKey: null,
     decideAll: new Set(), // listes d'« Infos planning » dépliées
-    defaultDayFor: null, // édition pour laquelle un jour a été présélectionné
-    autoDay: null,
     scrolledToNow: false
 };
 if (view.layout !== "liste") view.scene = view.layout;
@@ -126,12 +125,9 @@ export function applyUiMode() {
 export function toggleUiMode() {
     closeSheet();
     closePage();
-    if (isNouvelle() && view.autoDay && state.selectedDays.size === 1 && state.selectedDays.has(view.autoDay)) {
-        state.selectedDays.clear(); // l'interface actuelle montre tous les jours par défaut
-    }
-    view.defaultDayFor = null;
     view.searching = false;
     state.uiMode = isNouvelle() ? "actuelle" : "nouvelle";
+    if (isNouvelle()) keepFiltersInUse();
     if (isNouvelle() && state.roFilters.delete("my-ro")) setRo(true); // ce filtre est ici le bouton Running Order
     writeStorage(STORAGE_KEYS.uiMode, state.uiMode);
     applyUiMode();
@@ -145,27 +141,6 @@ export function toggleUiMode() {
 
 function myRecord() {
     return state.currentUser ? state.allUsersData[getUserDocId(state.currentUser)] || null : null;
-}
-
-// Le jour en cours pendant le festival, sinon le premier.
-function preferredDay() {
-    const now = currentTime();
-    const live = getDays().find((day) => {
-        const ends = getLineup().filter((b) => b.day === day).map((b) => getConcertSpan(b).endAt).filter(Number.isFinite);
-        return ends.length && now < Math.max(...ends);
-    });
-    return live || getDays()[0];
-}
-
-function selectDefaultDay() {
-    if (view.defaultDayFor === getEditionId()) return;
-    view.defaultDayFor = getEditionId();
-    view.autoDay = null;
-    view.scrolledToNow = false;
-    if (state.selectedDays.size === 0 && getDays().length > 1) {
-        view.autoDay = preferredDay();
-        state.selectedDays.add(view.autoDay);
-    }
 }
 
 function buildContext() {
@@ -1240,7 +1215,7 @@ function scrollToNowOnce() {
 
 export function renderNouvelle() {
     if (!byId("nx-main")) return;
-    selectDefaultDay();
+    if (restoreFilters()) view.scrolledToNow = false;
     const ctx = buildContext();
     keepPlace(() => {
         const main = byId("nx-main");
@@ -1260,13 +1235,13 @@ export function renderNouvelle() {
     markOpenBand();
     scrollToNowOnce();
     markReadingDay();
+    saveFilters();
 }
 
 /* ---------- Actions ---------- */
 
 function changeDays(change) {
     change(state.selectedDays);
-    view.autoDay = null;
     if (currentPage() !== "decide") closePage(); // « Infos planning » suit les jours, les autres pages non
     keepVisibleDay(notifyUiUpdate);
 }
@@ -1276,7 +1251,6 @@ function filterFromColumn({ nx, value }, run) {
     const reset = nx === "reset" || nx === "f-reset";
     const days = nx === "f-day" || (reset && value === "jours");
     if (days) {
-        view.autoDay = null;
         keepVisibleDay(run);
         return;
     }
