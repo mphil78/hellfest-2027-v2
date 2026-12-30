@@ -1,5 +1,7 @@
 # Festiv'All
 
+**L'application a déménagé : https://festiv-all.web.app**
+
 Line-up et running order partagés pour préparer un festival entre amis. L'application fonctionne dans le navigateur, s'installe sur téléphone (PWA) et reste consultable hors ligne.
 
 ## Festivals disponibles

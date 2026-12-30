@@ -4,51 +4,136 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#09090b">
-    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Festiv'All">
-    <title>Festiv'All - Line-Up &amp; Running Order</title>
-    <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="32x32" href="./icons/appli-favicon-32.png">
-    <link rel="icon" id="app-favicon" type="image/svg+xml" href="./icons/appli-favicon.svg">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/appli-apple-180.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <meta name="robots" content="noindex">
+    <title>Festiv'All a déménagé</title>
+    <link rel="canonical" href="https://festiv-all.web.app/">
+    <link rel="icon" type="image/svg+xml" href="./icons/appli-favicon.svg">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <script>
-        // Version des fichiers que cette page charge, lue dans sw.js par le même chemin qu'eux (js/ui/pwa.js s'en sert).
-        self.APP_VERSION = fetch("./sw.js").then((r) => r.text()).then((t) => t.match(/CACHE_NAME = "([^"]+)"/)[1]).catch(() => null);
-        // Le service worker signale un fichier venu du cache : écouté dès ici, avant le chargement des modules.
-        navigator.serviceWorker?.addEventListener("message", (e) => {
-            if (e.data === "from-cache") self.APP_FROM_CACHE = true;
-        });
-    </script>
-    <link rel="stylesheet" href="./css/variables.css">
-    <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/splash.css">
-    <link rel="stylesheet" href="./css/layout.css">
-    <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/cards.css">
-    <link rel="stylesheet" href="./css/modals.css">
-    <link rel="stylesheet" href="./css/print.css">
-    <link rel="stylesheet" href="./css/gate.css">
-    <link rel="stylesheet" href="./css/nouvelle.css">
-
-    <style id="dynamic-print-page-style">@page { size: A4 portrait; margin: 5mm; }</style>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: only dark; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); background: #09090b; color: #f6f3ef; font: 500 18px/1.45 Barlow, system-ui, sans-serif; }
+        main { width: 100%; max-width: 460px; }
+        img { display: block; width: 230px; max-width: 70%; height: auto; margin: 0 auto 28px; }
+        h1 { margin: 0 0 12px; font: 400 36px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+        p { margin: 0 0 20px; }
+        #go { display: flex; align-items: center; justify-content: center; min-height: 56px; margin-bottom: 32px; padding: 8px 16px; background: #dc2626; color: #fff; font-size: 19px; font-weight: 700; text-align: center; text-decoration: none; }
+        #go[aria-disabled="true"] { background: #353035; color: #b9b4b2; }
+        a:focus-visible { outline: 3px solid #f6f3ef; outline-offset: 3px; }
+        h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+        section { padding-top: 16px; border-top: 1px solid #2d292d; }
+        section p { color: #cbc6c4; }
+        strong { color: #f6f3ef; white-space: nowrap; }
+        #pending { padding: 14px 16px; background: #211e21; }
+        #pending a { color: #ff9a94; font-weight: 700; }
+        [hidden] { display: none !important; }
+        iframe { position: fixed; left: 0; top: 0; width: 360px; height: 640px; border: 0; visibility: hidden; pointer-events: none; }
+    </style>
 </head>
 <body>
-    <div id="app-splash" class="app-splash" role="status" aria-live="polite"></div>
-    <header id="app-header" class="site-header"></header>
-    <div id="app-modals"></div>
-    <div id="app-workspace" class="workspace-shell"></div>
-    <div id="app-footer"></div>
-    <div id="app-next" class="nx"></div>
-    <div id="access-gate" class="access-gate hidden"></div>
-    <div id="print-root" class="hidden"></div>
+    <main>
+        <img src="./icons/festiv-all.svg" alt="Festiv'All" width="1191" height="476">
+        <h1>Festiv'All a déménagé</h1>
+        <p>Connecte-toi avec ton pseudo et ton mot de passe habituels&nbsp;: tes notes, ton Running Order et tes amis t'attendent à la nouvelle adresse, <strong>festiv-all.web.app</strong>.</p>
+        <p id="pending" role="status" hidden></p>
+        <a id="go" href="https://festiv-all.web.app/">Ouvrir le nouveau Festiv'All</a>
+        <section>
+            <h2>Installer la nouvelle appli</h2>
+            <p id="install">Dans la nouvelle, touche «&nbsp;Mon compte&nbsp;», puis «&nbsp;Installer l'appli&nbsp;».</p>
+        </section>
+        <section>
+            <h2>Enlever l'ancienne</h2>
+            <p id="remove">C'est l'icône qui ouvre cette page&nbsp;: appuie longuement dessus, puis désinstalle-la.</p>
+        </section>
+    </main>
 
-    <script type="module" src="./js/main.js"></script>
+    <script>
+        const byId = (id) => document.getElementById(id);
+        const go = byId("go");
+
+        // Un lien d'invitation ou vers un festival garde son code et son festival.
+        const target = new URL(go.href);
+        const edition = new URLSearchParams(location.search).get("edition");
+        const invite = new URLSearchParams(location.hash.slice(1)).get("invite");
+        if (edition) target.searchParams.set("edition", edition);
+        if (invite) target.hash = new URLSearchParams({ invite }).toString();
+        go.href = target.href;
+
+        // Depuis l'ancienne appli installée, le nouveau site s'ouvre dans le navigateur, d'où il peut être installé.
+        if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) go.target = "_blank";
+
+        if (/iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+            byId("install").textContent = "Ouvre festiv-all.web.app dans Safari, touche Partager, puis «\u00a0Sur l'écran d'accueil\u00a0».";
+            byId("remove").textContent = "C'est l'icône qui ouvre cette page\u00a0: appuie longuement dessus, puis supprime-la.";
+        } else if (/Android/.test(navigator.userAgent)) {
+            byId("install").textContent = "Ouvre festiv-all.web.app dans Chrome. Dans le menu ☰, touche «\u00a0Mon compte\u00a0», puis «\u00a0Installer l'appli\u00a0».";
+        } else {
+            byId("install").textContent = "Sur ordinateur, ouvre ton compte (ton initiale, en haut à droite), puis «\u00a0Installer l'appli\u00a0».";
+            byId("remove").textContent = "Si tu l'avais installée\u00a0: ouvre-la, puis désinstalle-la depuis le menu ⋯ de sa fenêtre.";
+        }
+
+        // Des choix faits hors ligne attendent peut-être sur cet appareil : l'ancienne appli, invisible, les envoie avant le départ.
+        const BACKUP = "festivall-demenagement"; // lu par ancien.html
+        const pendingKeys = () => Object.keys(localStorage).filter((key) => key.startsWith("festival-planner:pending:"));
+        const hasPending = () => {
+            try {
+                return pendingKeys().length > 0 || localStorage.getItem(BACKUP) !== null;
+            } catch {
+                return false;
+            }
+        };
+        const WAIT_MS = 30000;
+        const box = byId("pending");
+        const lock = (locked) => locked ? go.setAttribute("aria-disabled", "true") : go.removeAttribute("aria-disabled");
+        go.addEventListener("click", (e) => { if (go.getAttribute("aria-disabled")) e.preventDefault(); });
+
+        function sendPending() {
+            if (!hasPending()) return;
+            box.hidden = false;
+            if (!navigator.onLine) {
+                box.textContent = "Des choix faits hors ligne ne sont pas encore enregistrés. Garde l'ancienne appli et rouvre cette page avec du réseau.";
+                window.addEventListener("online", sendPending, { once: true });
+                return;
+            }
+            const askToOpen = () => {
+                lock(false);
+                box.innerHTML = "Des choix faits sur cet appareil ne sont pas encore enregistrés. Avant d'enlever l'ancienne appli, <a href=\"./ancien.html\">ouvre-la une dernière fois</a> et connecte-toi si elle le demande\u00a0: cette page reviendra quand ce sera fait.";
+            };
+            if (localStorage.getItem(BACKUP) !== null) {
+                askToOpen();
+                return;
+            }
+            const copy = JSON.stringify(Object.fromEntries(pendingKeys().map((key) => [key, localStorage.getItem(key)])));
+            box.textContent = "J'enregistre d'abord tes derniers choix, encore sur cet appareil…";
+            lock(true);
+            const frame = document.createElement("iframe");
+            frame.src = "./ancien.html";
+            frame.tabIndex = -1;
+            frame.setAttribute("aria-hidden", "true");
+            document.body.append(frame);
+            const start = Date.now();
+            const timer = setInterval(() => {
+                const done = !hasPending();
+                if (!done && Date.now() - start < WAIT_MS) return;
+                clearInterval(timer);
+                frame.remove();
+                // Compte déconnecté : l'ancienne appli a effacé les choix au lieu de les envoyer.
+                const signedOut = !localStorage.getItem("festival-planner:member");
+                if (done && signedOut) localStorage.setItem(BACKUP, copy);
+                if (!done || signedOut) {
+                    askToOpen();
+                    return;
+                }
+                lock(false);
+                box.textContent = "Tes derniers choix sont enregistrés.";
+            }, 500);
+        }
+        sendPending();
+
+        navigator.serviceWorker?.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
+    </script>
 </body>
 </html>

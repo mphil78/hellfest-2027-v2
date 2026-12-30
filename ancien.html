@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Festiv'All">
+    <meta name="robots" content="noindex">
+    <script>
+        // L'ancienne appli n'est plus ouverte que pour envoyer des choix faits hors ligne (voir index.html), un festival à la fois.
+        (() => {
+            const PENDING = "festival-planner:pending:";
+            const editions = () => Object.keys(localStorage).filter((k) => k.startsWith(PENDING)).map((k) => k.slice(PENDING.length).split(":")[0]);
+            const current = new URLSearchParams(location.search).get("edition");
+            const next = () => {
+                // Mis de côté par index.html, car l'appli les efface si le compte est déconnecté : remis après la connexion.
+                const saved = localStorage.getItem("festivall-demenagement");
+                if (saved && localStorage.getItem("festival-planner:member")) {
+                    Object.entries(JSON.parse(saved)).forEach(([k, v]) => localStorage.getItem(k) ?? localStorage.setItem(k, v));
+                    localStorage.removeItem("festivall-demenagement");
+                    location.reload();
+                    return;
+                }
+                if (saved) return;
+                const left = editions();
+                if (left.includes(current)) return;
+                if (left.length) location.replace("?edition=" + encodeURIComponent(left[0]));
+                else if (self === top) location.replace("./");
+            };
+            next();
+            setInterval(next, 1000);
+        })();
+    </script>
+    <title>Festiv'All - Line-Up &amp; Running Order</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/appli-favicon-32.png">
+    <link rel="icon" id="app-favicon" type="image/svg+xml" href="./icons/appli-favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/appli-apple-180.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        // Version des fichiers que cette page charge, lue dans sw.js par le même chemin qu'eux (js/ui/pwa.js s'en sert).
+        self.APP_VERSION = fetch("./sw.js").then((r) => r.text()).then((t) => t.match(/CACHE_NAME = "([^"]+)"/)[1]).catch(() => null);
+        // Le service worker signale un fichier venu du cache : écouté dès ici, avant le chargement des modules.
+        navigator.serviceWorker?.addEventListener("message", (e) => {
+            if (e.data === "from-cache") self.APP_FROM_CACHE = true;
+        });
+    </script>
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/splash.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/cards.css">
+    <link rel="stylesheet" href="./css/modals.css">
+    <link rel="stylesheet" href="./css/print.css">
+    <link rel="stylesheet" href="./css/gate.css">
+    <link rel="stylesheet" href="./css/nouvelle.css">
+
+    <style id="dynamic-print-page-style">@page { size: A4 portrait; margin: 5mm; }</style>
+</head>
+<body>
+    <div id="app-splash" class="app-splash" role="status" aria-live="polite"></div>
+    <header id="app-header" class="site-header"></header>
+    <div id="app-modals"></div>
+    <div id="app-workspace" class="workspace-shell"></div>
+    <div id="app-footer"></div>
+    <div id="app-next" class="nx"></div>
+    <div id="access-gate" class="access-gate hidden"></div>
+    <div id="print-root" class="hidden"></div>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Site déménagé
+
+L'appli vit maintenant dans `D:\projets\festiv-all` (https://festiv-all.web.app) : c'est là que se font les changements. Ici, `index.html` ne montre plus que la page « Festiv'All a déménagé ». L'ancienne appli reste dans `ancien.html`, ouverte seulement pour envoyer à Firebase des choix faits hors ligne (dans un cadre invisible, ou par un lien si le compte est déconnecté) ; sans choix en attente, elle renvoie à `index.html`. Ne pas supprimer ses fichiers ni rendre le dépôt privé. Pour revenir en arrière : étiquette git `ancienne-appli`, avec un `CACHE_NAME` plus grand que celui de `sw.js`. Le reste de ce fichier décrit l'ancienne appli.
+
 ## Projet
 
 Festiv'All : PWA de line-up et running order partagés pour plusieurs festivals. HTML, CSS natif et modules ES, sans outil de compilation, sans `package.json`, sans tests ni linter. Publication sur GitHub Pages (tous les chemins doivent rester relatifs). L'interface, les commentaires et les messages de commit sont en français (préfixes `feat(scope):`, `fix(scope):`, `style(scope):`).
